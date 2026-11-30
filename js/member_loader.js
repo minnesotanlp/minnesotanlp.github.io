@@ -140,11 +140,17 @@ function render_alumni(elements, filter = null) {
         if (filter != null) {
             if (filter === 'alumni' || filter === 'alumni_phd' || filter === 'alumni_masters' || filter === 'alumni_undergraduate' || filter === 'alumni_mastersundergraduate') {
                 if (value.current === true) { return; }
+                // An entry can name its list with "alumni_group" ('phd' or
+                // 'mastersundergraduate'); otherwise its position decides.
+                var group = value.alumni_group != null ? value.alumni_group
+                    : (value.position === 'Masters' || value.position === 'Undergraduate') ? 'mastersundergraduate'
+                    : /phd|postdoc|visiting/.test(String(value.position || '').toLowerCase()) ? 'phd'
+                    : null;
                 if (filter === 'alumni_mastersundergraduate') {
-                    if (value.position !== 'Masters' && value.position !== 'Undergraduate') { return; }
+                    if (group !== 'mastersundergraduate') { return; }
                 } else if (filter === 'alumni_phd') {
                     // Ph.D., postdoc, and visiting alumni
-                    if (!/phd|postdoc|visiting/.test(String(value.position || '').toLowerCase())) { return; }
+                    if (group !== 'phd') { return; }
                 } else if (filter_second != null && value.position != null) {
                     if (!value.position.toString().toLowerCase().includes(filter_second)) { return; }
                 }
