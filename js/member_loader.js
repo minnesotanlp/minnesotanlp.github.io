@@ -193,7 +193,12 @@ function render_alumni(elements, filter = null) {
             var nx = (value.next_position != null && value.next_position !== '')
                 ? '<br><span class="nx">' + value.next_position + '</span>'
                 : '';
-            list_cells.push('<div class="acell">' + name_html + nx + '</div>');
+            var yr = value.year != null ? ' <span class="yr">' + value.year + '</span>' : '';
+            list_cells.push({
+                year: value.year != null ? Number(value.year) : null,
+                order: list_cells.length,
+                cell: '<div class="acell">' + name_html + yr + nx + '</div>'
+            });
         }
     });
 
@@ -202,7 +207,16 @@ function render_alumni(elements, filter = null) {
         if (filter === 'alumni_phd') {
             $('#' + div_tag).append(feat_cards.join(''));
         } else {
-            $('#' + div_tag).append(list_cells.join(''));
+            // Most recent graduates first; people with no year recorded go last.
+            list_cells.sort(function (a, b) {
+                if (a.year !== b.year) {
+                    if (a.year == null) { return 1; }
+                    if (b.year == null) { return -1; }
+                    return b.year - a.year;
+                }
+                return a.order - b.order;
+            });
+            $('#' + div_tag).append(list_cells.map(function (c) { return c.cell; }).join(''));
         }
     }
 }
