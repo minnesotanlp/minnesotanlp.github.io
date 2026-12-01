@@ -34,6 +34,8 @@ main{flex:1;}
 .login button[type=submit]:hover{background:var(--maroon-d);}
 .login button[disabled]{opacity:.6;cursor:wait;}
 .msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--err);}
+.help{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:13.5px;color:var(--mute);}
+.help p{margin:0 0 6px;}
 
 /* portal */
 .tabs{background:#fff;border-bottom:1px solid var(--line);}
@@ -64,6 +66,10 @@ footer.site .wrap{padding:16px 24px;}
     <label class="remember"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
     <button type="submit" id="go">Sign in</button>
     <div class="msg" id="msg" role="alert"></div>
+    <div class="help">
+      <p><strong>No ID or password?</strong> Ask Dongyeop Kang or your lab mentor. They are shared only in person or by direct message.</p>
+      <p>Managers: <a href="admin.html">change the password or edit the content</a>.</p>
+    </div>
   </form>
 
   <div id="portal" hidden>

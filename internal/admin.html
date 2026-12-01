@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minnesota NLP · Internal · Password and content</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../img/UMN_NLP_logo_final_circle.png">
+<style>
+:root{--text:#222;--mute:#666;--line:#e2e2e2;--bg:#f7f6f4;--maroon:#7a0019;--maroon-d:#5c0013;--gold:#ffcc33;--ok:#0f766e;--err:#b42318;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;}
+a{color:var(--maroon);}
+header.site{background:var(--maroon);}
+header.site .wrap{display:flex;align-items:center;height:56px;}
+.brand{font-size:18px;font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;}
+.brand img{width:28px;height:28px;}
+.brand small{font-weight:400;opacity:.75;font-size:14px;}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px;}
+h1{font-size:24px;margin:28px 0 4px;}
+.sub{color:var(--mute);margin:0 0 20px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:0 0 20px;}
+.card h2{font-size:18px;margin:0 0 4px;}
+.card p.what{color:var(--mute);font-size:14px;margin:0 0 14px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 4px;}
+input[type=text],input[type=password],input[type=file]{width:100%;font-size:15px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;background:#fff;}
+input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--maroon);}
+.full{grid-column:1/-1;}
+button{margin-top:14px;background:var(--maroon);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:15px;font-weight:600;cursor:pointer;}
+button:hover{background:var(--maroon-d);}
+button[disabled]{opacity:.6;cursor:wait;}
+button.ghost{background:#fff;color:var(--maroon);border:1px solid var(--maroon);}
+.msg{font-size:14px;margin-top:10px;min-height:20px;}
+.msg.err{color:var(--err);}
+.msg.ok{color:var(--ok);}
+ol.steps{margin:0;padding-left:20px;font-size:15px;}
+ol.steps li{margin-bottom:6px;}
+code{background:#f1efec;border-radius:4px;padding:1px 5px;font-size:13.5px;}
+.note{background:#fff8e1;border:1px solid #f3d77a;border-radius:8px;padding:10px 14px;font-size:14px;margin:0 0 20px;}
+footer.site{background:var(--maroon);color:rgba(255,255,255,.85);font-size:13px;margin-top:30px;}
+footer.site .wrap{padding:16px 24px;}
+@media (max-width:640px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="./"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal · Password and content</small></a>
+</div></header>
+
+<main class="wrap">
+  <h1>Password and content</h1>
+  <p class="sub">For whoever manages the internal portal. Everything below runs in your browser. Nothing is sent anywhere.</p>
+
+  <div class="note">
+    <strong>How access works.</strong> The portal content is one encrypted file, <code>internal/content.enc.json</code>.
+    The key comes from the ID and password together, so there is no account list and no reset by email.
+    To change the password or the content, you make a new <code>content.enc.json</code> here and upload it to GitHub.
+    If nobody knows the current ID and password, the content cannot be recovered; only an older copy in the git history can be.
+  </div>
+
+  <section class="card">
+    <h2>1. Give someone access</h2>
+    <p class="what">Share the ID and password in person or by a private message (Slack DM). Do not post them in a channel, an email list or the repository.</p>
+    <ol class="steps">
+      <li>Send them <a href="./">minnesotanlp.github.io/internal/</a> and the ID and password.</li>
+      <li>On a personal device they can tick <em>Keep me signed in</em>. On a shared computer they should leave it off and press <em>Sign out</em> when done.</li>
+      <li>When someone leaves the lab, change the password (step 2) and send the new one to the people who still need it.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>2. Change the ID or password</h2>
+    <p class="what">Enter the current ID and password, then the new ones. You get a new <code>content.enc.json</code> to upload. The content stays the same.</p>
+    <form id="fChange" class="grid" autocomplete="off">
+      <div><label for="cId">Current ID</label><input type="text" id="cId" required autocapitalize="off" spellcheck="false"></div>
+      <div><label for="cPw">Current password</label><input type="password" id="cPw" required></div>
+      <div><label for="nId">New ID</label><input type="text" id="nId" required autocapitalize="off" spellcheck="false"></div>
+      <div><label for="nPw">New password (12 characters or more)</label><input type="password" id="nPw" required minlength="12"></div>
+      <div class="full"><label for="nPw2">New password again</label><input type="password" id="nPw2" required minlength="12"></div>
+      <div class="full"><button type="submit">Make new content.enc.json</button> <button type="button" class="ghost" id="gen">Suggest a strong password</button>
+        <div class="msg" id="mChange" role="status"></div></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>3. Edit the content</h2>
+    <p class="what">Download the current content as HTML, edit it, then encrypt the edited file. Each tab is a <code>&lt;section data-tab="id" data-label="Tab name"&gt;</code>.</p>
+    <form id="fContent" class="grid" autocomplete="off">
+      <div><label for="eId">ID</label><input type="text" id="eId" required autocapitalize="off" spellcheck="false"></div>
+      <div><label for="ePw">Password</label><input type="password" id="ePw" required></div>
+      <div class="full"><button type="button" class="ghost" id="dl">Download current content (content.plain.html)</button>
+        <p class="what" style="margin:10px 0 0">Keep the downloaded file private. It is not encrypted. Delete it when you are done.</p></div>
+      <div class="full"><label for="file">Edited content.plain.html</label><input type="file" id="file" accept=".html,text/html"></div>
+      <div class="full"><button type="submit">Encrypt edited file into content.enc.json</button>
+        <div class="msg" id="mContent" role="status"></div></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>4. Upload the new file</h2>
+    <ol class="steps">
+      <li>Open <a href="https://github.com/minnesotanlp/minnesotanlp.github.io/upload/main/internal" target="_blank" rel="noopener">GitHub upload to <code>internal/</code></a> (you need write access to the repository).</li>
+      <li>Drop the downloaded <code>content.enc.json</code> there and commit to <code>main</code>. It replaces the old file.</li>
+      <li>The site updates in about a minute. People signed in with the old password are signed out on their next visit.</li>
+      <li>Check it: open <a href="./">the portal</a> and sign in with the new ID and password.</li>
+    </ol>
+    <p class="what" style="margin-top:12px">From a clone you can also use <code>node tools/internal-crypt.mjs decrypt</code> / <code>encrypt</code>.</p>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">Minnesota NLP · Computer Science &amp; Engineering, University of Minnesota</div></footer>
+
+<script>
+(function(){
+  // Same format as internal/index.html and tools/internal-crypt.mjs.
+  const ITER = 310000;
+  const $ = id => document.getElementById(id);
+  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const b64e = u => { const a = new Uint8Array(u); let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+
+  async function key(id, pw, salt, iter){
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(id.trim() + ":" + pw), "PBKDF2", false, ["deriveBits"]);
+    const raw = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt, iterations: iter}, base, 256);
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  }
+  async function current(){
+    const r = await fetch("content.enc.json", {cache: "no-store"});
+    if (!r.ok) throw new Error("Could not load content.enc.json (" + r.status + ").");
+    return r.json();
+  }
+  async function decrypt(id, pw){
+    const p = await current();
+    const k = await key(id, pw, b64d(p.salt), p.iter);
+    try { return new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(p.iv)}, k, b64d(p.ct))); }
+    catch(e) { throw new Error("The current ID or password is not correct."); }
+  }
+  async function encrypt(id, pw, html){
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const k = await key(id, pw, salt, ITER);
+    const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, k, new TextEncoder().encode(html));
+    return JSON.stringify({v: 1, kdf: "PBKDF2-SHA256", iter: ITER, salt: b64e(salt), iv: b64e(iv), ct: b64e(ct)}) + "\n";
+  }
+  function save(name, text, type){
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type}));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function say(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
+  async function busy(btn, fn){ btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
+
+  $("gen").onclick = () => {
+    const abc = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const r = crypto.getRandomValues(new Uint32Array(16));
+    const pw = Array.from(r, n => abc[n % abc.length]).join("").replace(/(.{4})(?!$)/g, "$1-");
+    $("nPw").type = $("nPw2").type = "text";
+    $("nPw").value = $("nPw2").value = pw;
+    say($("mChange"), "Suggested password filled in. Copy it somewhere safe before you continue.", true);
+  };
+
+  $("fChange").addEventListener("submit", e => {
+    e.preventDefault();
+    busy(e.submitter || e.target.querySelector("button[type=submit]"), async () => {
+      const m = $("mChange");
+      if ($("nPw").value !== $("nPw2").value) return say(m, "The two new passwords are different.");
+      if (!$("nId").value.trim()) return say(m, "The new ID is empty.");
+      try {
+        say(m, "Working… (a few seconds)", true);
+        const html = await decrypt($("cId").value, $("cPw").value);
+        save("content.enc.json", await encrypt($("nId").value, $("nPw").value, html), "application/json");
+        say(m, "Downloaded content.enc.json with the new ID and password. Now do step 4.", true);
+      } catch(err) { say(m, err.message); }
+    });
+  });
+
+  $("dl").onclick = () => busy($("dl"), async () => {
+    const m = $("mContent");
+    try { save("content.plain.html", await decrypt($("eId").value, $("ePw").value), "text/html"); say(m, "Downloaded content.plain.html.", true); }
+    catch(err) { say(m, err.message); }
+  });
+
+  $("fContent").addEventListener("submit", e => {
+    e.preventDefault();
+    busy(e.submitter || e.target.querySelector("button[type=submit]"), async () => {
+      const m = $("mContent"), f = $("file").files[0];
+      if (!f) return say(m, "Choose the edited content.plain.html first.");
+      try {
+        await decrypt($("eId").value, $("ePw").value);   // only the current ID/password may replace the content
+        const html = await f.text();
+        if (!/<section[^>]+data-tab=/.test(html)) return say(m, "This file has no <section data-tab=…>. The portal would be empty.");
+        save("content.enc.json", await encrypt($("eId").value, $("ePw").value, html), "application/json");
+        say(m, "Downloaded content.enc.json with your edits (same ID and password). Now do step 4.", true);
+      } catch(err) { say(m, err.message); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
