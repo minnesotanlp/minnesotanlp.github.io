@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Minnesota NLP · Lab atlas admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../img/UMN_NLP_logo_final_circle.png">
+<style>
+:root{--text:#222;--mute:#666;--line:#e2e2e2;--bg:#f7f6f4;--maroon:#7a0019;--maroon-d:#5c0013;--gold:#ffcc33;--ok:#0f766e;--err:#b42318;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;}
+a{color:var(--maroon);}
+header.site{background:var(--maroon);}
+header.site .wrap{display:flex;align-items:center;height:56px;max-width:760px;margin:0 auto;padding:0 24px;}
+.brand{font-size:18px;font-weight:600;color:#fff;text-decoration:none;}
+.brand small{font-weight:400;opacity:.75;font-size:14px;}
+main{max-width:760px;margin:0 auto;padding:28px 24px 60px;}
+h1{font-size:24px;margin:0 0 6px;}
+.what{color:var(--mute);font-size:14.5px;margin:0 0 16px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin:0 0 18px;}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;}
+input[type=text],input[type=password]{width:100%;font-size:16px;padding:9px 11px;border:1px solid #ccc;border-radius:6px;}
+input[type=file]{font-size:14px;}
+button{margin-top:18px;background:var(--maroon);color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;}
+button:hover{background:var(--maroon-d);}
+button[disabled]{opacity:.6;cursor:wait;}
+.msg{min-height:20px;font-size:14px;margin-top:12px;}
+.msg.err{color:var(--err);} .msg.ok{color:var(--ok);}
+ol{padding-left:20px;margin:0;} li{margin:4px 0;}
+code{background:#f1efe9;padding:1px 4px;border-radius:3px;font-size:14px;}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="brand" href="./">Minnesota NLP <small>· Lab atlas admin</small></a></div></header>
+<main>
+  <h1>Encrypt the lab atlas</h1>
+  <p class="what">The atlas pages are encrypted with the same ID and password as the internal page, so only signed-in members can open them on <a href="atlas.html">atlas.html</a>. Everything happens in this browser; nothing is sent anywhere.</p>
+
+  <form class="card" id="f">
+    <label for="aid">Internal ID</label>
+    <input type="text" id="aid" required autocapitalize="off" spellcheck="false" autocomplete="username">
+    <label for="apw">Internal password</label>
+    <input type="password" id="apw" required autocomplete="current-password">
+    <label for="dir">Atlas folder (the unzipped <code>lab-atlas</code> folder with <code>index.html</code>, <code>kit.css</code>, <code>emblems/</code>…)</label>
+    <input type="file" id="dir" webkitdirectory directory multiple required>
+    <button type="submit" id="go">Encrypt and download atlas.enc.json</button>
+    <div class="msg" id="msg" role="alert"></div>
+  </form>
+
+  <div class="card">
+    <strong>Then</strong>
+    <ol>
+      <li>Open <a href="https://github.com/minnesotanlp/minnesotanlp.github.io/upload/main/internal" target="_blank" rel="noopener">GitHub upload to <code>internal/</code></a> (you need write access).</li>
+      <li>Drop the downloaded <code>atlas.enc.json</code> there and commit to <code>main</code>. It replaces the old file.</li>
+      <li>Never upload the unzipped folder itself. It is not encrypted.</li>
+      <li>When the internal password changes, encrypt the atlas again here with the new one.</li>
+    </ol>
+  </div>
+</main>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const b64e = u => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); };
+  const say = (t, ok) => { const m = $("msg"); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); };
+  // Only the atlas's own text files go into the bundle: pages, the kit, the stone list and the emblems.
+  const KEEP = /^(index\.html|[a-z0-9-]+\.html|kit\.css|kit\.js|projects\.js|emblems\/[a-z0-9-]+\.js)$/;
+  const SKIP = /^(_template|example|preview)\.html$/;
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const go = $("go"); go.disabled = true; say("Checking the ID and password…", true);
+    try {
+      const r = await fetch("content.enc.json", {cache: "no-store"});
+      if (!r.ok) throw new Error("Could not load content.enc.json (" + r.status + ").");
+      const p = await r.json();
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("aid").value.trim() + ":" + $("apw").value), "PBKDF2", false, ["deriveBits"]);
+      const raw = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: b64d(p.salt), iterations: p.iter}, base, 256);
+      const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+      try { await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(p.iv)}, key, b64d(p.ct)); }
+      catch (err) { throw new Error("ID or password is not correct."); }
+
+      const files = {};
+      for (const f of $("dir").files) {
+        const rel = (f.webkitRelativePath || f.name).split("/").slice(1).join("/");
+        if (!KEEP.test(rel) || SKIP.test(rel)) continue;
+        files[rel] = await f.text();
+      }
+      if (!files["index.html"] || !files["kit.js"] || !files["projects.js"]) throw new Error("That folder does not look like the atlas: index.html, kit.js and projects.js must be directly inside it.");
+      const n = Object.keys(files).filter(k => k.endsWith(".html")).length;
+      say("Encrypting " + n + " pages…", true);
+
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({name: "AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify({v: 1, made: new Date().toISOString(), files})));
+      const out = {v: 1, kdf: p.kdf, iter: p.iter, salt: p.salt, iv: b64e(iv), ct: b64e(ct)};
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], {type: "application/json"}));
+      a.download = "atlas.enc.json"; document.body.appendChild(a); a.click(); a.remove();
+      $("apw").value = "";
+      say("Done: atlas.enc.json downloaded with " + n + " pages. Upload it to internal/ (steps below).", true);
+    } catch (err) { say(err.message || String(err)); }
+    finally { go.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
