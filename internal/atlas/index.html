@@ -35,6 +35,9 @@
 .list .chip.go { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 640px) { .list li { grid-template-columns: 1fr; } .list .chips { justify-content: flex-start; } }
 @media (max-width: 640px) { .stage-wrap { display: none; } }
+.bedbox { fill: var(--paper); fill-opacity: .8; stroke: var(--line); stroke-width: 1; }
+.bedg { transition: opacity .3s ease; } .bedg.dim { opacity: .4; }
+.bfring { fill: var(--paper); stroke: var(--line); stroke-width: .8; } .bfi { fill: var(--paper-2); }
 .older summary { cursor: pointer; padding: 10px 0; list-style: revert; }
 .older[open] summary { margin-bottom: 4px; }
 
@@ -70,41 +73,45 @@
   document.getElementById('kicker').textContent = A.kicker;
   document.getElementById('heading').textContent = A.heading;
   document.getElementById('ledeTxt').textContent = A.lede;
-  const CUT = A.cutoff || '', isOld = p => !!(CUT && p.last && p.last < CUT);
+  const CUT = A.cutoff || '', isOld = p => !!(p.closed || (CUT && p.last && p.last < CUT));
   const IN = A.projects.filter(p => A.beds.some(b => b.id === p.bed));
   const PROJECTS = IN.filter(p => !isOld(p)), OLDER = IN.filter(isOld);
   const BEDS = A.beds.filter(b => PROJECTS.some(p => p.bed === b.id));
-  const N = PROJECTS.length, W = 1100;
-  const cols = BEDS.length <= 3 ? BEDS.length : BEDS.length <= 6 ? 3 : 4, rows = Math.ceil(BEDS.length / cols);
-  const R0 = N <= 10 ? 50 : N <= 20 ? 42 : 36;
-  const perBed = Math.max(...BEDS.map(b => PROJECTS.filter(p => p.bed === b.id).length));
-  const rowH = Math.max(300, 150 + perBed * R0 * 1.25);
-  const H = Math.round(60 + rows * rowH);
+  // each area is a box; boxes sit in rows, and stones sit in a loose grid inside their box
+  const W = 1100, PAD = 18, GAP = 16, HEAD = 50, CW = 108, CH = 116, MINW = 250, R0 = 30;
+  const BC = BEDS.length <= 2 ? BEDS.length : BEDS.length === 4 ? 2 : 3;
+  const leadsOf = p => (p.leads && p.leads.length ? p.leads : p.lead ? [p.lead] : []).filter(n => n && !/not confirmed/i.test(n));
+  BEDS.forEach(b => { b.items = PROJECTS.filter(p => p.bed === b.id); b.c = 1; b.nl = Math.min(8, new Set(b.items.flatMap(leadsOf)).size); });
+  const nr = b => Math.ceil(b.items.length / b.c);
+  let y = PAD;
+  for (let i = 0; i < BEDS.length; i += BC) {
+    const row = BEDS.slice(i, i + BC), avail = W - 2 * PAD - (row.length - 1) * GAP, budget = Math.floor(avail / CW);
+    for (;;) {
+      const worst = row.reduce((a, b) => nr(b) > nr(a) ? b : a), now = nr(worst);
+      let c = worst.c + 1; while (c < worst.items.length && Math.ceil(worst.items.length / c) === now) c++;
+      if (now <= 1 || row.reduce((a, b) => a + b.c, 0) - worst.c + c > budget) break;
+      worst.c = c;
+    }
+    const need = row.map(b => Math.max(MINW, b.c * CW + 24, b.name.length * 7.6 + (b.nl ? 22 + (b.nl - 1) * 15 : 0) + 72)), k = avail / need.reduce((a, v) => a + v, 0);
+    const h = HEAD + Math.max(...row.map(nr)) * CH + 6;
+    let x = PAD;
+    const lines = Math.max(...row.map(nr));
+    row.forEach((b, j) => { b.x0 = x; b.y0 = y; b.w = need[j] * k; b.h = h; b.dy = (lines - nr(b)) * CH / 2; x += b.w + GAP; });
+    y += h + GAP;
+  }
+  const H = Math.round(y - GAP + PAD);
   document.getElementById('stage').style.aspectRatio = `${W} / ${H}`;
   document.getElementById('atlas').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  BEDS.forEach((b, i) => {
-    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, BEDS.length - r * cols);
-    b.x = (c + .5) * W / inRow + (r % 2 ? 30 : -30) * (inRow > 1 ? 1 : 0);
-    b.y = 60 + (r + .5) * rowH + (c % 2 ? 36 : -20);
+  const stones = [];
+  BEDS.forEach(b => {
+    const n = b.items.length, cw = Math.min(150, (b.w - 16) / b.c);
+    b.items.forEach((p, k) => {
+      const r = Math.floor(k / b.c), c = k % b.c, inRow = Math.min(b.c, n - r * b.c), seed = seedOf(p.slug), rnd = mulberry32(seed);
+      stones.push({ ...p, seed, r: R0 * (.92 + .16 * rnd()),
+        x: b.x0 + b.w / 2 + (c - (inRow - 1) / 2) * cw + (rnd() - .5) * 10,
+        y: b.y0 + b.dy + HEAD + r * CH + R0 + 10 + (c % 2 ? 8 : 0) + (rnd() - .5) * 6 });
+    });
   });
-  // lay stones around their bed centre, then push apart so none overlap
-  const golden = Math.PI * (3 - Math.sqrt(5)), count = {};
-  const stones = PROJECTS.map(p => {
-    const b = BEDS.find(x => x.id === p.bed), k = count[p.bed] = (count[p.bed] ?? -1) + 1;
-    const seed = seedOf(p.slug), r = R0 * (.9 + .2 * mulberry32(seed)()), d = 1.9 * R0 * Math.sqrt(k + .35);
-    return { ...p, seed, r, x: b.x + Math.cos(k * golden + 1) * d, y: b.y + Math.sin(k * golden + 1) * d };
-  });
-  for (let it = 0; it < 160; it++) {
-    for (let i = 0; i < stones.length; i++) {
-      for (let j = i + 1; j < stones.length; j++) {
-        const a = stones[i], c = stones[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, min = a.r + c.r + (R0 > 44 ? 62 : 54);
-        if (d < min) { const m = (min - d) / 2; a.x -= dx / d * m; a.y -= dy / d * m; c.x += dx / d * m; c.y += dy / d * m; }
-      }
-      const s = stones[i], b = BEDS.find(x => x.id === s.bed);
-      s.x += (b.x - s.x) * .01; s.y += (b.y - s.y) * .01;
-      s.x = Math.min(W - s.r - 24, Math.max(s.r + 24, s.x)); s.y = Math.min(H - s.r - 52, Math.max(s.r + 60, s.y));
-    }
-  }
 
   const load = src => new Promise(res => { const e = document.createElement('script'); e.src = src; e.onload = e.onerror = res; document.head.appendChild(e); });
   Promise.all(PROJECTS.map(p => load(`emblems/${p.slug}.js`))).then(draw);
@@ -112,10 +119,21 @@
   // draw
   const atlas = document.getElementById('atlas');
   let html = '';
+  const ini = n => n.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  html += '<defs><clipPath id="cfc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"></circle></clipPath></defs>';
   BEDS.forEach(b => {
-    const mine = stones.filter(s => s.bed === b.id); if (!mine.length) return;
-    const top = Math.min(...mine.map(s => s.y - s.r)), cx = mine.reduce((a, s) => a + s.x, 0) / mine.length;
-    html += `<text x="${f2(cx)}" y="${f2(top - 28)}" class="t big mid halo bedlbl" data-bed="${b.id}" style="stroke-width:5px">${esc(b.name)}</text>`;
+    const L = new Map();
+    b.items.forEach(p => leadsOf(p).forEach(n => { if (!L.has(n)) { const m = (p.people || []).find(x => x.n === n); L.set(n, m && m.f ? m.f : ''); } }));
+    const list = [...L].slice(0, 8), FR = 10, step = 15, cy = b.y0 + 24;
+    const faces = list.map(([n, f], j) => {
+      const cx = b.x0 + b.w - 16 - FR - (list.length - 1 - j) * step;
+      return `<g class="bf"><title>${esc(n)}</title><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${FR + 1.6}" class="bfring"></circle>` +
+        (f ? `<image href="people/${esc(f)}" x="${f2(cx - FR)}" y="${f2(cy - FR)}" width="${2 * FR}" height="${2 * FR}" clip-path="url(#cfc)" preserveAspectRatio="xMidYMid slice"></image>`
+           : `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${FR}" class="bfi"></circle><text x="${f2(cx)}" y="${f2(cy + 3)}" class="t mid" style="font-size:8px;letter-spacing:0">${esc(ini(n))}</text>`) + `</g>`;
+    }).join('');
+    html += `<g class="bedg" data-bed="${b.id}"><rect x="${f2(b.x0)}" y="${f2(b.y0)}" width="${f2(b.w)}" height="${f2(b.h)}" rx="14" class="bedbox"></rect>` +
+      `<text x="${f2(b.x0 + 16)}" y="${f2(b.y0 + 24)}" class="t big ink">${esc(b.name)}</text>` +
+      `<text x="${f2(b.x0 + 16)}" y="${f2(b.y0 + 39)}" class="t" style="letter-spacing:.02em">${b.items.length} project${b.items.length > 1 ? 's' : ''}</text>${faces}</g>`;
   });
   stones.forEach(s => {
     const words = s.name.split(' '), lines = s.name.length > 12 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [s.name];
@@ -135,7 +153,7 @@
       const g = a.querySelector('g'), old = g.querySelector('.ring'); if (old) old.remove();
       if (me) g.insertAdjacentHTML('beforeend', `<path d="${scribble(st.seed, st.r * 1.42, st.r * 1.24)}" class="sta ring" pathLength="1" stroke-width="1.8"></path>`);
     });
-    atlas.querySelectorAll('.bedlbl').forEach(t => t.setAttribute('fill-opacity', !slug || t.dataset.bed === bed ? 1 : .3));
+    atlas.querySelectorAll('.bedg').forEach(g => g.classList.toggle('dim', !!slug && g.dataset.bed !== bed));
     cap.innerHTML = s ? `${(s.people || [])[0] && s.people[0].f ? `<img class="cface" src="people/${esc(s.people[0].f)}" alt="">` : ''}<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
   };
   atlas.querySelectorAll('.stone').forEach(a => {
@@ -153,7 +171,7 @@
     const mine = PROJECTS.filter(p => p.bed === b.id); if (!mine.length) return '';
     return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => row(p)).join('') + `</ul></section>`;
   }).join('');
-  if (OLDER.length) document.getElementById('list').insertAdjacentHTML('beforeend', `<details class="older"><summary class="label">Older projects (${OLDER.length}) · no activity since ${esc(A.cutoffLabel || CUT)}</summary><ul>` + OLDER.slice().sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(p => row(p, `${p.lead ? ' · ' : ''}last active ${esc((p.last || '').slice(0, 7))}`)).join('') + `</ul></details>`);
+  if (OLDER.length) document.getElementById('list').insertAdjacentHTML('beforeend', `<details class="older"><summary class="label">Older and closed projects (${OLDER.length}) · closed, or no activity since ${esc(A.cutoffLabel || CUT)}</summary><ul>` + OLDER.slice().sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(p => row(p, `${p.lead ? ' · ' : ''}${p.closed ? 'closed' : 'last active ' + esc((p.last || '').slice(0, 7))}`)).join('') + `</ul></details>`);
 
   // river: steady current bent around each stone (flow past a cylinder)
   const canvas = document.getElementById('flow'), ctx = canvas.getContext('2d');

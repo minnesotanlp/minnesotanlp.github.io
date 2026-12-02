@@ -43,6 +43,9 @@ window.ATLAS = {
      "n": "Shuyu Gan",
      "f": "shuyu-gan.jpg"
     }
+   ],
+   "leads": [
+    "Shuyu Gan"
    ]
   },
   {
@@ -58,13 +61,24 @@ window.ATLAS = {
     {
      "n": "James Mooney",
      "f": "james-mooney.jpg"
+    },
+    {
+     "n": "Maxim Suslov",
+     "f": "maxim-suslov.jpg"
+    },
+    {
+     "n": "Shivashish Khanna",
+     "f": "shivashish-khanna.jpg"
     }
+   ],
+   "leads": [
+    "James Mooney"
    ]
   },
   {
    "slug": "wetlab",
    "name": "Agentic wet lab",
-   "lead": "",
+   "lead": "Zhekai Tang",
    "bed": "ai-that-does-science",
    "one": "An LLM runs lab experiments in a loop: pour, read, decide, repeat",
    "dormant": false,
@@ -78,6 +92,10 @@ window.ATLAS = {
    ],
    "people": [
     {
+     "n": "Zhekai Tang",
+     "f": ""
+    },
+    {
      "n": "Shuyu Gan",
      "f": "shuyu-gan.jpg"
     },
@@ -85,6 +103,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Zhekai Tang"
    ]
   },
   {
@@ -119,6 +140,9 @@ window.ATLAS = {
      "n": "Soojung Yang",
      "f": ""
     }
+   ],
+   "leads": [
+    "Young-Jun Lee"
    ]
   },
   {
@@ -163,6 +187,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Khanh Chi Le"
    ]
   },
   {
@@ -207,6 +234,9 @@ window.ATLAS = {
      "n": "Zhouyi Li",
      "f": ""
     }
+   ],
+   "leads": [
+    "Shirley Anugrah Hayati"
    ]
   },
   {
@@ -223,6 +253,9 @@ window.ATLAS = {
      "n": "Zae Myung Kim",
      "f": "zae-myung-kim.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -239,6 +272,9 @@ window.ATLAS = {
      "n": "Ziyang Zhang",
      "f": "ziyang-zhang.jpg"
     }
+   ],
+   "leads": [
+    "Ziyang Zhang"
    ]
   },
   {
@@ -250,7 +286,8 @@ window.ATLAS = {
    "dormant": false,
    "last": "2026-11-29",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "meta-n",
@@ -289,6 +326,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -333,6 +373,9 @@ window.ATLAS = {
      "n": "Minki Kang",
      "f": ""
     }
+   ],
+   "leads": [
+    "Young-Jun Lee"
    ]
   },
   {
@@ -382,6 +425,9 @@ window.ATLAS = {
      "n": "Alistair Cheong",
      "f": ""
     }
+   ],
+   "leads": [
+    "Young-Jun Lee"
    ]
   },
   {
@@ -404,6 +450,9 @@ window.ATLAS = {
      "n": "Young-Jun Lee",
      "f": "young-jun-lee.jpg"
     }
+   ],
+   "leads": [
+    "Young-Jun Lee"
    ]
   },
   {
@@ -420,6 +469,9 @@ window.ATLAS = {
      "n": "Jingcheng Liang",
      "f": "jingcheng-liang.jpg"
     }
+   ],
+   "leads": [
+    "Jingcheng Liang"
    ]
   },
   {
@@ -436,6 +488,9 @@ window.ATLAS = {
      "n": "Young-Jun Lee",
      "f": "young-jun-lee.jpg"
     }
+   ],
+   "leads": [
+    "Young-Jun Lee"
    ]
   },
   {
@@ -475,6 +530,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -519,6 +577,9 @@ window.ATLAS = {
      "n": "Renxiang Wang",
      "f": "renxiang-wang.jpg"
     }
+   ],
+   "leads": [
+    "Shuyu Gan"
    ]
   },
   {
@@ -560,6 +621,9 @@ window.ATLAS = {
      "n": "Young-Jun Lee",
      "f": "young-jun-lee.jpg"
     }
+   ],
+   "leads": [
+    "Shuyu Gan"
    ]
   },
   {
@@ -576,6 +640,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Dongyeop Kang"
    ]
   },
   {
@@ -592,6 +659,9 @@ window.ATLAS = {
      "n": "Shady Ali",
      "f": "shady-ali.jpg"
     }
+   ],
+   "leads": [
+    "Shady Ali"
    ]
   },
   {
@@ -608,6 +678,9 @@ window.ATLAS = {
      "n": "Shady Ali",
      "f": "shady-ali.jpg"
     }
+   ],
+   "leads": [
+    "Shady Ali"
    ]
   },
   {
@@ -624,18 +697,10 @@ window.ATLAS = {
      "n": "Seungyeon Jwa",
      "f": "seungyeon-jwa.jpg"
     }
+   ],
+   "leads": [
+    "Seungyeon Jwa"
    ]
-  },
-  {
-   "slug": "ads-detectors",
-   "name": "Detectors for automated discovery",
-   "lead": "",
-   "bed": "checking-what-ai-does",
-   "one": "Where did an AI discovery system's search go wrong?",
-   "dormant": false,
-   "last": "2026-12-01",
-   "res": [],
-   "people": []
   },
   {
    "slug": "sciaudit",
@@ -646,7 +711,8 @@ window.ATLAS = {
    "dormant": false,
    "last": "2026-12-01",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "principle-benchmark",
@@ -682,6 +748,9 @@ window.ATLAS = {
      "n": "Ruizi Wang",
      "f": "ruizi-wang.jpg"
     }
+   ],
+   "leads": [
+    "Shirley Anugrah Hayati"
    ]
   },
   {
@@ -721,74 +790,9 @@ window.ATLAS = {
      "n": "Gunhee Kim",
      "f": ""
     }
-   ]
-  },
-  {
-   "slug": "scisense",
-   "name": "SciSense",
-   "lead": "James Mooney",
-   "bed": "ai-that-does-science",
-   "one": "Training on known outcomes makes AI research plans more varied",
-   "dormant": false,
-   "last": "2026-10-23",
-   "res": [
-    {
-     "k": "Paper",
-     "t": "arXiv 2605.00557",
-     "u": "https://arxiv.org/abs/2605.00557"
-    },
-    {
-     "k": "Code",
-     "t": "SciSense",
-     "u": "https://github.com/minnesotanlp/SciSense"
-    },
-    {
-     "k": "Data",
-     "t": "Hugging Face",
-     "u": "https://huggingface.co/collections/minnesotanlp/scisense"
-    }
    ],
-   "people": [
-    {
-     "n": "James Mooney",
-     "f": "james-mooney.jpg"
-    },
-    {
-     "n": "Zae Myung Kim",
-     "f": "zae-myung-kim.jpg"
-    },
-    {
-     "n": "Young-Jun Lee",
-     "f": "young-jun-lee.jpg"
-    }
-   ]
-  },
-  {
-   "slug": "co-science",
-   "name": "Co-Science",
-   "lead": "Shirley Anugrah Hayati",
-   "bed": "people-and-agents-together",
-   "one": "How researchers who work across fields split work between AI tools",
-   "dormant": false,
-   "last": "2026-11-06",
-   "res": [],
-   "people": [
-    {
-     "n": "Shirley Anugrah Hayati",
-     "f": "shirley-anugrah-hayati.jpg"
-    },
-    {
-     "n": "Moyan Zhou",
-     "f": ""
-    },
-    {
-     "n": "Patricia Anugrah Setiani",
-     "f": ""
-    },
-    {
-     "n": "Ruizi Wang",
-     "f": "ruizi-wang.jpg"
-    }
+   "leads": [
+    "Yerim Oh"
    ]
   },
   {
@@ -823,6 +827,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Yiyuan Zhang"
    ]
   },
   {
@@ -839,6 +846,9 @@ window.ATLAS = {
      "n": "James Mooney",
      "f": "james-mooney.jpg"
     }
+   ],
+   "leads": [
+    "James Mooney"
    ]
   },
   {
@@ -855,12 +865,15 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Dongyeop Kang"
    ]
   },
   {
    "slug": "user-aware-ai",
-   "name": "User-Aware AI",
-   "lead": "",
+   "name": "LabThoughts",
+   "lead": "Karin de Langis, Shirley Anugrah Hayati, Khanh Chi Le",
    "bed": "people-and-agents-together",
    "one": "Can AI tell why a scientist does each step at the bench?",
    "dormant": false,
@@ -874,6 +887,14 @@ window.ATLAS = {
    ],
    "people": [
     {
+     "n": "Karin de Langis",
+     "f": "karin-de-langis.jpg"
+    },
+    {
+     "n": "Shirley Anugrah Hayati",
+     "f": "shirley-anugrah-hayati.jpg"
+    },
+    {
      "n": "Khanh Chi Le",
      "f": "khanh-chi-le.jpg"
     },
@@ -882,25 +903,38 @@ window.ATLAS = {
      "f": "ruizi-wang.jpg"
     },
     {
-     "n": "Shirley Anugrah Hayati",
-     "f": "shirley-anugrah-hayati.jpg"
-    },
-    {
      "n": "Andy Phu",
      "f": "andy-phu.jpg"
     }
+   ],
+   "leads": [
+    "Karin de Langis",
+    "Shirley Anugrah Hayati",
+    "Khanh Chi Le"
    ]
   },
   {
    "slug": "cogburden",
    "name": "Cognitive Burden Gym",
-   "lead": "",
+   "lead": "Khanh Chi Le",
    "bed": "people-and-agents-together",
    "one": "Estimates mental load from work activity and offers timely relief",
    "dormant": false,
    "last": "2026-12-01",
    "res": [],
-   "people": []
+   "people": [
+    {
+     "n": "Khanh Chi Le",
+     "f": "khanh-chi-le.jpg"
+    },
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ],
+   "leads": [
+    "Khanh Chi Le"
+   ]
   },
   {
    "slug": "lab-avatars",
@@ -916,29 +950,33 @@ window.ATLAS = {
      "n": "Su Yeon Han",
      "f": ""
     }
+   ],
+   "leads": [
+    "Su Yeon Han"
    ]
   },
   {
    "slug": "dual-loop",
    "name": "Dual-loop co-evolution",
-   "lead": "",
+   "lead": "Junho Myung",
    "bed": "people-and-agents-together",
    "one": "Humans steer LLM evolutionary search out of plateaus",
    "dormant": false,
    "last": "2026-11-18",
    "res": [],
-   "people": []
-  },
-  {
-   "slug": "health-world-model",
-   "name": "Health world model",
-   "lead": "",
-   "bed": "people-and-agents-together",
-   "one": "How a health assistant could forecast where a condition is heading",
-   "dormant": false,
-   "last": "2026-11-25",
-   "res": [],
-   "people": []
+   "people": [
+    {
+     "n": "Junho Myung",
+     "f": ""
+    },
+    {
+     "n": "Jingcheng Liang",
+     "f": "jingcheng-liang.jpg"
+    }
+   ],
+   "leads": [
+    "Junho Myung"
+   ]
   },
   {
    "slug": "salpy",
@@ -954,6 +992,9 @@ window.ATLAS = {
      "n": "Zae Myung Kim",
      "f": "zae-myung-kim.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -962,7 +1003,7 @@ window.ATLAS = {
    "lead": "Andy Phu",
    "bed": "people-and-agents-together",
    "one": "First-person video turned into state maps of actions and intents",
-   "dormant": false,
+   "dormant": true,
    "last": "2026-10-06",
    "res": [
     {
@@ -993,51 +1034,11 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
-   ]
-  },
-  {
-   "slug": "latent-profiling",
-   "name": "Latent Profiles for Social Simulation",
-   "lead": "James Mooney",
-   "bed": "people-and-agents-together",
-   "one": "Do simulated people act on the views they report in a survey?",
-   "dormant": false,
-   "last": "2026-10-23",
-   "res": [
-    {
-     "k": "Paper",
-     "t": "arXiv 2509.03736",
-     "u": "https://arxiv.org/abs/2509.03736"
-    },
-    {
-     "k": "Code",
-     "t": "latent_profile",
-     "u": "https://github.com/minnesotanlp/latent_profile"
-    },
-    {
-     "k": "Page",
-     "t": "latent profile",
-     "u": "https://minnesotanlp.github.io/latent_profile"
-    }
    ],
-   "people": [
-    {
-     "n": "James Mooney",
-     "f": "james-mooney.jpg"
-    },
-    {
-     "n": "Josef Woldense",
-     "f": ""
-    },
-    {
-     "n": "Zheng Robert Jia",
-     "f": "zheng-robert-jia.jpg"
-    },
-    {
-     "n": "Shirley Anugrah Hayati",
-     "f": "shirley-anugrah-hayati.jpg"
-    }
-   ]
+   "leads": [
+    "Andy Phu"
+   ],
+   "closed": true
   },
   {
    "slug": "aar",
@@ -1081,6 +1082,9 @@ window.ATLAS = {
      "n": "Vipul Raheja",
      "f": ""
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -1097,6 +1101,9 @@ window.ATLAS = {
      "n": "Zae Myung Kim",
      "f": "zae-myung-kim.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -1108,7 +1115,8 @@ window.ATLAS = {
    "dormant": false,
    "last": "2026-02-23",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "sherlock",
@@ -1124,6 +1132,9 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
+   ],
+   "leads": [
+    "Dongyeop Kang"
    ]
   },
   {
@@ -1135,18 +1146,27 @@ window.ATLAS = {
    "dormant": false,
    "last": "2026-08-18",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "econ-ai",
    "name": "Econ-AI: o-ring tasks",
-   "lead": "",
+   "lead": "Shivashish Khanna",
    "bed": "ai-in-learning-and-work",
    "one": "Find the 'can't-fail' tasks that decide when AI automates a job",
    "dormant": false,
    "last": "2026-12-01",
    "res": [],
-   "people": []
+   "people": [
+    {
+     "n": "Shivashish Khanna",
+     "f": "shivashish-khanna.jpg"
+    }
+   ],
+   "leads": [
+    "Shivashish Khanna"
+   ]
   },
   {
    "slug": "augmented-reading",
@@ -1157,7 +1177,8 @@ window.ATLAS = {
    "dormant": false,
    "last": "2026-06-05",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "k12-classroom",
@@ -1173,7 +1194,8 @@ window.ATLAS = {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
-   ]
+   ],
+   "leads": []
   },
   {
    "slug": "co-taxonomy",
@@ -1197,6 +1219,9 @@ window.ATLAS = {
      "n": "Vivek A. Khetan",
      "f": ""
     }
+   ],
+   "leads": [
+    "Minhwa Lee"
    ]
   },
   {
@@ -1208,7 +1233,8 @@ window.ATLAS = {
    "dormant": false,
    "last": "2025-12-28",
    "res": [],
-   "people": []
+   "people": [],
+   "leads": []
   },
   {
    "slug": "reading-behavior",
@@ -1239,6 +1265,9 @@ window.ATLAS = {
      "n": "Khanh Chi Le",
      "f": "khanh-chi-le.jpg"
     }
+   ],
+   "leads": [
+    "Karin de Langis"
    ]
   },
   {
@@ -1273,6 +1302,9 @@ window.ATLAS = {
      "n": "Laura Kristen Allen",
      "f": ""
     }
+   ],
+   "leads": [
+    "Karin de Langis"
    ]
   },
   {
@@ -1289,6 +1321,9 @@ window.ATLAS = {
      "n": "Zae Myung Kim",
      "f": "zae-myung-kim.jpg"
     }
+   ],
+   "leads": [
+    "Zae Myung Kim"
    ]
   },
   {
@@ -1305,6 +1340,9 @@ window.ATLAS = {
      "n": "Shuyu Gan",
      "f": "shuyu-gan.jpg"
     }
+   ],
+   "leads": [
+    "Shuyu Gan"
    ]
   },
   {
@@ -1354,6 +1392,9 @@ window.ATLAS = {
      "n": "Andreas Schramm",
      "f": ""
     }
+   ],
+   "leads": [
+    "Karin de Langis"
    ]
   },
   {
@@ -1381,7 +1422,8 @@ window.ATLAS = {
      "u": "https://github.com/jajamoa/HugAgent"
     }
    ],
-   "people": []
+   "people": [],
+   "leads": []
   }
  ],
  "cutoff": "2026-10-01",
