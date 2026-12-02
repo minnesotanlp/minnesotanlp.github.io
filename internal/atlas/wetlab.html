@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentic Wet Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Agentic wet lab</h1>
+      <p class="lede">An LLM runs a lab experiment in a loop: it pours, reads the instrument, and decides what to pour next. First in a simulator, then on real pumps.</p>
+      <div class="facts">
+        <div><span class="label">Team</span><span class="v">Shuyu Gan · DK</span><span class="s">mentor · advisor</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">public demo of simulated runs</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://tzk1212123.github.io/agent-lab-demo/">Demo</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Agentic wet lab emblem: a dropper over a beaker, with a probe whose reading loops back to the dropper"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can an AI run a lab experiment on its own: pour, read the instrument, and decide what to pour next?</h2>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Two runs of a colour-matching experiment on the same bench. A fixed recipe pours once and misses the target when a pump is off. An agent pours, reads the probe, and adds more dye round by round until the reading matches.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Knock a pump off</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a dye pump on the left to change how much it really delivers. Both runs start again with the same recipe: the fixed recipe misses by more, while the agent reads the probe and makes up the difference in the next rounds.</span>
+      <span class="what">This is a small colour-matching experiment. Four pumps add water and three dyes to a beaker, and a probe measures how strongly the mix absorbs light at three wavelengths; the goal is a set reading at each one. The top run follows a recipe worked out in advance, so a pump that pushes less than it is told goes unnoticed. The bottom run is the closed loop: after each pour the agent reads the probe, works out which dye fell short or overshot, and orders the next additions (accent bars, drawn at three times the scale so the small top-ups show) until the mix is close enough. In the drawing a simple calculator stands in for the LLM's decision.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How the agentic wet lab works</p>
+    <div class="steps">
+      <div><h3>Write the experiment as a plan</h3><p>A plan is a list of steps: Task (a person sets up or cleans), Command (a device acts), Wait, Record (take a measurement) and Decide. A person can write it, or the LLM can draft it from the methods section of a paper.</p></div>
+      <div><h3>Run it on a simulated bench first</h3><p>The simulator has many instrument types that take commands and return readings, with simple models of chemistry, heat and measurement noise. For colour matching it adds up each dye's light absorption (the Beer–Lambert law) and returns noisy probe readings.</p></div>
+      <div><h3>Let the LLM close the loop</h3><p>At a Decide step the LLM reads what was measured and sets the next amounts, or stops when the goal is met. A Watch check calls it when a reading looks wrong. If the LLM does not answer in time, a preset rule decides and the run log records that.</p></div>
+      <div><h3>Swap in real devices, keep the plan</h3><p>The same plan is meant to drive real pumps, a stirrer and an absorbance probe. Steps a machine cannot do go to a person as task cards.</p></div>
+    </div>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label">From a written procedure to a runnable plan</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 440" role="img" aria-label="A written procedure is turned line by line into typed plan steps, each matched to a person, an instrument or the LLM. Taking an instrument away makes the check refuse the run.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA2">Take the probe away</button>
+        <button type="button" id="btnFast2" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset2">Start again</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Click an instrument or the LLM in the "Who does it" column to take it off the bench. The plan is checked again, and the verdict at the bottom changes.</span>
+      <span class="what">The compiler reads a procedure one sentence at a time and turns each into a typed step: a Task for a person, a Command for a device, a Wait, a Record (take a measurement) or a Decide, where the LLM reads the results and chooses the next amounts. Each step is then matched to something on the bench. If a step has nothing that can do it, the check refuses the run instead of producing made-up numbers. If the LLM is missing, Decide steps fall back to a preset rule. The procedure here is a short version of the colour-matching plan.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label" id="hard">Why it is hard</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><h3>The bench never matches the model</h3><p>The simulator assumes a pump delivers exactly what it is told. Real pumps need calibration, and dye stocks drift. A plan that cannot read back and correct will miss.</p></div>
+      <div><span class="n">II.</span><h3>Not every step is automatic</h3><p>Setting up the beaker and rinsing the probe are still done by hand. The plan has to say which steps a person does and wait for them.</p></div>
+      <div><span class="n">III.</span><h3>A fair race is hard to set up</h3><p>To compare an LLM with Bayesian optimisation, both need the same budget, and the score must come from re-testing the recipe each one recommends, not from its luckiest reading.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stands">
+    <p class="label" id="stands">Where it stands</p>
+    <div class="status">
+      <div><span class="k">Demo</span><span class="d">A public online demo replays runs recorded in the simulator. In these recordings a preset rule, not the LLM, makes the decisions between rounds.</span><span class="w">public demo page</span></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label" id="open">Still open</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Can an LLM planner match or beat Bayesian optimisation when each planner gets many repeats and its recommended recipe is re-tested?</p></div>
+      <div><span class="n">II.</span><p>How far are real readings from the simulator's, and how much must the loop correct for pump dosing and probe drift?</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>Wet lab</dt><dd>A lab where experiments use real liquids and chemicals, not only computers.</dd></div>
+      <div><dt>Closed loop</dt><dd>A run where each measurement feeds back into the next setting. An open loop follows a fixed recipe.</dd></div>
+      <div><dt>Self-driving lab</dt><dd>A lab where software chooses and runs the experiments, with people setting goals and limits.</dd></div>
+      <div><dt>Absorbance (AU)</dt><dd>How much light a liquid blocks at one wavelength. More dye means higher absorbance.</dd></div>
+      <div><dt>Bayesian optimisation (BO)</dt><dd>A standard statistical method that picks the next experiment from a fitted model of past results.</dd></div>
+      <div><dt>OFAT</dt><dd>One factor at a time: change a single setting while holding the rest fixed. The usual manual method.</dd></div>
+      <div><dt>Delivered result</dt><dd>The score of the recipe a planner recommends, measured again on fresh runs, not its best single reading.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://tzk1212123.github.io/agent-lab-demo/">Public demo of recorded runs</a> <span class="k">decisions in these recordings come from the rule calculator, not the LLM</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/wetlab.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, qpt, qpath } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'wetlab');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- the toy chemistry: three dyes, three wavelengths, Beer–Lambert (absorbances add) ----
+  const WL = [470, 574, 640];
+  const DYES = [{ c: 630, e: 35000, f: 100 }, { c: 540, e: 30000, f: 90 }, { c: 430, e: 25000, f: 90 }]; // cyan, magenta, yellow
+  const E = WL.map(w => DYES.map(d => d.e * Math.exp(-4 * Math.LN2 * ((w - d.c) / d.f) ** 2)));
+  const TGT = [.40, .45, .70], STOCK = 1e-4, LIMIT = .02, VOL0 = 20, MAXR = 5;
+  function solve3(A, b) {
+    const m = A.map((r, i) => [...r, b[i]]);
+    for (let i = 0; i < 3; i++) {
+      let p = i; for (let k = i + 1; k < 3; k++) if (Math.abs(m[k][i]) > Math.abs(m[p][i])) p = k;
+      [m[i], m[p]] = [m[p], m[i]];
+      for (let k = 0; k < 3; k++) if (k !== i) { const q = m[k][i] / m[i][i]; for (let j = i; j < 4; j++) m[k][j] -= q * m[i][j]; }
+    }
+    return m.map((r, i) => r[3] / r[i]);
+  }
+  const CSTAR = solve3(E, TGT);                                     // dye concentrations that hit the target
+  const RECIPE = (() => { const v = CSTAR.map(c => c * VOL0 / STOCK); return [VOL0 - v.reduce((a, b) => a + b, 0), ...v]; })(); // mL: water, C, M, Y
+
+  // ---- layout ----
+  const PUMPS = ['WATER', 'CYAN DYE', 'MAGENTA DYE', 'YELLOW DYE'], SHORT = ['W', 'C', 'M', 'Y'];
+  const PY = [94, 158, 222, 286];                  // pump rows (label baseline)
+  const BK = { x: 200, y: 384, w: 76, h: 84 };      // bench beaker
+  const TUBEX = [258, 244, 230, 216];
+  const CW = 132, CH = 150, CX = 340, CPITCH = 150, YA = 78, YB = 338;
+  const GAINS0 = [1, .75, 1, 1], STEPS = [1, .75, 1.3];
+  const RT = 3.6, POUR = 1.3, MIX = .5, READ = .8; // seconds within a round
+  const HOLD = Kit.reduced() ? 1e9 : 7;
+
+  // ---- static layer ----
+  (function buildStatic() {
+    let s = '';
+    s += T(30, 64, 'THE BENCH · SAME FOR BOTH RUNS', 'ink big');
+    s += T(CX, 62, 'A FIXED RECIPE · POUR ONCE, THEN REPORT', 'ink big');
+    s += T(CX, 284, 'THE AGENT · POUR, READ THE PROBE, DECIDE, REPEAT', 'ink big');
+    s += `<path d="M314,44V546M330,258H1080" class="stf"></path>`;
+    // tubes from each pump to the beaker
+    PY.forEach((y, j) => { const yy = y + 18; s += `<path d="M160,${yy}Q${TUBEX[j]},${yy} ${TUBEX[j]},${BK.y - 8}" class="st2" stroke-dasharray="1 0" opacity=".7"></path>`; });
+    // beaker and probe
+    s += `<path d="M${BK.x - 6},${BK.y - 4}l6,4V${BK.y + BK.h}H${BK.x + BK.w}V${BK.y}l6,-4" class="st" fill="none"></path>`;
+    s += `<path d="M${BK.x + BK.w - 10},${BK.y - 34}V${BK.y + BK.h - 12}" class="st" stroke-width="1.6"></path>`;
+    s += `<path d="M${BK.x + BK.w - 16},${BK.y - 34}h12" class="st"></path>`;
+    s += T(30, 492, 'BEAKER · PROBE READS 3 WAVELENGTHS');
+    s += T(30, 514, 'CLICK A DYE PUMP TO CHANGE', 'acc');
+    s += T(30, 529, 'WHAT IT REALLY DELIVERS.', 'acc');
+    s += T(30, 544, 'NEITHER RUN IS TOLD.');
+    // fixed lane: the rounds that never happen
+    const x0 = CX + CPITCH, x1 = CX + 4 * CPITCH + CW;
+    s += `<rect x="${x0}" y="${YA}" width="${x1 - x0}" height="${CH}" class="stf" stroke-dasharray="3 4" fill="none"></rect>`;
+    s += T(x0 + 18, YA + 30, 'NO ROUND 2. THE RECIPE WAS FIXED IN ADVANCE:');
+    s += T(x0 + 18, YA + 46, 'NOTHING READS THE PROBE AND CHANGES THE NEXT POUR.');
+    s += T(x0 + 18, YA + 62, 'A PERSON WOULD HAVE TO REWORK IT AND START OVER.');
+    s += T(CX, 548, 'ACCENT TICK = TARGET READING AT 470 / 574 / 640 NM · ROUNDS RUN LEFT TO RIGHT');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation: each cycle is computed up front, then played back on the clock ----
+  let S, R, gains;
+  const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += R(); return (u - 3) / Math.SQRT2; };
+  const read = act => {
+    const V = act.reduce((a, b) => a + b, 0), c = [0, 1, 2].map(i => STOCK * act[i + 1] / V);
+    const A = E.map(row => Math.max(0, row.reduce((s, e, i) => s + e * c[i], 0) + .005 * gauss()));
+    const off = Math.sqrt(A.reduce((s, a, i) => s + (a - TGT[i]) ** 2, 0) / 3);
+    return { A, off, V };
+  };
+  // the stand-in for the LLM: estimate each dye's real strength from the reading, then top up (or dilute)
+  function decide(A, cmdCum) {
+    const V = cmdCum.reduce((a, b) => a + b, 0), ce = solve3(E, A);
+    const G = CSTAR.map((c, i) => ce[i] + .75 * (c - ce[i]));          // go three quarters of the way: dye cannot be taken back out
+    const k = ce.map((x, i) => Math.max(.3, x * V / (STOCK * cmdCum[i + 1])));
+    let Vp = Math.max(V, ...ce.map((x, i) => x * V / G[i]));
+    const sc = G.reduce((s, x, i) => s + x / (STOCK * k[i]), 0), se = ce.reduce((s, x, i) => s + x / (STOCK * k[i]), 0);
+    if (sc < .95) Vp = Math.max(Vp, V * (1 - se) / (1 - sc));
+    const a = G.map((x, i) => Math.max(0, (x * Vp - ce[i] * V) / (STOCK * k[i])));
+    const w = Math.max(0, Vp - V - a.reduce((s, x, i) => s + x * k[i], 0));
+    return [w, ...a];
+  }
+  function newCycle() {
+    const pour = cmd => cmd.map((v, i) => v * gains[i] * (1 + .03 * gauss()));
+    const rounds = []; const cmdCum = [0, 0, 0, 0], actCum = [0, 0, 0, 0];
+    let add = RECIPE.slice();
+    for (let r = 0; r < MAXR; r++) {
+      const act = pour(add);
+      for (let i = 0; i < 4; i++) { cmdCum[i] += add[i]; actCum[i] += act[i]; }
+      const m = read(actCum);
+      rounds.push({ add, A: m.A, off: m.off, V: m.V, V0: m.V - act.reduce((a, b) => a + b, 0) });
+      if (m.off <= LIMIT) break;
+      add = decide(m.A, cmdCum);
+    }
+    S.cyc = { t0: S.t + .4, rounds, gains: gains.slice() };
+    S.cyc.done = S.cyc.t0 + (rounds.length - 1) * RT + POUR + MIX + READ;
+    S.cyc.end = S.cyc.done + HOLD;
+  }
+  const reset = () => { R = mulberry32(2026); gains = GAINS0.slice(); S = { t: 0 }; newCycle(); };
+  const step = dt => { S.t += dt; if (S.t >= S.cyc.end) newCycle(); };
+
+  // ---- drawing ----
+  const clamp = u => Math.max(0, Math.min(1, u));
+  const ease = u => u * u * (3 - 2 * u);
+  const VMAX = 34;
+  function card(x, y, n, rd, u, opts) {
+    // u: { pour 0..1, read 0..1 }
+    const live = u.pour < 1 || u.read < 1;
+    let s = `<rect x="${x}" y="${y}" width="${CW}" height="${CH}" class="${live ? 'st' : 'st2'}" style="fill:var(--paper)"></rect>`;
+    s += T(x + 8, y + 17, `ROUND ${n}`, 'ink');
+    s += T(x + 8, y + 33, opts.accentAdds ? 'ADDED ×3' : 'ADDED', opts.accentAdds ? 'acc' : ''); s += T(x + CW - 8, y + 33, 'READ', 'end');
+    const base = y + 112;
+    rd.add.forEach((v, j) => {
+      const h = Math.min(56, v * (opts.accentAdds ? 18 : 6)) * ease(u.pour), bx = x + 9 + j * 8.5;
+      s += `<rect x="${f2(bx)}" y="${f2(base - h)}" width="6" height="${f2(h)}" class="${opts.accentAdds ? 'fa' : 'fi2'}"></rect>`;
+      s += T(bx + 3, base + 13, SHORT[j], 'mid');
+    });
+    // beaker
+    const bx = x + 50, bw = 30, bh = 60;
+    const V = rd.V0 + (rd.V - rd.V0) * ease(u.pour), lh = bh * V / VMAX;
+    s += `<rect x="${bx}" y="${f2(base - lh)}" width="${bw}" height="${f2(lh)}" fill="var(--faint)" opacity=".7"></rect>`;
+    s += `<path d="M${bx - 3},${base - bh - 3}l3,3V${base}H${bx + bw}V${base - bh}l3,-3" class="st" fill="none"></path>`;
+    // probe readings vs target
+    rd.A.forEach((a, j) => {
+      const rx = x + 92 + j * 12.5, h = Math.min(66, a * 66) * ease(u.read);
+      s += `<rect x="${f2(rx)}" y="${f2(base - h)}" width="8" height="${f2(h)}" class="fi"></rect>`;
+      s += `<path d="M${f2(rx - 2.5)},${f2(base - TGT[j] * 66)}h13" class="sta" stroke-width="1.8"></path>`;
+    });
+    s += `<path d="M${x + 6},${base}H${x + CW - 6}" class="stf"></path>`;
+    if (u.read >= 1) {
+      const ok = rd.off <= LIMIT;
+      s += T(x + 8, y + CH - 9, `OFF BY ${rd.off.toFixed(3)}`, ok && opts.accentOk ? 'acc' : 'ink');
+    }
+    return s;
+  }
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    const C = S.cyc, rs = C.rounds, t = S.t - C.t0;
+    const ri = Math.max(0, Math.min(rs.length - 1, Math.floor(t / RT))), tr = t - ri * RT; // current agent round + time in it
+    const phase = u0 => clamp((tr - u0[0]) / u0[1]);
+    let s = '';
+
+    // bench: pumps with their hidden calibration
+    PY.forEach((y, j) => {
+      const g = C.gains[j], off = Math.abs(g - 1) > .01;
+      const pouring = t >= 0 && tr < POUR && rs[ri].add[j] > .01;
+      s += T(30, y, PUMPS[j] + ' PUMP', off ? 'ink' : '');
+      const done = rs.slice(0, ri).reduce((a, r) => a + r.add[j], 0) + (t < 0 ? 0 : rs[ri].add[j] * ease(clamp(tr / POUR)));
+      const px = 50 + Math.min(92, done * 9);
+      s += `<rect x="48" y="${y + 8}" width="104" height="20" class="st" style="fill:${off ? 'url(#hatch)' : 'var(--paper)'}"></rect>`;
+      s += `<path d="M30,${y + 18}H${f2(px)}M${f2(px)},${y + 10}V${y + 26}M152,${y + 18}H160" class="st" stroke-width="1.4"></path>`;
+      s += T(30, y + 44, `DELIVERS ×${g.toFixed(2)}${off ? '' : ' (AS TOLD)'}`, off ? 'ink' : '');
+      if (j > 0) s += `<rect x="22" y="${y - 14}" width="150" height="64" fill="transparent" class="hit" data-hit="${j}"></rect>`;
+      if (pouring) {
+        const P = [[160, y + 18], [TUBEX[j], y + 18], [TUBEX[j], BK.y - 8]];
+        for (let k = 0; k < 3; k++) { const [qx, qy] = qpt(P, (tr * 1.6 + k / 3) % 1); s += `<circle cx="${f2(qx)}" cy="${f2(qy)}" r="2.2" class="fi2"></circle>`; }
+      }
+    });
+    { // bench beaker level follows the agent's run
+      const rd = rs[ri], V = t < 0 ? 0 : rd.V0 + (rd.V - rd.V0) * ease(clamp(tr / POUR)), lh = (BK.h - 6) * V / VMAX;
+      s += `<rect x="${BK.x + 1}" y="${f2(BK.y + BK.h - lh)}" width="${BK.w - 2}" height="${f2(lh)}" fill="var(--faint)" opacity=".7"></rect>`;
+    }
+
+    // fixed lane: round 1 only, identical to the agent's round 1
+    if (t >= 0) {
+      const u = { pour: clamp(t / POUR), read: clamp((t - POUR - MIX) / READ) };
+      s += card(CX, YA, 1, rs[0], u, { accentAdds: false, accentOk: false });
+      if (u.read >= 1) {
+        const miss = rs[0].off > LIMIT;
+        s += T(CX + CPITCH + 18, YA + 118, miss ? `REPORTS ROUND 1 AS FINAL · OFF BY ${rs[0].off.toFixed(3)}` : `REPORTS ROUND 1 · OFF BY ${rs[0].off.toFixed(3)}`, 'ink big');
+        s += T(CX + CPITCH + 18, YA + 136, miss ? `OVER THE ${LIMIT.toFixed(3)} LIMIT. NOBODY CHECKED WHY.` : `WITHIN THE ${LIMIT.toFixed(3)} LIMIT. THE PUMPS HAPPENED TO BE RIGHT.`, miss ? 'ink' : '');
+      }
+    }
+
+    // agent lane: rounds appear one by one, joined by decisions
+    for (let r = 0; r <= ri && t >= 0; r++) {
+      const x = CX + r * CPITCH, rt = t - r * RT;
+      const u = { pour: clamp(rt / POUR), read: clamp((rt - POUR - MIX) / READ) };
+      s += card(x, YB, r + 1, rs[r], u, { accentAdds: r > 0, accentOk: true });
+    }
+    for (let r = 0; r < rs.length - 1; r++) {
+      const dStart = r * RT + POUR + MIX + READ, du = clamp((t - dStart) / (RT - POUR - MIX - READ));
+      if (du <= 0) continue;
+      const x = CX + r * CPITCH, P = [[x + 112, YB - 2], [x + 141, YB - 34], [x + CPITCH + 24, YB - 2]];
+      s += `<path d="${qpath(P)}" class="sta" stroke-width="1.3" stroke-dasharray="${f2(70 * du)} 200"></path>`;
+      s += T(x + 141, YB - 26, 'DECIDE', 'acc mid');
+      if (du < 1) { const [qx, qy] = qpt(P, du); s += `<circle cx="${f2(qx)}" cy="${f2(qy)}" r="3.4" class="fa"></circle>`; }
+      else s += `<path d="${Kit.arrow(x + CPITCH + 17, YB - 9, x + CPITCH + 24, YB - 2, 6)}" class="sta" stroke-width="1.3"></path>`;
+    }
+    const last = rs[rs.length - 1], doneT = (rs.length - 1) * RT + POUR + MIX + READ;
+    let msg = 'pouring the first recipe in both runs…';
+    if (t >= doneT) {
+      const ok = last.off <= LIMIT;
+      s += T(CX, 518, ok ? `STOPS AFTER ROUND ${rs.length} · OFF BY ${last.off.toFixed(3)} · WITHIN THE ${LIMIT.toFixed(3)} LIMIT` : `OUT OF ROUNDS AFTER ${rs.length} · OFF BY ${last.off.toFixed(3)}`, ok ? 'acc big' : 'ink big');
+      msg = `fixed recipe off by ${rs[0].off.toFixed(3)} · agent off by ${last.off.toFixed(3)} after ${rs.length} round${rs.length > 1 ? 's' : ''} · limit ${LIMIT.toFixed(3)}`;
+    } else if (t >= POUR + MIX + READ) msg = `round ${ri + 1} · fixed recipe off by ${rs[0].off.toFixed(3)} · agent still adjusting`;
+    dyn.innerHTML = s;
+    readout.textContent = msg;
+  }
+
+  // ---- interaction ----
+  let speed = 1;
+  const toDone = () => S.cyc.done - S.t + 1.2;   // seconds until the current cycle shows its full outcome
+  const restart = () => { newCycle(); if (loop.still) loop.warm(toDone()); render(); };
+  function nudge(j) { const i = STEPS.findIndex(v => Math.abs(v - gains[j]) < .01); gains[j] = STEPS[(i + 1) % STEPS.length]; restart(); }
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; nudge(+h.dataset.hit); });
+  let nextPump = 1;
+  document.getElementById('btnA').addEventListener('click', () => { nudge(nextPump); nextPump = nextPump % 3 + 1; });
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); if (loop.still) loop.warm(toDone()); render(); });
+
+  // first frame: the default bench (cyan pump at ×0.75) with both runs finished
+  reset();
+  const first = toDone();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: first, presimReduced: first, speed: () => speed });
+})();
+</script>
+<script>
+// ---- Figure 2: procedure -> typed steps -> who does it ----
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+  const ROWS = [
+    { s: 'Set the beaker on the stirrer, add probe.', type: 'TASK', who: 'person' },
+    { s: 'Pump water and three dyes into the beaker.', type: 'COMMAND', who: 'pumps' },
+    { s: 'Stir for 60 seconds.', type: 'COMMAND + WAIT', who: 'stirrer' },
+    { s: 'Read absorbance at 470, 574 and 640 nm.', type: 'RECORD', who: 'probe' },
+    { s: 'If off target, add dye and read again.', type: 'DECIDE', who: 'llm' },
+    { s: 'Remove and rinse the probe.', type: 'TASK', who: 'person' },
+  ];
+  const WHO = { person: 'A PERSON', pumps: '4 PUMPS', stirrer: 'STIRRER', probe: 'PROBE', llm: 'THE LLM' };
+  const Y = i => 104 + i * 50, SX = 460, SW = 180, WX = 700, WW = 160, CHX = 892, PER = .9;
+  let s = '';
+  s += T(30, 64, 'THE PROCEDURE · AS WRITTEN', 'ink big');
+  s += T(SX, 64, 'THE PLAN · STEP TYPES', 'ink big');
+  s += T(WX, 64, 'WHO DOES IT', 'ink big');
+  s += T(CHX, 64, 'CHECK', 'ink big');
+  ROWS.forEach((r, i) => { s += T(30, Y(i) + 4, String(i + 1)); s += T(52, Y(i) + 4, r.s, 'ink'); });
+  s += `<path d="M20,382H1080" class="stf"></path>`;
+  s += T(WX, 406, 'CLICK AN INSTRUMENT OR THE LLM', 'acc');
+  s += T(WX, 421, 'TO TAKE IT OFF THE BENCH', 'acc');
+  document.getElementById('figStatic2').innerHTML = s;
+
+  let S;
+  const have = { pumps: true, stirrer: true, probe: true, llm: true };
+  const reset = (keepBench) => { S = { t: 0 }; if (!keepBench) Object.keys(have).forEach(k => { have[k] = true; }); };
+  const total = () => ROWS.length * PER + 1;
+  const step = dt => { S.t += dt; if (S.t > total() + 6) S.t = 0; };
+  const status = r => r.who === 'person' ? 'person' : r.who === 'llm' ? (have.llm ? 'ok' : 'rule') : (have[r.who] ? 'ok' : 'missing');
+  const dyn = document.getElementById('figDyn2'), readout = document.getElementById('readout2');
+  function render() {
+    let s = '';
+    const shown = Math.min(ROWS.length, Math.floor(S.t / PER));
+    const cur = S.t < ROWS.length * PER ? Math.floor(S.t / PER) : -1;
+    ROWS.forEach((r, i) => {
+      const y = Y(i), st = status(r);
+      if (i === cur) s += `<rect x="22" y="${y - 19}" width="${CHX - 30}" height="38" class="fsoft"></rect>`;
+      // who-does-it cell is always visible (it is the bench) and clickable
+      const missing = st === 'missing', rule = st === 'rule';
+      s += `<rect x="${WX}" y="${y - 15}" width="${WW}" height="30" class="st" style="fill:${missing ? 'url(#hatch)' : 'var(--paper)'}" ${missing || rule ? 'stroke-dasharray="3 3"' : ''}></rect>`;
+      s += T(WX + 10, y + 4, missing ? `NO ${WHO[r.who].replace('4 ', '')}` : rule ? 'PRESET RULE' : WHO[r.who], missing ? 'ink halo' : 'ink');
+      if (r.who !== 'person') s += `<rect x="${WX - 4}" y="${y - 19}" width="${WW + 8}" height="38" fill="transparent" class="hit" data-hit="${r.who}"></rect>`;
+      if (i >= shown) { s += `<rect x="${SX}" y="${y - 15}" width="${SW}" height="30" class="stf" stroke-dasharray="2 3" fill="none"></rect>`; return; }
+      const dec = r.type === 'DECIDE';
+      s += `<rect x="${SX}" y="${y - 15}" width="${SW}" height="30" class="${dec ? 'sta' : 'st'}" style="fill:var(--paper)"></rect>`;
+      s += T(SX + 10, y + 4, r.type, dec ? 'acc' : 'ink');
+      s += `<path d="${Kit.arrow(SX + SW + 4, y, WX - 6, y, 6)}" class="${missing ? 'stf' : 'st2'}"></path>`;
+      const tag = st === 'ok' ? ['MAPPED', ''] : st === 'person' ? ['HANDED TO A PERSON', ''] : st === 'rule' ? ['FALLBACK RULE', 'ink'] : ['NOTHING CAN DO IT', 'ink'];
+      s += T(CHX, y + 4, tag[0], tag[1]);
+    });
+    if (shown >= 5) { // the Decide step loops back to the pour
+      s += `<path d="M${SX},${Y(4)}C${SX - 34},${Y(4)} ${SX - 34},${Y(1)} ${SX - 4},${Y(1)}" class="sta" stroke-width="1.2"></path>`;
+      s += `<path d="${Kit.arrow(SX - 14, Y(1) - 1, SX - 3, Y(1), 6)}" class="sta" stroke-width="1.2"></path>`;
+      s += T(SX - 30, Y(2) + 29, 'LOOP', 'acc end');
+    }
+    let msg = 'reading the procedure…';
+    if (shown >= ROWS.length) {
+      const miss = ROWS.filter(r => status(r) === 'missing'), rule = !have.llm;
+      let v, sub, cls = 'ink big';
+      if (miss.length) { v = `NOT COMPATIBLE · ${miss.length} STEP${miss.length > 1 ? 'S' : ''} WITH NOTHING TO DO ${miss.length > 1 ? 'THEM' : 'IT'}`; sub = 'THE RUN IS REFUSED, WITH THE GAP LISTED, RATHER THAN FAKING A READING.'; }
+      else if (rule) { v = 'RUNS · CLOSED LOOP, BUT A PRESET RULE DECIDES'; sub = 'THE RUN LOG RECORDS THAT THE FALLBACK WAS USED.'; }
+      else { v = 'COMPATIBLE · CLOSED LOOP · NEEDS A PERSON AT START AND END'; sub = 'SIX STEPS, ALL MATCHED. THE LLM DECIDES BETWEEN ROUNDS.'; cls = 'acc big'; }
+      s += T(30, 406, v, cls); s += T(30, 422, sub);
+      msg = v.toLowerCase();
+    }
+    dyn.innerHTML = s; readout.textContent = msg;
+  }
+  let speed = 1;
+  const restart = () => { S.t = 0; if (loop.still) loop.warm(total() + 1); render(); };
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; have[h.dataset.hit] = !have[h.dataset.hit]; S.t = (ROWS.length - 1) * PER; render(); syncBtn(); });
+  const btnA = document.getElementById('btnA2');
+  const syncBtn = () => { btnA.textContent = have.probe ? 'Take the probe away' : 'Put the probe back'; };
+  btnA.addEventListener('click', () => { have.probe = !have.probe; S.t = (ROWS.length - 1) * PER; render(); syncBtn(); });
+  const btnFast = document.getElementById('btnFast2');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset2').addEventListener('click', () => { reset(false); syncBtn(); restart(); });
+  reset(false);
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig2'), { presim: total() + .5, presimReduced: total() + .5, speed: () => speed });
+})();
+</script>
+
+</body>
+</html>

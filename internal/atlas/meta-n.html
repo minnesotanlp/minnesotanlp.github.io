@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meta^n</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+  .t.code { font-size: 11px; letter-spacing: 0; fill: var(--ink); white-space: pre; }
+  .t.code.acc { fill: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Meta<sup>n</sup></h1>
+      <p class="lede">A stack of agent layers in which each new layer writes code that changes how the layer below it works.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">first author, code</span></div>
+        <div><span class="label">Team</span><span class="v">Young-Jun Lee, Seungyeon Jwa, Dongyeop Kang</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Accepted, NeurIPS 2026</span><span class="s">arXiv 2608.24735</span></div>
+        <div><span class="label">Started</span><span class="v">2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/meta-n">meta-n</a> · <a href="https://arxiv.org/abs/2608.24735">arXiv</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Meta^n emblem: four layers stacked on a base solver, a ring beside them reading traces upward and writing the newest layer on top"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can an AI get better at the way it improves itself, and not only at its answers?</h2>
+    <p>Most "self-improving" agents run one fixed loop: try, get feedback, revise the answer. The loop itself never changes. Meta^n keeps one fixed operation, called Ω (omega), and points it at its own results. Ω reads what the layers below did and writes new code for them. Applied again and again, this builds a stack of layers. How tall the stack grows is not set in advance; it stops when new layers stop helping.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Left: a fixed loop of solver, answer and critic revises the answer each round, and its score levels off. Right: the same task with Meta^n. Each round Omega reads traces from the stack and writes a new layer of code on top. Layers that help are kept, one layer makes things worse and the next rolls it back, and the stack stops growing after two rounds with no gain.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnT0" aria-pressed="false">Easy task</button>
+        <button type="button" id="btnT1" aria-pressed="true">Medium task</button>
+        <button type="button" id="btnT2" aria-pressed="false">Hard task</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick a task to see the stack grow to a different height. Click a layer in the stack to read what it added.</span>
+      <span class="what">Both panels work on the same task for the same number of rounds. On the left, a fixed loop revises the answer; its score rises and then levels off. On the right, Ω reads the traces (grey dots) of every layer so far and writes one new layer of code (accent) on top. A layer that helps is kept. A layer that hurts stays, and the next layer can roll it back. After two rounds in a row with no gain, the search stops, so the depth comes from the task, not from a setting. The layer roles follow the kinds the paper reports (remediator, librarian, router, strategist, architect); the numbers here are made up.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How Meta^n works</p>
+    <h3 id="how">One fixed operation, used again on its own output</h3>
+    <div class="steps">
+      <div><p class="label">0 · Run and record</p><p>A base executor runs a candidate program on each task, locally or in a Docker sandbox, and records a <b>trace</b>: commands, errors, reasoning, and the score.</p></div>
+      <div><p class="label">1 · Solve</p><p>Layer 1 is an ordinary language-model solver. It reads the task and writes a solution.</p></div>
+      <div><p class="label">2 · Build a layer</p><p>Ω reads the traces and writes <b>code</b> for a new meta-layer: a <i>pre_process</i> hook and a <i>code_library</i> of helper functions. It can also change prompts or roll back an earlier change. The new layer wraps everything below it: M<sub>n</sub>(…M<sub>2</sub>(S<sub>1</sub>)).</p></div>
+      <div><p class="label">3 · Search and stop</p><p>An evolutionary search keeps an <b>archive</b> of every stack it has scored, picks parents from it, and stops after a set number of rounds without gain ("patience"). Depth is limited by usefulness, not by design.</p></div>
+    </div>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">One real lineage from the paper · LawBench charge prediction</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 340" role="img" aria-label="Score of four successive stacks on LawBench charge prediction, drawn to scale: 0.767 for the base solver, 0.807 after a helper function, 0.773 after an over-aggressive prompt change, and 0.833 after the next layer rolls the change back. A card shows the code Omega injected at the selected step.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnS0" aria-pressed="false">S1 · base</button>
+        <button type="button" id="btnS1" aria-pressed="false">S2 · helper</button>
+        <button type="button" id="btnS2" aria-pressed="true">S3 · regression</button>
+        <button type="button" id="btnS3" aria-pressed="false">S4 · rollback</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Pick a step (or click a point) to see the code Ω wrote to get there.</span>
+      <span class="what">This is a real chain from the paper, on a Chinese legal task where the model predicts the criminal charges in a case (scored by per-example F1). Ω first adds a helper that snaps a predicted charge to the closest official label. Next it adds a second helper but also pushes the prompt to list "EVERY plausible charge", and the score falls. The layer after that reads the traces, rolls the prompt back, and tells the solver to use the verified helper. The chart's vertical axis starts at 0.75.</span>
+      <span class="note">Data: LawBench task 3-3 lineage reported in the Meta^n paper, arXiv 2608.24735, Aug 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label">Why it is hard</p>
+    <h3 id="hard">More layers can mean more ways to break</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>A meta-layer must <i>construct</i>, not only judge. Writing code that helps a solver it does not control is harder than accepting or rejecting an answer.</p></div>
+      <div><span class="n">II.</span><p>Stacks regress. A deeper layer can undo a good change, as in the lineage above.</p></div>
+      <div><span class="n">III.</span><p>Fair comparison is costly. Every round spends model calls, so a comparison with baselines such as OpenEvolve and Gödel Agent has to match token budgets.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">Accepted at NeurIPS 2026</h3>
+    <div class="status">
+      <div><span class="k">NeurIPS 2026</span><span class="d">Accepted.</span><span class="w">NeurIPS 2026</span></div>
+      <div><span class="k">2608.24735</span><span class="d">arXiv preprint, 26 Aug 2026.</span><span class="w">arXiv</span></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Three questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Are the roles real? The paper names roles such as remediator, librarian and router. How stable the roles are across tasks is still a question.</p></div>
+      <div><span class="n">II.</span><p>How much of the gain is search? Some of the lift may come from trying many candidates. Separating that from what the layers add needs more best-of-N controls.</p></div>
+      <div><span class="n">III.</span><p>What should a meta-layer see? The code library, the outer context and depth beyond one layer are all candidates. Which signal matters most per task is not settled.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>Ω (META-OPERATION)</dt><dd>One fixed prompt and parser that reads traces and writes code for a new layer. It is the same at every depth.</dd></div>
+      <div><dt>META-LAYER</dt><dd>A wrapper around the layers below. It runs injected code before and around the solver.</dd></div>
+      <div><dt>TRACE</dt><dd>The record of one run: commands, errors, reasoning, and the score.</dd></div>
+      <div><dt>CODE LIBRARY</dt><dd>Helper functions a meta-layer gives the solver, such as a label matcher.</dd></div>
+      <div><dt>EMERGENT DEPTH</dt><dd>The stack height the search reaches on its own before new layers stop helping.</dd></div>
+      <div><dt>ARCHIVE</dt><dd>Every scored stack, kept so the search can return to the best one.</dd></div>
+      <div><dt>BEST-OF-N</dt><dd>Running a solver N times and keeping the best try. A baseline that any search must beat.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Kim, Lee, Jwa, Kang. Meta^n: Recursive Self-Improvement through Emergent Depth. <a href="https://arxiv.org/abs/2608.24735">arXiv 2608.24735</a>. <span class="k">preprint, Aug 2026; accepted at NeurIPS 2026</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/meta-n.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, arrow, rect } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'meta-n');
+
+  // ---------- illustrative tasks ----------
+  const TASKS = [
+    { name: 'easy', s0: .62, G: .07, d: [.09, .04, 0, 0],
+      roles: ['REMEDIATOR · FIXES ERRORS', 'LIBRARIAN · HELPER CODE'] },
+    { name: 'medium', s0: .57, G: .07, d: [.06, -.04, .08, .03, 0, 0],
+      roles: ['REMEDIATOR · FIXES ERRORS', 'OVER-EAGER PROMPT · HURTS', 'ROLLBACK · KEEPS HELPER', 'ROUTER · PICKS A METHOD'] },
+    { name: 'hard', s0: .53, G: .06, d: [.04, .05, .03, -.03, .06, .02, 0, 0],
+      roles: ['REMEDIATOR · FIXES ERRORS', 'LIBRARIAN · HELPER CODE', 'ROUTER · PICKS A METHOD', 'OVER-EAGER CHANGE · HURTS', 'ROLLBACK + STRATEGIST', 'ARCHITECT · NEW PIPELINE'] },
+  ];
+  const ROUND = 2.6, HOLD = 7;
+  // geometry
+  const OM = { x: 620, y: 214 };
+  const SX = 680, SW = 180, SH = 22;
+  const slabY = i => 328 - i * 28;
+  const CH = { y0: 520, h: 130, lo: .5, hi: .85 };
+  const cy = v => CH.y0 - (v - CH.lo) / (CH.hi - CH.lo) * CH.h;
+  const LX = 70, LW = 430, RX = 620, RW = 420;
+  const cx = (X, W, k) => X + k * W / 8;
+
+  // ---------- static ----------
+  (function () {
+    let s = T(40, 40, 'THE USUAL WAY · ONE LOOP POLISHES THE ANSWER', 'ink big') + T(40, 58, 'SAME LOOP EVERY ROUND · ONLY THE ANSWER CHANGES');
+    s += T(580, 40, 'META^N · EACH NEW LAYER REWRITES THE ONE BELOW', 'ink big') + T(580, 58, 'Ω READS WHAT HAPPENED AND WRITES A NEW LAYER OF CODE');
+    s += `<path d="M550,24V540" class="stf"></path>`;
+    // left loop
+    s += `<path d="${rect(70, 172, 120, 52)}" class="st"></path>` + T(130, 202, 'SOLVER', 'mid ink');
+    s += `<path d="${rect(250, 160, 64, 80)}" class="st"></path>`;
+    for (let k = 0; k < 5; k++) s += `<path d="M260,${176 + k * 12}h${k === 4 ? 26 : 42}" class="st2" stroke-width=".8"></path>`;
+    s += T(282, 254, 'ANSWER', 'mid');
+    s += `<circle cx="420" cy="198" r="34" class="st"></circle>` + T(420, 202, 'CRITIC', 'mid ink');
+    s += `<path d="${arrow(190, 198, 248, 198, 6)}" class="st2"></path>`;
+    s += `<path d="${arrow(316, 198, 384, 198, 6)}" class="st2"></path>`;
+    s += `<path d="M420,232C420,312 130,312 130,226" class="st2"></path><path d="${arrow(130, 236, 130, 226, 6)}" class="st2"></path>`;
+    s += T(275, 316, 'REVISE THE ANSWER', 'mid');
+    // right: omega
+    s += `<circle cx="${OM.x}" cy="${OM.y}" r="22" class="st"></circle>` + `<text x="${OM.x}" y="${OM.y + 6}" class="t ink mid" style="font-size:17px">Ω</text>`;
+    s += T(OM.x, OM.y + 40, 'READS TRACES', 'mid') + T(OM.x, OM.y + 54, 'WRITES CODE', 'mid');
+    // charts
+    for (const [X, W, ttl] of [[LX, LW, 'ANSWER SCORE'], [RX, RW, 'STACK SCORE']]) {
+      s += `<path d="M${X},${CH.y0 - CH.h - 6}V${CH.y0}H${X + W}" class="st2"></path>` + T(X, CH.y0 - CH.h - 14, ttl);
+      for (const v of [.6, .7, .8]) s += `<path d="M${X},${f2(cy(v))}h${W}" class="stf" stroke-dasharray="1 4"></path>` + T(X - 6, cy(v) + 4, v.toFixed(1), 'end');
+      for (let k = 0; k <= 8; k += 2) s += T(cx(X, W, k), CH.y0 + 16, String(k), 'mid');
+      s += T(X + W, CH.y0 + 32, 'ROUND', 'end');
+    }
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- state ----------
+  let S;
+  const reset = () => { S = { t: 0, task: S ? S.task : 1, sel: -1 }; };
+  const cycle = () => TASKS[S.task].d.length * ROUND + HOLD;
+  const step = dt => { S.t += dt; if (S.t >= cycle()) S.t -= cycle(); };
+
+  // derived history up to `upto` completed rounds
+  function history(task, upto) {
+    const out = []; let score = task.s0, kept = 0, zeros = 0;
+    for (let j = 0; j < upto; j++) {
+      const d = task.d[j]; score += d;
+      if (d !== 0) { out.push({ j, idx: 2 + kept, d, role: task.roles[kept], score }); kept++; zeros = 0; }
+      else { out.push({ j, idx: 2 + kept, d, ghost: true, score }); zeros++; }
+    }
+    return { out, kept, score, zeros };
+  }
+  const loopScore = (task, k) => task.s0 + task.G * (1 - Math.pow(.55, k));
+
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    const task = TASKS[S.task], nR = task.d.length;
+    const done = S.t >= nR * ROUND;
+    const k = done ? nR : Math.floor(S.t / ROUND);
+    const u = done ? 1 : (S.t % ROUND) / ROUND;
+    const placed = done || u >= .8;
+    const H = history(task, k + (placed && !done ? 1 : 0));
+    const prev = history(task, k);
+    let s = '';
+
+    // ----- left: moving token on the loop -----
+    if (!done) {
+      if (u < .45) { const p = u / .45; s += `<circle cx="${f2(316 + p * 68)}" cy="198" r="4" class="fi2"></circle>`; }
+      else if (u < .8) {
+        const p = (u - .45) / .35, m = 1 - p;
+        const P = [[420, 232], [420, 312], [130, 312], [130, 226]];
+        const x = m * m * m * P[0][0] + 3 * m * m * p * P[1][0] + 3 * m * p * p * P[2][0] + p * p * p * P[3][0];
+        const y = m * m * m * P[0][1] + 3 * m * m * p * P[1][1] + 3 * m * p * p * P[2][1] + p * p * p * P[3][1];
+        s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="4" class="fi2"></circle>`;
+      }
+    }
+    // left chart
+    const nL = H.out.length;
+    let pts = [];
+    for (let j = 0; j <= nL; j++) pts.push([cx(LX, LW, j), cy(loopScore(task, j))]);
+    s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ',' + f2(p[1])).join('')}" class="st2" stroke-width="1.4"></path>`;
+    for (const p of pts) s += `<circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="3" class="fi2"></circle>`;
+    if (done) s += T(LX + LW, cy(loopScore(task, nL)) - 12, 'LEVELS OFF', 'end');
+
+    // ----- right: the stack -----
+    const slab = (i, label, role, cls, extra = '') => {
+      const y = slabY(i);
+      return `<rect x="${SX}" y="${y}" width="${SW}" height="${SH}" ${cls}${extra}></rect>` + T(SX + 8, y + 15, label, i <= 1 ? 'ink' : '') + (role ? T(SX + SW + 10, y + 15, role, cls.includes('sta') ? 'acc' : '') : '');
+    };
+    s += slab(0, 'BASE SOLVER', null, 'class="st" fill="none"');
+    s += slab(1, 'LAYER 1 · SOLVER', null, 'class="st" fill="none"');
+    const lastKept = H.out.filter(o => !o.ghost).slice(-1)[0];
+    for (const o of H.out) {
+      if (o.ghost) {
+        // a ghost proposal: shown only in the round it was proposed
+        if (o.j === H.out.length - 1 && !done) s += slab(o.idx, 'M' + o.idx + '?', 'NO GAIN · NOT KEPT', 'class="st2" fill="none" stroke-dasharray="3 3"');
+        continue;
+      }
+      const newest = o === lastKept;
+      s += slab(o.idx, 'M' + o.idx, o.role, newest ? 'class="sta fsoft"' : 'class="st" fill="none"');
+      s += T(SX + SW - 8, slabY(o.idx) + 15, (o.d > 0 ? '+' : '−') + Math.abs(o.d).toFixed(2), 'end' + (o.d < 0 ? ' ink' : ''));
+      if (S.sel === o.idx) s += `<rect x="${SX - 4}" y="${slabY(o.idx) - 4}" width="${SW + 8}" height="${SH + 8}" fill="none" class="st2" stroke-dasharray="2 3"></rect>`;
+    }
+    for (let i = 0; i <= (lastKept ? lastKept.idx : 1); i++) s += `<rect x="${SX}" y="${slabY(i)}" width="${SW}" height="${SH}" fill="transparent" class="hit" data-i="${i}"></rect>`;
+    // traces and code in flight
+    if (!done) {
+      const top = 2 + prev.kept - 1;            // highest existing slab
+      const target = 2 + prev.kept;
+      if (u < .45) {
+        for (let i = 0; i <= Math.max(1, top); i++) {
+          for (let q = 0; q < 2; q++) {
+            const p = ((u / .45) + q * .5 + i * .17) % 1;
+            const x0 = SX, y0 = slabY(i) + SH / 2;
+            s += `<circle cx="${f2(x0 + (OM.x + 22 - x0) * p)}" cy="${f2(y0 + (OM.y - y0) * p)}" r="2.6" class="fi2" opacity="${f2(.35 + .5 * (1 - p))}"></circle>`;
+          }
+        }
+      } else if (u < .8) {
+        const p = (u - .45) / .35;
+        const x = OM.x + 10 + (SX + 30 - OM.x - 10) * p, y = OM.y - 10 + (slabY(target) + 4 - OM.y + 10) * p;
+        s += `<rect x="${f2(x)}" y="${f2(y)}" width="22" height="14" class="fa"></rect>`;
+        s += `<path d="M${OM.x + 16},${OM.y - 16}L${f2(x)},${f2(y + 7)}" class="sta" stroke-width=".8" stroke-dasharray="2 3"></path>`;
+      }
+    }
+    // right chart
+    const rp = [[cx(RX, RW, 0), cy(task.s0)]].concat(H.out.map((o, i) => [cx(RX, RW, i + 1), cy(o.score)]));
+    s += `<path d="${rp.map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ',' + f2(p[1])).join('')}" class="sta" stroke-width="1.6"></path>`;
+    rp.forEach((p, i) => { const o = H.out[i - 1]; s += `<circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="3.4" ${o && o.ghost ? 'class="sta" fill="var(--paper)"' : 'class="fa"'}></circle>`; });
+    // loop score shown faintly on the right for comparison
+    const lp = H.out.map((o, i) => [cx(RX, RW, i + 1), cy(loopScore(task, i + 1))]);
+    lp.unshift([cx(RX, RW, 0), cy(task.s0)]);
+    s += `<path d="${lp.map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ',' + f2(p[1])).join('')}" class="st2" stroke-dasharray="3 3" opacity=".7"></path>`;
+    s += T(RX + RW, CH.y0 - CH.h - 14, '- - - THE LOOP, FOR COMPARISON', 'end');
+    if (done) {
+      const depth = 1 + H.kept;
+      s += T(RX + 10, CH.y0 - CH.h + 8, `STOPPED · NO GAIN 2 ROUNDS IN A ROW · ${depth} LAYERS ABOVE THE BASE`, 'acc');
+    }
+    dyn.innerHTML = s;
+
+    // readout
+    if (S.sel >= 2) {
+      const o = H.out.find(q => !q.ghost && q.idx === S.sel);
+      readout.textContent = o ? `M${o.idx} · ${o.role.toLowerCase()} · ${o.d > 0 ? '+' : '−'}${Math.abs(o.d).toFixed(2)}` : '';
+    } else if (S.sel >= 0) {
+      readout.textContent = S.sel === 0 ? 'base solver · runs the code, records traces' : 'layer 1 · the ordinary solver';
+    } else {
+      const sc = H.out.length ? H.out[H.out.length - 1].score : task.s0;
+      readout.textContent = `${task.name} task · round ${Math.min(H.out.length, nR)} of ${nR} · stack ${sc.toFixed(2)} vs loop ${loopScore(task, H.out.length).toFixed(2)}`;
+    }
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(6); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); if (loop.still) loop.warm(40); render(); });
+  const tBtns = [0, 1, 2].map(k => document.getElementById('btnT' + k));
+  tBtns.forEach((b, k) => b.addEventListener('click', () => {
+    S.task = k; S.t = 0; S.sel = -1; tBtns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k)));
+    if (loop.still) { S.t = TASKS[k].d.length * ROUND + .5; }
+    render();
+  }));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-i]'); if (!h) return; const i = +h.dataset.i; S.sel = S.sel === i ? -1 : i; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 16.4, presimReduced: 16.4, speed: () => speed });
+})();
+
+(() => {
+  'use strict';
+  // ---------- Figure 2: the real LawBench lineage (from the paper) ----------
+  const { T, f2 } = Kit;
+  const STEPS = [
+    { k: 'S1', v: .767, title: 'S1 · THE BASE SOLVER',
+      code: [['No meta-layer yet. Layer 1 reads the case', 0], ['and predicts the charges directly.', 0]],
+      note: 'starting point' },
+    { k: 'S2', v: .807, title: 'S2 = M2(C2, S1) · Ω ADDS A HELPER',
+      code: [['def fuzzy_match_label(predicted: str,', 0], ['    labels: list[str]) -> str:', 0], ['  """Matches a predicted label string to', 0], ['     the closest official label.."""', 0]],
+      note: 'a helper snaps each predicted charge to an official label' },
+    { k: 'S3', v: .773, title: 'S3 = M3(C3, S2) · HELPER PLUS A PROMPT CHANGE',
+      code: [['def reconcile_labels(predicted_str: str,', 0], ['    official_labels: list[str]) -> str:', 0], ['  """Reconciles a predicted label string.."""', 0], ['', 0], ['"..perform an \'Exhaustive Legal Analysis\'', 1], ['  ..EVERY plausible charge ..."', 1]],
+      note: 'the prompt now asks for every plausible charge; precision falls' },
+    { k: 'S4', v: .833, title: 'S4 = M4(C4, S3) · ROLL BACK, KEEP THE HELPER',
+      code: [['# Roll back from "Exhaustive Analysis"', 1], ['# to "Structured Analysis" as it', 1], ['# caused a regression.', 1], ['', 0], ['"Use the `reconcile_labels` function', 0], ['  from solver_lib to clean and validate.."', 0]],
+      note: 'the next layer reads the traces, undoes the prompt, keeps the helper' },
+  ];
+  const X = [130, 250, 370, 490], Y0 = 270, Y1 = 70, LO = .75, HI = .85;
+  const y = v => Y0 - (v - LO) / (HI - LO) * (Y0 - Y1);
+  (function () {
+    let s = T(40, 34, 'SCORE OF EACH STACK · PER-EXAMPLE F1, AVERAGED', 'ink big');
+    s += `<path d="M80,${Y1 - 10}V${Y0}H530" class="st2"></path>`;
+    for (const v of [.75, .78, .81, .84]) s += `<path d="M80,${f2(y(v))}h450" class="stf" stroke-dasharray="1 4"></path>` + T(72, y(v) + 4, v.toFixed(2), 'end');
+    STEPS.forEach((st, i) => { s += T(X[i], Y0 + 20, st.k, 'mid ink'); });
+    s += T(300, Y0 + 40, 'EACH STEP WRAPS THE ONE BEFORE IT', 'mid');
+    s += `<path d="M580,52H1070V316H580Z" class="st2" fill="none"></path>`;
+    s += `<path d="M560,24V330" class="stf"></path>`;
+    document.getElementById('figStatic2').innerHTML = s;
+  })();
+  let sel = 2;
+  const dyn = document.getElementById('figDyn2'), readout = document.getElementById('readout2');
+  const btns = [0, 1, 2, 3].map(k => document.getElementById('btnS' + k));
+  function render() {
+    let s = '';
+    const pts = STEPS.map((st, i) => [X[i], y(st.v)]);
+    s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f2(p[0]) + ',' + f2(p[1])).join('')}" class="st" stroke-width="1.2"></path>`;
+    STEPS.forEach((st, i) => {
+      const on = i === sel;
+      s += `<circle cx="${X[i]}" cy="${f2(y(st.v))}" r="${on ? 6 : 4}" class="${on ? 'fa' : 'fi'}"></circle>`;
+      s += T(X[i], y(st.v) - 14, st.v.toFixed(3), 'mid ' + (on ? 'acc big' : 'ink'));
+      s += `<rect x="${X[i] - 50}" y="${Y1 - 20}" width="100" height="${Y0 - Y1 + 40}" fill="transparent" class="hit" data-s="${i}"></rect>`;
+    });
+    const st = STEPS[sel];
+    s += T(600, 80, st.title, 'ink big');
+    st.code.forEach(([line, hot], j) => { if (line) s += `<text x="600" y="${112 + j * 20}" class="t code${hot ? ' acc' : ''}">${Kit.esc(line)}</text>`; });
+    const d = sel ? st.v - STEPS[sel - 1].v : 0;
+    s += T(600, 290, sel ? `SCORE ${STEPS[sel - 1].v.toFixed(3)} → ${st.v.toFixed(3)} (${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(3)})` : `SCORE ${st.v.toFixed(3)}`, 'acc big');
+    s += T(1050, 290, sel ? 'CODE WRITTEN BY Ω' : '', 'end');
+    dyn.innerHTML = s;
+    readout.textContent = `${st.k} · ${st.note}`;
+    btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === sel)));
+  }
+  btns.forEach((b, k) => b.addEventListener('click', () => { sel = k; render(); }));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-s]'); if (!h) return; sel = +h.dataset.s; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

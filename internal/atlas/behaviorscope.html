@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BehaviorScope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>BehaviorScope</h1>
+      <p class="lede">Comparing AI agents by how they behave step by step, not just by score.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Seungyeon Jwa</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: four behaviour states joined by arrows in a loop, one extra retry loop in accent, a dashed line for the same final score underneath"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Two agents solve the same share of tasks. Did they get there the same way?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 440" role="img" aria-label="Two agents with the same score, each drawn as a state machine of behaviours. One mostly plans, runs and checks. The other runs and retries in a loop. Edge thickness grows with how often each step follows another.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Show only the scores</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Press "Show only the scores" to see what a leaderboard shows; press again to bring the behaviour back. Click a state to compare how much time each agent spends in it.</span>
+      <span class="what">Each agent works through tasks; a dot moves from state to state as it acts. Arrows thicken as a step is taken more often, so the graph is a running count of which behaviour follows which. Arrows into or out of RETRY are in accent. Both agents end with the same score bar at the bottom, yet the left one mostly plans, runs and checks, and the right one loops through retries.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Public sources will be added when the work is released.</li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/behaviorscope.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, qpt, qpath } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'behaviorscope');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const ST = ['READ TASK', 'PLAN', 'RUN', 'CHECK', 'DIAGNOSE', 'RETRY', 'SUBMIT'];
+  const POS = [[60, 215], [170, 70], [290, 150], [410, 70], [400, 262], [190, 262], [450, 215]];
+  const NW = 84, NH = 24;
+  const AG = [
+    { name: 'AGENT 1', ox: 40, P: { 0: [[1, 1]], 1: [[2, 1]], 2: [[3, 1]], 3: [[2, .4], [6, .35], [4, .25]], 4: [[1, .7], [2, .3]], 5: [[2, 1]], 6: [[0, 1]] } },
+    { name: 'AGENT 2', ox: 570, P: { 0: [[2, .7], [1, .3]], 1: [[2, 1]], 2: [[3, .5], [5, .5]], 3: [[6, .4], [5, .4], [2, .2]], 4: [[2, 1]], 5: [[2, .85], [4, .15]], 6: [[0, 1]] } },
+  ];
+  const TOP = 70;
+  const nodeXY = (a, i) => [a.ox + POS[i][0], TOP + POS[i][1] - 40];
+  const ctrl = (p, q) => { const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; return [mx + dy / L * 22, my - dx / L * 22]; };
+
+  (function () {
+    let s = '';
+    AG.forEach(a => { s += T(a.ox, 40, `${a.name} · ITS BEHAVIOUR, STEP BY STEP`, 'ink big'); });
+    s += `<path d="M550,30V350" class="stf"></path><path d="M20,356H1080" class="stf"></path>`;
+    s += T(40, 384, 'WHAT A LEADERBOARD SHOWS · SHARE OF TASKS SOLVED', 'ink big');
+    AG.forEach((a, k) => { const y = 400 + k * 18; s += T(130, y + 9, a.name, 'end'); s += `<rect x="140" y="${y}" width="420" height="11" fill="url(#hatch)"></rect><rect x="140" y="${y}" width="420" height="11" class="st"></rect>`; });
+    s += T(570, 418, 'SAME SCORE');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, R, outcome = false, sel = null;
+  const reset = () => {
+    R = mulberry32(2026);
+    S = { t: 0, agents: AG.map(() => ({ cur: 0, nxt: 1, u: 0, count: {}, visits: Array(ST.length).fill(0), steps: 0 })) };
+  };
+  const choose = (a, i) => { const opts = a.P[i]; let r = R(), acc = 0; for (const [j, p] of opts) { acc += p; if (r < acc) return j; } return opts[opts.length - 1][0]; };
+  const step = dt => {
+    S.t += dt;
+    S.agents.forEach((st, k) => {
+      st.u += dt * 2.2;
+      if (st.u >= 1) {
+        const key = st.cur + '>' + st.nxt; st.count[key] = (st.count[key] || 0) + 1; st.steps++;
+        st.cur = st.nxt; st.visits[st.cur]++; st.u -= 1; st.nxt = choose(AG[k], st.cur);
+      }
+    });
+  };
+  const dyn = document.getElementById('figDyn');
+  function render() {
+    let s = '';
+    AG.forEach((a, k) => {
+      const st = S.agents[k], tot = Math.max(1, st.steps);
+      // edges
+      for (const i in a.P) for (const [j] of a.P[i]) {
+        const p = nodeXY(a, +i), q = nodeXY(a, j), c = ctrl(p, q), n = st.count[i + '>' + j] || 0, w = .5 + Math.min(6, n / tot * 40);
+        const isR = +i === 5 || j === 5, hi = sel != null && (+i === sel || j === sel);
+        s += `<path d="${qpath([p, c, q])}" class="${isR ? 'sta' : 'st2'}" stroke-width="${f2(w)}" opacity="${outcome ? .12 : sel != null && !hi ? .25 : .85}"></path>`;
+        const [hx, hy] = qpt([p, c, q], .72), [gx, gy] = qpt([p, c, q], .66), ang = Math.atan2(hy - gy, hx - gx);
+        s += `<path d="M${f2(hx)},${f2(hy)}L${f2(hx - Math.cos(ang - .5) * 7)},${f2(hy - Math.sin(ang - .5) * 7)}M${f2(hx)},${f2(hy)}L${f2(hx - Math.cos(ang + .5) * 7)},${f2(hy - Math.sin(ang + .5) * 7)}" class="${isR ? 'sta' : 'st2'}" opacity="${outcome ? .12 : .85}"></path>`;
+      }
+      // nodes
+      ST.forEach((name, i) => {
+        const [x, y] = nodeXY(a, i), on = st.cur === i, isSel = sel === i;
+        s += `<g data-hit="${i}" class="hit"><rect x="${x - NW / 2}" y="${y - NH / 2}" width="${NW}" height="${NH}" class="${i === 5 ? 'fsoft' : 'fp'}"></rect>`;
+        s += `<rect x="${x - NW / 2}" y="${y - NH / 2}" width="${NW}" height="${NH}" class="${i === 5 || isSel ? 'sta' : 'st'}" stroke-width="${isSel ? 2 : 1}" opacity="${outcome ? .25 : 1}"></rect>`;
+        s += T(x, y + 4, name, `mid ${i === 5 ? 'acc' : on ? 'ink' : ''}`, outcome ? 'opacity=".25"' : '') + `</g>`;
+      });
+      // moving dot
+      if (!outcome) { const p = nodeXY(a, st.cur), q = nodeXY(a, st.nxt), [x, y] = qpt([p, ctrl(p, q), q], Math.min(1, st.u)); s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="5" class="fi"></circle>`; }
+      if (outcome) s += T(a.ox + 255, 190, 'HIDDEN BEHIND THE SCORE', 'mid ink');
+    });
+    dyn.innerHTML = s;
+    const ro = document.getElementById('readout');
+    const share = (k, i) => { const v = S.agents[k].visits, t = v.reduce((x, y) => x + y, 0) || 1; return Math.round(v[i] / t * 100); };
+    if (outcome) ro.textContent = 'Leaderboard view: both agents solve the same share of tasks';
+    else if (sel != null) ro.textContent = `${ST[sel].toLowerCase()}: agent 1 ${share(0, sel)}% of steps · agent 2 ${share(1, sel)}% of steps`;
+    else ro.textContent = `retry: agent 1 ${share(0, 5)}% of steps · agent 2 ${share(1, 5)}% of steps`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast'), btnA = document.getElementById('btnA');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  btnA.addEventListener('click', () => { outcome = !outcome; btnA.setAttribute('aria-pressed', String(outcome)); btnA.textContent = outcome ? 'Show the behaviour' : 'Show only the scores'; render(); });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); sel = null; loop.warm(loop.still ? 40 : 4); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h || outcome) return; const i = +h.dataset.hit; sel = sel === i ? null : i; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 25, presimReduced: 60, speed: () => speed });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minnesota NLP Lab Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+.stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1100 / 640; }
+.stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage svg { overflow: visible; }
+.stage-cap { min-height: 26px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+.stage-cap .who { color: var(--ink); }
+.stage-cap .what { color: var(--ink-2); }
+.stage-cap .go { margin-left: auto; }
+.list { display: flex; flex-direction: column; gap: 40px; }
+.list section { display: flex; flex-direction: column; gap: 4px; }
+.list ul { list-style: none; margin: 0; padding: 0; }
+.list li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.list li a:hover .nm { text-decoration: underline; text-decoration-color: var(--accent); }
+.list .nm { font: 400 20px/1.2 var(--font-display); }
+.list .ld { font: 400 12px/1.4 var(--font-mono); color: var(--ink-2); grid-column: 1; }
+.list .on { font-size: 14.5px; color: var(--ink-2); grid-column: 1; }
+.list .op { grid-row: 1; grid-column: 2; align-self: baseline; }
+@media (max-width: 640px) { .stage-wrap { display: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="col" style="margin-left:0">
+    <p class="label" id="kicker"></p>
+    <h1 id="heading"></h1>
+    <p class="lede" id="ledeTxt"></p>
+  </header>
+
+  <section class="stage-wrap" aria-label="Atlas">
+    <div class="stage" id="stage">
+      <canvas id="flow" aria-hidden="true"></canvas>
+      <svg id="atlas" viewBox="0 0 1100 640" role="group" aria-label="The lab's projects as stones in a river, grouped by the problem they work on"></svg>
+    </div>
+    <div class="stage-cap" id="cap" aria-live="polite"><span class="what">Point at a stone.</span></div>
+  </section>
+
+  <section class="col list" id="list" aria-label="All projects as a list" style="margin-left:0;max-width:820px"></section>
+</div>
+
+<script src="kit.js"></script>
+<script src="projects.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { f2, esc, mulberry32, pebble, closed, scribble, stoneSVG, seedOf } = Kit;
+  const A = window.ATLAS;
+  document.getElementById('kicker').textContent = A.kicker;
+  document.getElementById('heading').textContent = A.heading;
+  document.getElementById('ledeTxt').textContent = A.lede;
+  const BEDS = A.beds, PROJECTS = A.projects.filter(p => BEDS.some(b => b.id === p.bed));
+  const N = PROJECTS.length, W = 1100;
+  const cols = BEDS.length <= 3 ? BEDS.length : BEDS.length <= 6 ? 3 : 4, rows = Math.ceil(BEDS.length / cols);
+  const R0 = N <= 10 ? 50 : N <= 20 ? 42 : 36;
+  const perBed = Math.max(...BEDS.map(b => PROJECTS.filter(p => p.bed === b.id).length));
+  const rowH = Math.max(300, 150 + perBed * R0 * 1.25);
+  const H = Math.round(60 + rows * rowH);
+  document.getElementById('stage').style.aspectRatio = `${W} / ${H}`;
+  document.getElementById('atlas').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  BEDS.forEach((b, i) => {
+    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, BEDS.length - r * cols);
+    b.x = (c + .5) * W / inRow + (r % 2 ? 30 : -30) * (inRow > 1 ? 1 : 0);
+    b.y = 60 + (r + .5) * rowH + (c % 2 ? 36 : -20);
+  });
+  // lay stones around their bed centre, then push apart so none overlap
+  const golden = Math.PI * (3 - Math.sqrt(5)), count = {};
+  const stones = PROJECTS.map(p => {
+    const b = BEDS.find(x => x.id === p.bed), k = count[p.bed] = (count[p.bed] ?? -1) + 1;
+    const seed = seedOf(p.slug), r = R0 * (.9 + .2 * mulberry32(seed)()), d = 1.9 * R0 * Math.sqrt(k + .35);
+    return { ...p, seed, r, x: b.x + Math.cos(k * golden + 1) * d, y: b.y + Math.sin(k * golden + 1) * d };
+  });
+  for (let it = 0; it < 160; it++) {
+    for (let i = 0; i < stones.length; i++) {
+      for (let j = i + 1; j < stones.length; j++) {
+        const a = stones[i], c = stones[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, min = a.r + c.r + (R0 > 44 ? 62 : 54);
+        if (d < min) { const m = (min - d) / 2; a.x -= dx / d * m; a.y -= dy / d * m; c.x += dx / d * m; c.y += dy / d * m; }
+      }
+      const s = stones[i], b = BEDS.find(x => x.id === s.bed);
+      s.x += (b.x - s.x) * .01; s.y += (b.y - s.y) * .01;
+      s.x = Math.min(W - s.r - 24, Math.max(s.r + 24, s.x)); s.y = Math.min(H - s.r - 52, Math.max(s.r + 60, s.y));
+    }
+  }
+
+  const load = src => new Promise(res => { const e = document.createElement('script'); e.src = src; e.onload = e.onerror = res; document.head.appendChild(e); });
+  Promise.all(PROJECTS.map(p => load(`emblems/${p.slug}.js`))).then(draw);
+  function draw() {
+  // draw
+  const atlas = document.getElementById('atlas');
+  let html = '';
+  BEDS.forEach(b => {
+    const mine = stones.filter(s => s.bed === b.id); if (!mine.length) return;
+    const top = Math.min(...mine.map(s => s.y - s.r)), cx = mine.reduce((a, s) => a + s.x, 0) / mine.length;
+    html += `<text x="${f2(cx)}" y="${f2(top - 28)}" class="t big mid halo bedlbl" data-bed="${b.id}" style="stroke-width:5px">${esc(b.name)}</text>`;
+  });
+  stones.forEach(s => {
+    const words = s.name.split(' '), lines = s.name.length > 12 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [s.name];
+    html += `<a href="${s.slug}.html" class="stone" data-slug="${s.slug}" aria-label="${esc(s.name)}${s.lead ? ', led by ' + esc(s.lead) : ''}. ${esc(s.one)}">` +
+      `<g transform="translate(${f2(s.x)} ${f2(s.y)})">${stoneSVG(s.slug, s.r, { seed: s.seed, dashed: !!s.dormant })}` +
+      `<text x="0" y="${f2(s.r * 1.12 + 17)}" class="t ink mid halo" style="font-size:12.5px;letter-spacing:.03em">` +
+      lines.map((l, i) => `<tspan x="0" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('') + `</text></g></a>`;
+  });
+  atlas.innerHTML = html;
+
+  const cap = document.getElementById('cap');
+  const show = slug => {
+    const s = stones.find(x => x.slug === slug), bed = s ? s.bed : null;
+    atlas.querySelectorAll('.stone').forEach(a => {
+      const me = a.dataset.slug === slug, st = stones.find(x => x.slug === a.dataset.slug);
+      a.classList.toggle('dim', !!slug && st.bed !== bed);
+      const g = a.querySelector('g'), old = g.querySelector('.ring'); if (old) old.remove();
+      if (me) g.insertAdjacentHTML('beforeend', `<path d="${scribble(st.seed, st.r * 1.42, st.r * 1.24)}" class="sta ring" pathLength="1" stroke-width="1.8"></path>`);
+    });
+    atlas.querySelectorAll('.bedlbl').forEach(t => t.setAttribute('fill-opacity', !slug || t.dataset.bed === bed ? 1 : .3));
+    cap.innerHTML = s ? `<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
+  };
+  atlas.querySelectorAll('.stone').forEach(a => {
+    a.addEventListener('mouseenter', () => show(a.dataset.slug)); a.addEventListener('mouseleave', () => show(null));
+    a.addEventListener('focus', () => show(a.dataset.slug)); a.addEventListener('blur', () => show(null));
+  });
+
+  }
+  // list view (always present; the only view on phones)
+  document.getElementById('list').innerHTML = BEDS.map(b => {
+    const mine = PROJECTS.filter(p => p.bed === b.id); if (!mine.length) return '';
+    return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => `<li><a href="${p.slug}.html"><span class="nm">${esc(p.name)}</span><span class="label acc op">Open →</span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || 'Minnesota NLP')}${p.dormant ? ' · dormant' : ''}</span></a></li>`).join('') + `</ul></section>`;
+  }).join('');
+
+  // river: steady current bent around each stone (flow past a cylinder)
+  const canvas = document.getElementById('flow'), ctx = canvas.getContext('2d');
+  let ink = '#1C1A1F';
+  const readInk = () => { ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || ink; };
+  readInk();
+  const current = (x, y, t) => {
+    let u = 1, v = .16 * Math.sin((x + .3 * y) / 170 + t * 1.4e-4) + .06 * Math.cos(y / 60 - t * 2.4e-4);
+    for (const s of stones) { const dx = x - s.x, dy = y - s.y, r2 = dx * dx + dy * dy, a = s.r * 1.2; if (r2 > a * a * 40) continue; const k = a * a / (r2 * r2); u -= (dx * dx - dy * dy) * k; v -= 2 * dx * dy * k; }
+    return [u, v];
+  };
+  const inside = (x, y) => stones.some(s => (x - s.x) ** 2 + (y - s.y) ** 2 < (s.r * 1.08) ** 2);
+  const fit = () => { const dpr = Math.min(devicePixelRatio || 1, 2), b = canvas.getBoundingClientRect(); canvas.width = Math.max(1, Math.round(b.width * dpr)); canvas.height = Math.max(1, Math.round(b.height * dpr)); ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0); };
+  const still = () => { ctx.clearRect(0, 0, W, H); ctx.strokeStyle = ink; ctx.lineWidth = .6; ctx.globalAlpha = .16; for (let i = 0; i < 72; i++) { let x = -10, y = H / 72 * (i + .5); ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 1000 && x < W + 10; k++) { const [u, v] = current(x, y, 0), m = Math.hypot(u, v) || 1; x += u / m * 1.6; y += v / m * 1.6; if (inside(x, y)) break; ctx.lineTo(x, y); } ctx.stroke(); } };
+  fit();
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  mq.addEventListener('change', () => { readInk(); if (Kit.reduced()) still(); });
+  new MutationObserver(() => { readInk(); if (Kit.reduced()) still(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  addEventListener('resize', () => { fit(); if (Kit.reduced()) still(); });
+  if (Kit.reduced()) { still(); return; }
+  const R = mulberry32(5), parts = [];
+  const spawn = (p, any) => { let x = any ? R() * W : -6 - 40 * R(), y = R() * H; while (inside(x, y)) { x = R() * W; y = R() * H; } p.xs = [x]; p.ys = [y]; p.life = 200 + 320 * R(); };
+  for (let i = 0; i < 560; i++) { const p = {}; spawn(p, true); parts.push(p); }
+  let raf = 0, vis = true;
+  const frame = t => {
+    raf = 0; if (!vis || document.hidden) return;
+    ctx.clearRect(0, 0, W, H); ctx.strokeStyle = ink; ctx.lineWidth = .7; ctx.lineCap = 'round';
+    for (const p of parts) {
+      const x = p.xs.at(-1), y = p.ys.at(-1), [u, v] = current(x, y, t), nx = x + u * 1.1, ny = y + v * 1.1; p.life--;
+      if (p.life <= 0 || nx > W + 6 || ny < -6 || ny > H + 6 || inside(nx, ny)) { spawn(p, R() < .2); continue; }
+      p.xs.push(nx); p.ys.push(ny); if (p.xs.length > 24) { p.xs.shift(); p.ys.shift(); }
+      ctx.globalAlpha = .3 * Math.min(1, p.life / 60, (p.xs.length - 1) / 8);
+      ctx.beginPath(); ctx.moveTo(p.xs[0], p.ys[0]); for (let i = 1; i < p.xs.length; i++) ctx.lineTo(p.xs[i], p.ys[i]); ctx.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(frame); }).observe(canvas);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); });
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

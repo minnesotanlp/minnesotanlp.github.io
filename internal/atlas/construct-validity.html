@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mechanistic Construct Validity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Mechanistic Construct Validity</h1>
+      <p class="lede">Checks whether a benchmark tests the skill it claims, by looking at which internal features fire in models as they answer.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shady Ali</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: a benchmark item feeds a grid of model features; two of them light up; a dashed yardstick below stands for the skill the item claims to test"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a model gets a science question right, did it use science, or something else?</h2>
+    <p>A benchmark's <b>construct validity</b> is whether it measures what it says it measures; the project looks for an answer inside models, in the features a sparse autoencoder (SAE) finds as they answer. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 430" role="img" aria-label="One benchmark item is read by three models. In each, a grid of internal features; some fire. Features about the claimed skill are marked in accent, others in ink. A bar per model shows the share of fired features that match the claimed skill. Different items give different shares.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnI0" aria-pressed="true">A real chemistry item</button>
+        <button type="button" id="btnI1" aria-pressed="false">An item with a wording cue</button>
+        <button type="button" id="btnI2" aria-pressed="false">An item models answer differently</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick an item to see which features fire in each model and how much of that activity is about the claimed skill. Click a lit feature to read its description.</span>
+      <span class="what">The item claims to test chemistry. Each model reads it and answers; features that fire light up in its grid. Accent features have descriptions about the claimed skill; ink features are about something else, such as the answer format. The bars on the right give each model's share of on-skill features. An item with a wording cue lights mostly off-skill features in every model; an item models handle differently splits them, which the project also wanted to detect.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/construct-validity.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'construct-validity');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const MODELS = ['MODEL 1', 'MODEL 2', 'MODEL 3'];
+  const GX = [310, 570, 830], GY = 118, COLS = 6, ROWS = 7, GAP = 22;
+  const ON = ['reaction mechanism', 'electron orbitals', 'acid strength', 'stereochemistry', 'bond energy', 'chemical formula'];
+  const OFF = ['answer letter "C"', 'long numbers', 'option-list format', '"which of the following"', 'negation word', 'question length'];
+  // per item: share of fired features that are on-skill, per model; and how many fire
+  const ITEMS = [
+    { name: 'A REAL CHEMISTRY ITEM', share: [.75, .7, .8], n: 12 },
+    { name: 'AN ITEM WITH A WORDING CUE', share: [.25, .2, .3], n: 11 },
+    { name: 'AN ITEM MODELS ANSWER DIFFERENTLY', share: [.8, .25, .6], n: 12 },
+  ];
+  const cellPos = (m, k) => [GX[m] + (k % COLS) * GAP, GY + Math.floor(k / COLS) * GAP];
+
+  // deterministic firing plan for each item × model
+  const plan = ITEMS.map((it, ii) => MODELS.map((_, m) => {
+    const R = mulberry32(100 + ii * 7 + m), cells = [...Array(COLS * ROWS).keys()];
+    for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    const pick = cells.slice(0, it.n), nOn = Math.round(it.share[m] * it.n);
+    return pick.map((k, i) => ({ k, on: i < nOn, d: i < nOn ? ON[(i + m) % ON.length] : OFF[(i + ii) % OFF.length], at: .4 + i * .18 }));
+  }));
+
+  (function () {
+    let s = T(40, 40, 'ONE ITEM', 'ink big') + T(40, 56, 'CLAIMS TO TEST CHEMISTRY');
+    s += `<rect x="40" y="96" width="170" height="150" class="fp"></rect><rect x="40" y="96" width="170" height="150" class="st"></rect>`;
+    for (let i = 0; i < 5; i++) s += `<path d="M54,${124 + i * 16}h${[130, 110, 140, 90, 120][i]}" class="st2" stroke-dasharray="6 3"></path>`;
+    s += T(54, 228, 'A  B  C  D');
+    s += T(310, 40, 'FEATURES THAT FIRE · INSIDE EACH MODEL AS IT ANSWERS', 'ink big');
+    s += `<path d="M125,96V70H${GX[2] + 24}" class="st2"></path>`;
+    MODELS.forEach((m, i) => { s += T(GX[i], 96, m, 'ink'); s += `<path d="${arrow(GX[i] + 24, 70, GX[i] + 24, 82, 5)}" class="st2"></path>`; });
+    s += T(310, 290, 'EACH DOT IS ONE SAE FEATURE WITH A TEXT DESCRIPTION');
+    s += `<path d="M20,318H1080" class="stf"></path>`;
+    s += T(40, 346, 'SHARE OF FIRED FEATURES ABOUT THE CLAIMED SKILL', 'ink big');
+    s += `<path d="M300,402H960" class="stf"></path>`;
+    [0, .5, 1].forEach(v => { const x = 300 + v * 660; s += `<path d="M${x},360V406" class="stf" stroke-dasharray="1 4"></path>` + T(x, 422, `${v * 100}%`, 'mid'); });
+    s += T(980, 380, 'ON-SKILL', 'acc') + T(980, 396, 'OTHER');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, item = 0, sel = null;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > 14) S.t = 0; };
+  const dyn = document.getElementById('figDyn');
+  function render() {
+    let s = '';
+    const shown = [];
+    MODELS.forEach((_, m) => {
+      for (let k = 0; k < COLS * ROWS; k++) { const [x, y] = cellPos(m, k); s += `<circle cx="${x}" cy="${y}" r="2.2" class="fi2" opacity=".35"></circle>`; }
+      let on = 0, tot = 0;
+      plan[item][m].forEach((f, i) => {
+        if (S.t < f.at) return;
+        const [x, y] = cellPos(m, f.k); tot++; if (f.on) on++;
+        const isSel = sel && sel.m === m && sel.i === i;
+        s += `<g data-hit="${m}:${i}" class="hit"><circle cx="${x}" cy="${y}" r="10" fill="transparent"></circle><circle cx="${x}" cy="${y}" r="${isSel ? 7.5 : 6}" class="${f.on ? 'fa' : 'fi'}"></circle>${isSel ? `<circle cx="${x}" cy="${y}" r="10" class="sta"></circle>` : ''}</g>`;
+      });
+      shown.push([on, tot]);
+      // pulse along the arrow
+      const u = Math.min(1, S.t / .45), L = 26 + (GX[m] + 24 - 125);
+      if (u < 1) { const d = u * L; const [px, py] = d < 26 ? [125, 96 - d] : [125 + d - 26, 70]; s += `<circle cx="${f2(px)}" cy="${f2(py)}" r="3" class="fa"></circle>`; }
+    });
+    // bars
+    shown.forEach(([on, tot], m) => {
+      const y = 356 + m * 15, w = tot ? on / tot * 660 : 0;
+      s += `<rect x="300" y="${y}" width="${f2(w)}" height="10" class="fsoft"></rect><rect x="300" y="${y}" width="${f2(w)}" height="10" class="sta" stroke-width="1"></rect>`;
+      s += `<rect x="${f2(300 + w)}" y="${y}" width="${f2(660 - w)}" height="10" fill="url(#hatch)" opacity="${tot ? .6 : 0}"></rect>`;
+      s += T(290, y + 9, MODELS[m], 'end');
+    });
+    s += T(40, 270, ITEMS[item].name, 'acc');
+    dyn.innerHTML = s;
+    const ro = document.getElementById('readout');
+    if (sel) { const f = plan[item][sel.m][sel.i]; ro.textContent = `${MODELS[sel.m].toLowerCase()} · feature says: "${f.d}" · ${f.on ? 'about the claimed skill' : 'not about the skill'}`; }
+    else ro.textContent = shown.map(([on, tot], m) => `${MODELS[m].toLowerCase()} ${tot ? Math.round(on / tot * 100) : 0}%`).join(' · ') + ' on-skill';
+  }
+  const btns = [0, 1, 2].map(i => document.getElementById('btnI' + i));
+  btns.forEach((b, i) => b.addEventListener('click', () => { item = i; sel = null; btns.forEach((c, j) => c.setAttribute('aria-pressed', String(i === j))); reset(); if (loop.still) loop.warm(8); render(); }));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); sel = null; if (loop.still) loop.warm(8); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; const [m, i] = h.dataset.hit.split(':').map(Number); sel = sel && sel.m === m && sel.i === i ? null : { m, i }; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 8, presimReduced: 8, speed: () => speed });
+})();
+</script>
+</body>
+</html>

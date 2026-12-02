@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Co-taxonomy with Experts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI in learning and work</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Co-taxonomy with domain experts</h1>
+      <p class="lede">Professionals revise AI-written drafts and say why; their edits become a map of what good writing means in their line of work.</p>
+      <div><span class="tag">Published · In2Writing workshop, CHI 2024</span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Minhwa Lee</span><span class="s">first author, 2024</span></div>
+        <div><span class="label">Team</span><span class="v">Minhwa Lee, Zae Myung Kim, Vivek A. Khetan</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Workshop paper, In2Writing at CHI 2024</span></div>
+        <div><span class="label">Started</span><span class="v">2024</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Co-taxonomy emblem: a line of text with a struck-out phrase and an inserted word, flowing into a small tree of categories with one category in accent"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">How do you describe what "better writing" means in a profession, when there is no single right answer?</h2>
+    <p>Writing assistants are judged against general rules, but an HR email and a sales email are good in different ways. There is no answer key. The project's idea: let domain experts and an LLM build the categories together. Experts revise the model's text and explain each edit; the explanations are grouped into a <b>taxonomy</b>, a structured list of edit types, for each kind of professional writing.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 470" role="img" aria-label="Left: an AI-written draft being revised, with deletions, insertions and an intent tag on each edit. Right: the tagged intents tallied for the chosen work group, next to the other groups.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="g0" aria-pressed="true">IT</button>
+        <button type="button" id="g1" aria-pressed="false">Marketing</button>
+        <button type="button" id="g2" aria-pressed="false">Sales</button>
+        <button type="button" id="g3" aria-pressed="false">HR</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick a work group. The draft is revised again by someone from that group, and the tally on the right fills up with their reasons.</span>
+      <span class="what">This follows the formative study in the 2024 paper. A participant picks their work group (IT, marketing, sales or HR) and a task (meeting minutes, an email, a project proposal); GPT-4 writes a draft; the participant revises it for their team, reviews the edits, and for each edited sentence writes a reason and ticks intents: fluency, coherence, clarity, style, meaning, or other. Faint ticks on the right show the other groups, so differences between professions stand out. The mix of intents per group is invented.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="was">
+    <p class="label">What it was</p>
+    <h3 id="was">A formative study</h3>
+    <p>The 2024 workshop paper, "Human-AI Collaborative Taxonomy Construction: A Case Study in Profession-Specific Writing Assistants", reported a formative study in three steps: revise the GPT-4 text, review your edits, annotate your edits.</p>
+    <p>The premise it set up (the paper's results were not read for this page): the categories that matter may differ by profession, so a fixed edit taxonomy could miss them. The open step is the "co" part: how an LLM should propose, merge and name categories from experts' free-text reasons, and how experts check them.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>Taxonomy</dt><dd>A structured set of categories, here the kinds of edits experts make and why.</dd></div>
+      <div><dt>Edit intent</dt><dd>The reason behind a change: fluency, coherence, clarity, style, meaning, or other.</dd></div>
+      <div><dt>Unverifiable task</dt><dd>A task with no single correct output to check against, such as writing a good team email.</dd></div>
+      <div><dt>Formative study</dt><dd>An early, small study meant to shape the design, not to test a final system.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Lee et al. "Human-AI Collaborative Taxonomy Construction: A Case Study in Profession-Specific Writing Assistants". <span class="k">In2Writing workshop at CHI 2024</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/co-taxonomy.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, line, rect, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'co-taxonomy');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  const INT = ['FLUENCY', 'COHERENCE', 'CLARITY', 'STYLE', 'MEANING', 'OTHER'];
+  const G = [
+    { name: 'IT', task: 'MEETING MINUTES', mix: [.12, .14, .36, .08, .24, .06] },
+    { name: 'MARKETING', task: 'EMAILS', mix: [.14, .08, .18, .42, .12, .06] },
+    { name: 'SALES', task: 'EMAILS', mix: [.1, .1, .2, .28, .26, .06] },
+    { name: 'HR', task: 'PROJECT PROPOSAL', mix: [.1, .18, .26, .24, .16, .06] },
+  ];
+  const NE = 12;
+  const editsFor = g => {
+    const R = mulberry32(400 + g * 13); const out = [];
+    // intents in proportion to the group's mix (largest remainder), then shuffled
+    const raw = G[g].mix.map(m => m * NE), cnt = raw.map(Math.floor);
+    let left = NE - cnt.reduce((a, b) => a + b, 0);
+    raw.map((r, k) => [r - cnt[k], k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0) { cnt[k]++; left--; } });
+    const ks = []; cnt.forEach((c, k) => { for (let i = 0; i < c; i++) ks.push(k); });
+    for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
+    for (let e = 0; e < NE; e++) out.push({ line: e % 9, x: 70 + Math.floor(R() * 220), w: 40 + Math.floor(R() * 60), del: R() < .55, k: ks[e] });
+    return out.sort((a, b) => a.line - b.line);
+  };
+  let g = 0, edits = editsFor(0);
+
+  // geometry
+  const LY = i => 120 + i * 28;
+  const IY = k => 104 + k * 50, BX0 = 700, BW = 330, MAXC = 6;
+  let st = '';
+  st += T(40, 44, 'AI DRAFT · REVISED BY SOMEONE FROM THE GROUP', 'ink big');
+  st += T(600, 44, 'EDIT INTENTS · TALLY FOR THE GROUP', 'ink big');
+  st += `<path d="${line(570, 30, 570, 450)}" class="stf"></path>`;
+  st += `<path d="${rect(40, 70, 500, 340)}" class="st" fill="var(--paper)"></path>`;
+  for (let i = 0; i < 9; i++) st += `<path d="${Kit.curve(u => [62 + u * (440 - 70 * ((i * 3) % 4) / 3), LY(i) + 2 * Math.sin(u * 46 + i)], 50)}" class="st2" opacity=".7"></path>`;
+  INT.forEach((n, k) => { st += T(600, IY(k) + 4, n, 'ink'); st += `<path d="${line(BX0, IY(k) + 10, BX0 + BW, IY(k) + 10)}" class="stf"></path>`; });
+  for (let c = 0; c <= MAXC; c += 2) st += T(BX0 + c / MAXC * BW, 418, String(c), 'mid');
+  st += T(BX0 + BW / 2, 436, 'EDITS (OF 12)', 'mid');
+  document.getElementById('figStatic').innerHTML = st;
+
+  let S;
+  const DT = .8;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > NE * DT + 5) S.t = 0; };
+  const btns = [0, 1, 2, 3].map(i => document.getElementById('g' + i));
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  const render = () => {
+    const n = Math.min(NE, Math.floor(S.t / DT));
+    let h = T(52, 92, 'TASK: ' + G[g].task + ' · GROUP: ' + G[g].name, '');
+    const tally = [0, 0, 0, 0, 0, 0];
+    edits.forEach((e, j) => {
+      if (j >= n) return;
+      tally[e.k]++;
+      const y = LY(e.line), latest = j === n - 1;
+      if (e.del) h += `<path d="${line(e.x, y, e.x + e.w, y)}" class="st" stroke-width="2.6"></path>`;
+      else h += `<path d="M${f2(e.x - 4)},${f2(y + 9)}l4,-7l4,7" class="sta"></path><path d="${Kit.curve(u => [e.x - 8 + u * e.w * .7, y - 11 + 1.6 * Math.sin(u * 22)], 18)}" class="sta"></path>`;
+      if (latest) {
+        const tx = Math.min(e.x + e.w + 10, 470);
+        h += `<path d="${rect(tx - 4, y - 10, INT[e.k].length * 7 + 10, 16)}" class="sta" fill="var(--paper)"></path>` + T(tx + 1, y + 2, INT[e.k], 'acc');
+        const u = Math.min(1, (S.t - j * DT) / DT);
+        const px = tx + (BX0 - 10 - tx) * u, py = y + (IY(e.k) + 10 - y) * u;
+        if (u < 1) h += `<circle cx="${f2(px)}" cy="${f2(py)}" r="3.5" class="fa"></circle>`;
+      }
+    });
+    INT.forEach((_, k) => {
+      const y = IY(k) + 10;
+      G.forEach((gg, i) => { if (i === g) return; const c = gg.mix[k] * NE; h += `<path d="${line(BX0 + c / MAXC * BW, y - 8, BX0 + c / MAXC * BW, y + 8)}" class="st2" opacity=".5"></path>`; });
+      const w = Math.min(1, tally[k] / MAXC) * BW;
+      if (w > 0) h += `<path d="${rect(BX0, y - 6, w, 12)}" class="sta fsoft"></path>`;
+      h += T(BX0 + w + 6, y + 4, String(tally[k]), tally[k] ? 'acc halo' : 'halo');
+    });
+    h += T(600, 76, 'BAR = THIS GROUP · FAINT TICKS = OTHER GROUPS', '');
+    dyn.innerHTML = h;
+    const top = tally.indexOf(Math.max(...tally));
+    readout.textContent = `${G[g].name.toLowerCase()}: ${n} of ${NE} edits tagged` + (n ? ` · most common so far: ${INT[top].toLowerCase()}` : '');
+  };
+
+  btns.forEach((b, i) => b.addEventListener('click', () => { g = i; edits = editsFor(i); btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); S.t = 0; if (loop.still) loop.warm(NE * DT + 1); render(); }));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 7.5, presimReduced: 10.6, speed: () => speed });
+})();
+</script>
+</body>
+</html>

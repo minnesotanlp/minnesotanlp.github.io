@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>User-Aware AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>User-Aware AI</h1>
+      <p class="lede">Head-camera videos of scientists doing real lab work, and a test of whether AI can tell why they do each step.</p>
+      <div class="facts">
+        <div><span class="label">Team</span><span class="v">Karin de Langis, Khanh Chi Le, Ruizi Wang, Shirley Anugrah Hayati, Andy J. Phu</span><span class="s">PI: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Active</span><span class="s">first questions released</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/cognitive-vqa">Benchmark repo</a> · <a href="kolab.html">Kolab</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="User-Aware AI emblem: a session timeline with the current clip in the middle and two arcs reaching back to an earlier cue and forward to a later proof"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a scientist stirs a flask, can an AI watching the video tell why?</h2>
+    <p>The same movement can serve very different goals. Stirring can mean "keep it from overheating", "break up the clump", or nothing at all. In a long lab session, the reason is often visible somewhere else: a remark a few minutes earlier, or a check a few minutes later that shows the step worked. An assistant that is meant to help at the bench, for example through smart glasses, has to find those moments and connect them. This project records real lab work and builds a test of exactly that.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="A ten-minute lab session as a row of moments. The current clip, stirring a flask, sits in the middle. An AI looks outward from it, one moment at a time. An earlier remark and a later check together make the intent certificate. Below, two sets of bars compare the AI's belief about why she is stirring: from the clip alone it is split three ways; with the certificate it passes the convinced line.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Hide the earlier cue</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click any moment in the recording to hide it from the AI (click again to bring it back). Hide the earlier cue or the later check and the belief stops short of the convinced line. Hide anything else and nothing changes.</span>
+      <span class="what">The top row is one recorded session. The AI is asked about the clip in the middle: why is she stirring? It looks outward from that clip, nearest moments first. Most moments say nothing about the reason, and one (heating) even points the wrong way. Two moments matter: an earlier remark that the powder is too thick, and a later close look that shows it came out right. Together they are the <b>intent certificate</b>: the smallest set of evidence that convinces a human checker. The bars on the left are what the clip alone supports; the bars on the right are what the AI believes after its search.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How User-Aware AI works</p>
+    <h3 id="how">Record, label, ask, then throw away what can be guessed</h3>
+    <div class="steps">
+      <div><p class="label">1 · Record</p><p>A researcher wears a head camera (or a chest strap under a fume hood) and thinks aloud while running a real experiment. The five released sessions run 39 to 88 minutes.</p></div>
+      <div><p class="label">2 · Label</p><p>Speech is transcribed with speaker labels. Gemini splits the video into activity segments. People then mark spans in the transcript as GOAL, PLAN, ACTION, ASSESSMENT, INTENT_REASONING or RISK_MANAGEMENT, and highlight spans of a later interview with the experimenter.</p></div>
+      <div><p class="label">3 · Ask</p><p>From each labeled span, Gemini writes a multiple-choice question with three answers: the right one, one wrong answer written without the video, and one wrong answer written while looking at the video. Questions come in four kinds: <i>why</i> did they do this, <i>when</i> did they prepare for it, <i>when</i> did they conclude something, and <i>why</i> questions from the interview.</p></div>
+      <div><p class="label">4 · Filter</p><p>Every question is first tried <b>blind</b>: question and answers only, no video, no transcript, three runs. Questions the model gets right every time can be guessed from wording alone and are dropped. 574 of 1,251 remain.</p></div>
+    </div>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">What the benchmark is made of · real counts from the released data</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 400" role="img" aria-label="Horizontal bars, one per recorded session, drawn to scale. Each outline is the number of questions generated for that session; the filled part is the number kept after the blind filter, split by question kind. In total 574 of 1,251 generated questions were kept.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnS0" aria-pressed="true">All kinds</button>
+        <button type="button" id="btnS1" aria-pressed="false">Why</button>
+        <button type="button" id="btnS2" aria-pressed="false">Prepared when</button>
+        <button type="button" id="btnS3" aria-pressed="false">Concluded when</button>
+        <button type="button" id="btnS4" aria-pressed="false">Interview why</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Pick a question kind to see where it comes from. Click a session's bar for its exact numbers.</span>
+      <span class="what">Each row is one recorded experiment. The outline is every question generated from it; the filled part is what survived the blind filter. Roughly half of all questions could be answered from their wording alone and were removed. "Why" and "prepared when" questions make up most of what is left. The team notes one weak spot: for "concluded when" questions, blind answers seem driven by where the right answer sits in the list, so the filter controls difficulty less well there.</span>
+      <span class="note">Data: minnesotanlp/cognitive-vqa, data/README.md (released questions), commit of 8 Oct 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label">Why it is hard</p>
+    <h3 id="hard">The reason sits far away, and words give answers away</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Same action, many intents. A model that sees only the current clip has to guess. The evidence may be many minutes away, before or after.</p></div>
+      <div><span class="n">II.</span><p>Language leaks. General science knowledge is often enough to pick the right answer without watching the video: about half of the generated questions could be answered blind. This is why the blind filter exists.</p></div>
+      <div><span class="n">III.</span><p>Only the scientist knows. Computer scientists cannot reliably label a chemist's intent, so the experimenter's own words and interview are the reference.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">A first benchmark, released as questions</h3>
+    <div class="status">
+      <div><span class="k">574</span><span class="d">hard questions released from 1,251 generated, over 5 recorded sessions (5.3 hours of video).</span><span class="w">cognitive-vqa, data/README.md · Oct 2026</span></div>
+    </div>
+    <p>The session videos, transcripts and human span annotations are not released yet: they show identifiable participants and will be released on publication. Until then the released questions can be evaluated blind, and the code runs end to end on new recordings.</p>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Four questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Are the labels good enough? How closely do automatically extracted actions match what actually happened?</p></div>
+      <div><span class="n">II.</span><p>One model family does most of the work. Gemini writes the questions, writes the wrong answers and runs the blind filter. How do other model families fare?</p></div>
+      <div><span class="n">III.</span><p>Who sets the human baseline? Only people from the same field (chemistry, biology) can answer these questions fairly, and they are hard to recruit.</p></div>
+      <div><span class="n">IV.</span><p>Where does AI fit at the bench, as opposed to at the desk? A related atlas page: <a href="co-science.html">Co-Science</a>.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>INTENT CERTIFICATE</dt><dd>For a clip of an action, the smallest set of moments in the video that is both necessary and enough to convince a human checker what the person meant to do.</dd></div>
+      <div><dt>VQA</dt><dd>Video question answering: a model watches video and answers questions about it. Here the questions are multiple choice with three answers.</dd></div>
+      <div><dt>BLIND</dt><dd>Answering with only the question and the answer choices, no video and no transcript. It measures how much can be guessed.</dd></div>
+      <div><dt>DISTRACTOR</dt><dd>A wrong answer written to look right.</dd></div>
+      <div><dt>THINK-ALOUD</dt><dd>The researcher says what they are doing and why while they work, so the recording has their reasons in words.</dd></div>
+      <div><dt>HEAD CAMERA</dt><dd>A small camera worn on the head, so the video shows what the person sees (also called egocentric video).</dd></div>
+      <div><dt>DIARIZATION</dt><dd>Marking which speaker says each part of a transcript.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://github.com/minnesotanlp/cognitive-vqa">minnesotanlp/cognitive-vqa</a>, README and data/README.md (pipeline, question kinds, blind filter, released counts). <span class="k">public repo, commit of 8 Oct 2026</span></li>
+      <li><a href="https://github.com/minnesotanlp/user_aware_ai_web">minnesotanlp/user_aware_ai_web</a> (source of the project site: team, participation steps, worked annotation example). <span class="k">public repo</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/user-aware-ai.js"></script>
+<script>
+// ================= Figure 1: the intent certificate =================
+(() => {
+  'use strict';
+  const { T, f2, qpath } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'user-aware-ai');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const X0 = 60, X1 = 1040, DUR = 600, BY = 150, BH = 50;
+  const px = t => X0 + t / DUR * (X1 - X0);
+  const fmt = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+  // moments of the session; lik = how much each one supports [overheating, break up powder, pass time]
+  const M = [
+    { id: 'setup', a: 0, b: 60, n: 'SET UP', s: 'THE BENCH', lik: [1, 1, 1] },
+    { id: 'past', a: 60, b: 120, n: 'WEIGH POWDER', s: '"TOO THICK"', lik: [.5, 2, .6], cert: 'EARLIER CUE' },
+    { id: 'solv', a: 120, b: 190, n: 'ADD SOLVENT', s: '', lik: [1, 1, 1] },
+    { id: 'heat', a: 190, b: 262, n: 'HEAT', s: 'MISLEADING', lik: [1.25, 1, 1] },
+    { id: 'now', a: 262, b: 360, n: 'NOW · STIRS', s: 'THE FLASK', now: true },
+    { id: 'timer', a: 360, b: 420, n: 'CHECK TIMER', s: '', lik: [1, 1, 1] },
+    { id: 'proof', a: 420, b: 505, n: 'LOOK CLOSELY', s: '"JUST RIGHT"', lik: [.5, 2.5, .3], cert: 'LATER CHECK' },
+    { id: 'clean', a: 505, b: 600, n: 'CLEAN UP', s: '', lik: [1, 1, 1] },
+  ];
+  const NOW = M.find(m => m.now), NC = (NOW.a + NOW.b) / 2;
+  const ORDER = M.filter(m => !m.now).sort((p, q) => Math.abs((p.a + p.b) / 2 - NC) - Math.abs((q.a + q.b) / 2 - NC));
+  const INT = ['KEEP IT FROM OVERHEATING', 'BREAK UP THE THICK POWDER', 'PASS TIME UNTIL THE TIMER'];
+  const PRIOR = [.37, .33, .30], CONV = .85, LOOK = 1.3, HOLD = 3.6;
+
+  const wavy = (x, y, w, seed) => { let s = ''; for (let i = 0; i <= 24; i++) { const u = i / 24; s += `${i ? 'L' : 'M'}${f2(x + u * w)},${f2(y + 2.2 * Math.sin(u * 14 + seed))}`; } return s; };
+
+  // ---- static ----
+  let st = T(X0, 30, 'THE RECORDING · ONE THINK-ALOUD LAB SESSION, 0:00–10:00 · CLICK A MOMENT TO HIDE IT', 'ink big');
+  st += `<path d="M${X0},${BY + BH + 58}H${X1}" class="stf"></path>`;
+  for (let t = 0; t <= DUR; t += 60) st += `<path d="M${f2(px(t))},${BY + BH + 54}v8" class="stf"></path>` + T(px(t), BY + BH + 76, fmt(t), 'mid');
+  st += `<path d="M390,300V540" class="stf"></path>`;
+  st += T(40, 316, 'CLIP ONLY · WHY IS SHE STIRRING?', 'ink big');
+  st += T(420, 316, 'CLIP + WHAT THE AI FOUND IN THE REST OF THE VIDEO', 'ink big');
+  st += T(860, 352, 'CERTIFICATE FOUND', 'ink');
+  const CX = 420 + CONV * 380;
+  st += `<path d="M${f2(CX)},336V520" class="st2" stroke-dasharray="3 4"></path>` + T(CX, 532, 'CONVINCED (85%)', 'mid');
+  document.getElementById('figStatic').innerHTML = st;
+
+  // ---- simulation ----
+  let S;
+  const hidden = new Set();
+  const reset = () => { S = { t: 0, shown: [...PRIOR] }; };
+  const cycle = ORDER.length * LOOK + HOLD;
+  const looked = t => Math.min(ORDER.length, Math.floor(t / LOOK));
+  const belief = found => {
+    const p = PRIOR.map((v, i) => found.reduce((acc, m) => acc * m.lik[i], v));
+    const z = p.reduce((a, b) => a + b, 0); return p.map(v => v / z);
+  };
+  const foundNow = () => { const k = looked(S.t % cycle); return ORDER.slice(0, k).filter(m => !hidden.has(m.id)); };
+  const step = dt => {
+    S.t += dt;
+    const tgt = belief(foundNow());
+    S.shown = S.shown.map((v, i) => v + (tgt[i] - v) * Math.min(1, dt * 5));
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const bars = (x, w, vals, y0, accTrue) => vals.map((v, i) => {
+    const y = y0 + i * 62, isTrue = i === 1 && accTrue;
+    return T(x, y, INT[i], isTrue ? 'acc' : '') +
+      `<rect x="${x}" y="${y + 8}" width="${w}" height="14" class="stf" fill="none"></rect>` +
+      `<rect x="${x}" y="${y + 8}" width="${f2(Math.max(0, v) * w)}" height="14" class="${isTrue ? 'fa' : 'fi2'}" opacity="${isTrue ? .9 : .5}"></rect>` +
+      T(x + w + 8, y + 19, `${Math.round(v * 100)}%`, isTrue ? 'acc' : '');
+  }).join('');
+
+  const render = () => {
+    const tc = S.t % cycle, k = looked(tc), frac = (tc - k * LOOK) / LOOK;
+    let h = '';
+    // moments
+    M.forEach((m, i) => {
+      const x = px(m.a) + 2, w = px(m.b) - px(m.a) - 4, hid = hidden.has(m.id);
+      const isFound = m.cert && !hid && ORDER.indexOf(m) < k;
+      const cls = m.now ? 'sta' : (isFound ? 'sta' : 'st');
+      h += `<g data-hit="${m.id}" class="${m.now ? '' : 'hit'}">`;
+      h += `<rect x="${f2(x)}" y="${BY}" width="${f2(w)}" height="${BH}" class="fp"></rect>`;
+      if (hid) h += `<rect x="${f2(x)}" y="${BY}" width="${f2(w)}" height="${BH}" fill="url(#hatch)" opacity=".5"></rect>`;
+      else for (let r = 0; r < 3; r++) h += `<path d="${wavy(x + 10, BY + 14 + r * 11, w - 20 - (r === 2 ? 18 : 0), i * 3 + r)}" class="${m.now || isFound ? 'sta' : 'st2'}" opacity="${m.now || isFound ? .7 : .45}"></path>`;
+      h += `<rect x="${f2(x)}" y="${BY}" width="${f2(w)}" height="${BH}" class="${cls}" ${m.now ? 'stroke-width="2"' : ''}></rect>`;
+      h += T(x + w / 2, BY + BH + 16, hid ? 'HIDDEN' : m.n, `mid ${m.now || isFound ? 'acc' : (hid ? '' : 'ink')}`);
+      if (m.s && !hid) h += T(x + w / 2, BY + BH + 30, m.s, `mid ${isFound ? 'acc' : ''}`);
+      h += `</g>`;
+    });
+    // arcs from the current clip to each moment looked at
+    const nx = px(NC);
+    ORDER.forEach((m, j) => {
+      if (j > k || (j === k && k >= ORDER.length)) return;
+      const tx = px((m.a + m.b) / 2), d = Math.abs(tx - nx);
+      const P = [[nx, BY - 2], [(nx + tx) / 2, BY - 30 - d * .18], [tx, BY - 2]];
+      const p = j < k ? 1 : Math.min(1, frac / .55);
+      const hid = hidden.has(m.id), good = m.cert && !hid && j < k;
+      h += `<path d="${qpath(P)}" pathLength="1" stroke-dasharray="${f2(p)} 1" class="${good ? 'sta' : 'stf'}" ${hid ? 'opacity=".5"' : ''}></path>`;
+      if (j < k) h += good ? `<circle cx="${f2(tx)}" cy="${BY - 2}" r="4" class="fa"></circle>` : `<circle cx="${f2(tx)}" cy="${BY - 2}" r="2.5" class="fi2" opacity=".6"></circle>`;
+    });
+    h += `<circle cx="${f2(nx)}" cy="${BY - 2}" r="4" class="fi"></circle>`;
+    // belief panels
+    h += bars(40, 280, PRIOR, 346, false);
+    h += bars(420, 380, S.shown, 346, true);
+    const found = foundNow().filter(m => m.cert);
+    if (!found.length) h += T(860, 376, 'NOTHING YET', '');
+    found.forEach((m, i) => { h += T(860, 376 + i * 36, m.cert, 'acc') + T(860, 390 + i * 36, `${fmt(m.a)}–${fmt(m.b)} · ${m.s}`, ''); });
+    const b = S.shown[1], conv = b >= CONV;
+    h += T(860, 470, conv ? 'CONVINCED' : 'NOT YET CONVINCED', conv ? 'acc big' : 'big');
+    h += T(860, 486, k < ORDER.length ? `LOOKED AT ${k} OF ${ORDER.length} MOMENTS` : 'SEARCH DONE', '');
+    dyn.innerHTML = h;
+    document.getElementById('readout').textContent = `belief in "break up the powder" ${Math.round(b * 100)}% · ${conv ? 'convinced' : 'not yet convinced'}`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast'), btnA = document.getElementById('btnA');
+  const syncA = () => { const on = hidden.has('past'); btnA.setAttribute('aria-pressed', String(on)); btnA.textContent = on ? 'Show the earlier cue' : 'Hide the earlier cue'; };
+  const toggle = id => { if (hidden.has(id)) hidden.delete(id); else hidden.add(id); syncA(); if (loop.still) { S.t = ORDER.length * LOOK + .5; S.shown = belief(foundNow()); } render(); };
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { hidden.clear(); syncA(); reset(); loop.warm(12); render(); });
+  btnA.addEventListener('click', () => toggle('past'));
+  dyn.addEventListener('pointerdown', e => { const g = e.target.closest('[data-hit]'); if (!g || g.dataset.hit === 'now') return; toggle(g.dataset.hit); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 12, presimReduced: 12, speed: () => speed });
+})();
+
+// ================= Figure 2: what the benchmark is made of (real counts) =================
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+  const SESS = [
+    { n: 'SESSION 01', min: 43, gen: 210, k: [44, 41, 13, 7] },
+    { n: 'SESSION 02', min: 72, gen: 375, k: [84, 57, 29, 10] },
+    { n: 'SESSION 03', min: 39, gen: 262, k: [36, 41, 12, 12] },
+    { n: 'SESSION 04', min: 88, gen: 256, k: [58, 47, 5, 12] },
+    { n: 'SESSION 05', min: 73, gen: 148, k: [26, 29, 11, 0] },
+  ];
+  const KIND = [
+    { n: 'WHY', d: ['Why did the experimenter do this?', 'Answer in words; ~30 s clip.'] },
+    { n: 'PREPARED WHEN', d: ['When did they prepare for', 'a later event? Answer: a time span.'] },
+    { n: 'CONCLUDED WHEN', d: ['When did they draw a conclusion?', 'Answer: a time span.'] },
+    { n: 'INTERVIEW WHY', d: ['Why, from the post-hoc interview;', 'grounded in the whole video.'] },
+  ];
+  const BX = 210, SC = 1.35, RY = 92, RH = 54;
+  const tot = SESS.reduce((a, s) => a + s.gen, 0), kept = SESS.reduce((a, s) => a + s.k.reduce((p, q) => p + q, 0), 0);
+  const stageTot = i => SESS.reduce((a, s) => a + s.k[i], 0);
+
+  let st = T(40, 32, 'QUESTIONS PER RECORDED SESSION · OUTLINE = GENERATED, FILLED = KEPT AFTER THE BLIND FILTER', 'ink big');
+  for (let v = 0; v <= 400; v += 100) st += `<path d="M${f2(BX + v * SC)},62V${RY + 5 * RH - 10}" class="stf" stroke-dasharray="2 4"></path>` + T(BX + v * SC, 56, String(v), 'mid');
+  st += T(BX + 400 * SC + 14, 56, 'QUESTIONS', '');
+  document.getElementById('figStatic2').innerHTML = st;
+
+  let sel = -1, row = -1;
+  const dyn = document.getElementById('figDyn2'), ro = document.getElementById('readout2');
+  const render = () => {
+    let h = '';
+    SESS.forEach((s, r) => {
+      const y = RY + r * RH, on = row === r;
+      h += `<g data-hit="${r}" class="hit">`;
+      h += `<rect x="30" y="${y - 6}" width="${f2(BX + 400 * SC + 80 - 30)}" height="${RH - 8}" fill="var(--paper)" opacity="0"></rect>`;
+      h += T(40, y + 12, s.n, on ? 'acc' : 'ink') + T(40, y + 26, `${s.min} MIN OF VIDEO`, '');
+      h += `<rect x="${BX}" y="${y}" width="${f2(s.gen * SC)}" height="24" class="st2" opacity=".7"></rect>`;
+      let x = BX;
+      s.k.forEach((v, i) => {
+        const w = v * SC, isSel = sel === i, dim = sel >= 0 && !isSel;
+        if (w > 0) h += `<rect x="${f2(x)}" y="${y}" width="${f2(w)}" height="24" class="${isSel ? 'fa' : 'fi2'}" opacity="${dim ? .18 : (isSel ? .9 : [.75, .5, .32, .2][i])}"></rect>` + `<path d="M${f2(x + w)},${y}v24" class="fp" stroke="var(--paper)" stroke-width="1.5"></path>`;
+        x += w;
+      });
+      const k = s.k.reduce((a, b) => a + b, 0);
+      h += T(BX + s.gen * SC + 10, y + 16, sel >= 0 ? `${s.k[sel]} ${KIND[sel].n.toLowerCase()}` : `${k} of ${s.gen} kept`, sel >= 0 ? 'acc' : 'ink');
+      h += `</g>`;
+    });
+    // legend / summary column
+    const LX = 870;
+    if (sel < 0) {
+      h += T(LX, 92, 'ALL FIVE SESSIONS', 'ink big') + T(LX, 118, `${kept} OF ${tot.toLocaleString('en-US')} KEPT`, 'acc big') + T(LX, 134, `(${Math.round(kept / tot * 100)}%)`, '');
+      KIND.forEach((kd, i) => { const y = 168 + i * 26; h += `<rect x="${LX}" y="${y - 10}" width="12" height="12" class="fi2" opacity="${[.75, .5, .32, .2][i]}"></rect>` + T(LX + 20, y, `${kd.n} · ${stageTot(i)}`, 'ink'); });
+    } else {
+      h += T(LX, 92, KIND[sel].n, 'acc big') + T(LX, 118, `${stageTot(sel)} KEPT IN TOTAL`, 'ink big');
+      KIND[sel].d.forEach((l, i) => { h += `<text x="${LX}" y="${150 + i * 16}" class="t" style="text-transform:none;letter-spacing:0">${Kit.esc(l)}</text>`; });
+    }
+    dyn.innerHTML = h;
+    if (row >= 0) { const s = SESS[row]; ro.textContent = `${s.n.toLowerCase()}: ${s.k.reduce((a, b) => a + b, 0)} of ${s.gen} kept · why ${s.k[0]}, prepared ${s.k[1]}, concluded ${s.k[2]}, interview ${s.k[3]}`; }
+    else ro.textContent = sel < 0 ? `${kept} of ${tot.toLocaleString('en-US')} questions kept` : `${KIND[sel].n.toLowerCase()}: ${stageTot(sel)} kept`;
+  };
+  const btns = [0, 1, 2, 3, 4].map(i => document.getElementById('btnS' + i));
+  btns.forEach((b, i) => b.addEventListener('click', () => { sel = i - 1; btns.forEach((o, j) => o.setAttribute('aria-pressed', String(j === i))); render(); }));
+  dyn.addEventListener('pointerdown', e => { const g = e.target.closest('[data-hit]'); if (!g) return; const r = +g.dataset.hit; row = row === r ? -1 : r; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

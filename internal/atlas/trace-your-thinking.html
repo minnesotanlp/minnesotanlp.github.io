@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trace Your Thinking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Trace Your Thinking</h1>
+      <p class="lede">An interview app that maps one person's reasoning about an issue as a web of causes, asking where the map is thin.</p>
+      <div class="facts">
+        <div><span class="label">Status</span><span class="v">Finished data tool</span><span class="s">used to collect data for HugAgent (EMNLP 2026)</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/jajamoa/trace-your-thinking">Public chatbot repo</a> · <a href="https://github.com/jajamoa/HugAgent">HugAgent</a> · <a href="https://arxiv.org/abs/2510.15144">Paper</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Trace Your Thinking emblem: a question bubble on the left and a small map of concepts on the right, with the newest link in accent"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">How do you write down not just what someone thinks about an issue, but why, in their own chain of reasons?</h2>
+    <p>Surveys record a stance; they do not record the reasons that lead to it, and two people with the same stance can reason very differently. Trace Your Thinking interviews one person about a topic, such as local zoning. After every answer it extracts the concepts and cause-and-effect links the person mentioned into a <b>causal belief network</b>, then picks the next question where that network is weakest. It is the data-collection pipeline behind HugAgent, a benchmark for reasoning at the level of the individual (EMNLP 2026).</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 460" role="img" aria-label="Left: the interview, newest question at the top. Right: the person's causal map growing after each answer, from their stance on upzoning back to the reasons behind it. Each new question targets a node not yet explored, a link not yet confirmed, or a link the map suggests but the person has not mentioned.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Ask the next question now</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click any concept on the map to make the next question about it. The interview then digs into that part of the map first.</span>
+      <span class="what">The interview opens with the person's stance. In step 1 the app asks about each concept they mention, which brings up the causes behind it. In step 2 it asks about the links: how sure the person is, and whether a chain such as "new apartments raise supply, supply lowers rent" implies a direct link they have not stated. Dashed links have been mentioned once; solid ones the person has confirmed. The accent marks what the last answer added. The topic, concepts and links are made up for this drawing.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">What it was</p>
+    <h3 id="how">A voice interview with a graph builder behind it</h3>
+    <div class="steps">
+      <div><p class="label">1 · Talk</p><p>A web app (Next.js) records spoken answers, transcribes them, and lets the participant review and edit the transcript before submitting it.</p></div>
+      <div><p class="label">2 · Extract</p><p>A Python backend has a language model pull out nodes (concepts, with confidence and importance), edges (cause and effect, with a direction and a strength between −1 and 1) and the person's beliefs about each link. Every node and edge keeps the answers it came from as evidence.</p></div>
+      <div><p class="label">3 · Ask where the map is thin</p><p>Follow-up questions come from templates: expand a concept, ask what drives it or what it affects, check a link's strength, or close a pattern (a chain, a triangle, a shared cause) the person has not completed.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://github.com/jajamoa/trace-your-thinking">jajamoa/trace-your-thinking</a> <span class="k">public repo of the interview chatbot, linked from the HugAgent README</span></li>
+      <li><a href="https://github.com/jajamoa/HugAgent">jajamoa/HugAgent</a>, README: EMNLP 2026 main conference <span class="k">public repo</span></li>
+      <li>HugAgent, <a href="https://arxiv.org/abs/2510.15144">arXiv 2510.15144</a>. <span class="k">the benchmark this tool collected data for</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/trace-your-thinking.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'trace-your-thinking');
+
+  // A made-up person's reasons about upzoning (hidden), revealed by the interview.
+  const NODES = [
+    { n: 'MY STANCE ON UPZONING', p: [985, 270], w: 'your stance on upzoning' },
+    { n: 'HOUSING SUPPLY', p: [650, 150], w: 'housing supply' },
+    { n: 'RENT', p: [775, 104], w: 'rent' },
+    { n: 'TRAFFIC', p: [780, 270], w: 'traffic' },
+    { n: 'NEIGHBORHOOD CHARACTER', p: [860, 365], w: 'neighborhood character' },
+    { n: 'NEW APARTMENTS', p: [575, 300], w: 'new apartments' },
+    { n: 'DISPLACEMENT', p: [905, 160], w: 'displacement' },
+  ];
+  const EDGES = [[5, 1, 1], [1, 2, -1], [2, 6, 1], [6, 0, -1], [5, 3, 1], [3, 0, -1], [5, 4, -1], [4, 0, 1], [5, 2, -1]];
+  const MOTIF = { 8: [5, 1, 2] };      // edge 8 is only found by the triangle question on the chain 5 → 1 → 2
+  const QT = 3.2;                       // seconds per question and answer
+
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+  let s = T(40, 36, 'THE INTERVIEW · NEWEST QUESTION FIRST', 'ink big') + T(520, 36, 'WHAT THE BACKEND BUILDS · A CAUSAL BELIEF NETWORK', 'ink big');
+  s += `<path d="M490,24V420M20,420H1080" class="stf"></path>`;
+  s += T(40, 444, 'DASHED = MENTIONED ONCE · SOLID = CONFIRMED · + RAISES · − LOWERS · ACCENT = ADDED BY THE LAST ANSWER · CLICK A CONCEPT TO ASK ABOUT IT NEXT');
+  document.getElementById('figStatic').innerHTML = s;
+
+  let S, R;
+  const reset = () => {
+    R = mulberry32(2026);
+    S = { t: 0, k: 0, known: new Set([0]), expanded: new Set(), edges: {}, motifAsked: new Set(), log: [], fresh: { n: [], e: [] }, pick: null, done: 0, cur: null };
+    S.cur = choose();
+  };
+  const wrap = (txt, n = 64) => { const out = []; let line = ''; txt.split(' ').forEach(w => { if ((line + ' ' + w).trim().length > n) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); }); out.push(line); return out; };
+  function choose() {
+    // step 1: expand a known concept (a clicked one first)
+    const open = [...S.known].filter(i => !S.expanded.has(i));
+    if (open.length) {
+      const i = S.pick != null && open.includes(S.pick) ? S.pick : open[0]; S.pick = null;
+      const tpl = i === 0 ? 'What comes to mind when you think about {n}?' : ['Could you tell me more about {n}?', 'What factors do you think influence {n}?', 'How would you describe {n} in your own words?'][S.k % 3];
+      return { step: 'STEP 1 · EXPAND A CONCEPT', q: tpl.replace('{n}', NODES[i].w), act: () => {
+        S.expanded.add(i);
+        EDGES.forEach(([a, b, sg], e) => { if (b === i && !MOTIF[e] && !S.edges[e]) { S.edges[e] = { conf: .45 }; S.fresh.e.push(e); if (!S.known.has(a)) { S.known.add(a); S.fresh.n.push(a); } } });
+      } };
+    }
+    // step 2a: a chain with no direct link yet
+    for (const e in MOTIF) { const [a, b, c] = MOTIF[e]; if (!S.motifAsked.has(e) && S.edges[EDGES.findIndex(x => x[0] === a && x[1] === b)] && S.edges[EDGES.findIndex(x => x[0] === b && x[1] === c)]) {
+      return { step: 'STEP 2 · CLOSE A CHAIN', q: `You've mentioned that ${NODES[a].w} affects ${NODES[b].w}, and ${NODES[b].w} affects ${NODES[c].w}. Do you think there's a direct relationship between ${NODES[a].w} and ${NODES[c].w} as well?`,
+        act: () => { S.motifAsked.add(e); S.edges[e] = { conf: .45 }; S.fresh.e.push(+e); } };
+    } }
+    // step 2b: the least certain link (a clicked concept's links first)
+    const weak = Object.keys(S.edges).map(Number).filter(e => S.edges[e].conf < .8);
+    if (weak.length) {
+      let e = weak[0];
+      if (S.pick != null) { const m = weak.find(x => EDGES[x][0] === S.pick || EDGES[x][1] === S.pick); if (m != null) e = m; } S.pick = null;
+      const [a, b] = EDGES[e];
+      const tpl = ['How confident are you that changes in {a} lead to changes in {b}?', 'Does {a} have a positive or negative effect on {b}, and how significant is this effect?', 'How would you describe the relationship between {a} and {b}? Is it a strong or weak connection?'][S.k % 3];
+      return { step: 'STEP 2 · CHECK A LINK', q: tpl.replace('{a}', NODES[a].w).replace('{b}', NODES[b].w), act: () => { S.edges[e].conf = .9; S.fresh.e.push(e); } };
+    }
+    return null;
+  }
+  const step = dt => {
+    S.t += dt;
+    if (!S.cur) { S.done += dt; if (S.done > 5) { reset(); } return; }
+    if (S.t >= QT) {
+      S.t = 0; S.fresh = { n: [], e: [] };
+      S.cur.act(); S.log.unshift({ step: S.cur.step, q: S.cur.q, seed: S.k, num: S.k + 1 }); S.k++;
+      if (S.log.length > 4) S.log.pop();
+      S.cur = choose();
+    }
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const squiggle = (x, y, w, seed) => { const r = mulberry32(seed); let d = `M${x},${y}`; for (let i = 0; i < w; i += 8) d += `q4,${f2((r() - .5) * 6)} 8,0`; return d; };
+  const render = () => {
+    let d = '';
+    // interview column: the question being asked now, then answered ones
+    let y = 68;
+    const items = (S.cur ? [{ step: S.cur.step, q: S.cur.q, live: true, seed: S.k, num: S.k + 1 }] : []).concat(S.log);
+    items.slice(0, 4).forEach((it, j) => {
+      const lines = wrap(it.q), live = !!it.live, u = live ? S.t / QT : 1;
+      if (y + 18 + lines.length * 15 + 22 > 414) { y = 999; return; }
+      d += T(40, y, `Q${it.num} · ${it.step}${live ? ' · ASKING NOW' : ''}`, live ? 'acc' : '');
+      lines.forEach((l, i) => { d += T(40, y + 18 + i * 15, l, live ? 'ink' : ''); });
+      const ay = y + 18 + lines.length * 15 + 6;
+      if (u > .35) { const w = Math.min(1, (u - .35) / .45); d += `<path d="${squiggle(52, ay, 380 * w, it.seed * 7 + 1)}" class="st2"></path>`; if (w > .6) d += `<path d="${squiggle(52, ay + 12, 240 * (w - .6) / .4, it.seed * 7 + 2)}" class="st2"></path>`; d += T(40, ay + 4, 'A', ''); }
+      y = ay + 34;
+    });
+    if (!S.cur) d += T(40, 400, 'MAP COMPLETE · STARTING AGAIN', 'acc');
+    // the map
+    Object.keys(S.edges).map(Number).forEach(e => {
+      const [a, b, sg] = EDGES[e], A = NODES[a].p, B = NODES[b].p, conf = S.edges[e].conf, isNew = S.fresh.e.includes(e);
+      const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      const x1 = A[0] + ux * 10, y1 = A[1] + uy * 10, x2 = B[0] - ux * 12, y2 = B[1] - uy * 12;
+      d += `<path d="${arrow(x1, y1, x2, y2, 8)}" class="${isNew ? 'sta' : conf < .8 ? 'st2' : 'st'}"${conf < .8 ? ' stroke-dasharray="4 4"' : ''}${conf >= .8 ? ' stroke-width="1.6"' : ''}></path>`;
+      d += T((x1 + x2) / 2 + 6, (y1 + y2) / 2 - 4, sg > 0 ? '+' : '−', (isNew ? 'acc' : 'ink') + ' halo big');
+    });
+    NODES.forEach((nd, i) => {
+      if (!S.known.has(i)) return;
+      const [x, yy] = nd.p, isNew = S.fresh.n.includes(i), exp = S.expanded.has(i);
+      d += `<circle cx="${x}" cy="${yy}" r="7" class="${isNew ? 'fa' : exp ? 'fi' : 'fp'}" stroke="${isNew ? 'var(--accent)' : 'var(--ink)'}" stroke-width="1.3"></circle>`;
+      d += T(x, yy - 14, nd.n, (isNew ? 'acc' : 'ink') + ' mid halo');
+      d += `<circle data-hit="${i}" class="hit" cx="${x}" cy="${yy}" r="18" fill="transparent"></circle>`;
+    });
+    d += `<circle cx="530" cy="404" r="5" class="fi"></circle>` + T(540, 408, 'ASKED ABOUT') + `<circle cx="640" cy="404" r="5" class="fp" stroke="var(--ink)" stroke-width="1.2"></circle>` + T(650, 408, 'MENTIONED, NOT YET ASKED');
+    dyn.innerHTML = d;
+    const nE = Object.keys(S.edges).length;
+    document.getElementById('readout').textContent = `${S.k} answers · ${S.known.size} concepts · ${nE} links (${Object.values(S.edges).filter(x => x.conf >= .8).length} confirmed)`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(QT * 3); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(QT * 3.6); render(); });
+  document.getElementById('btnA').addEventListener('click', () => { if (S.cur) S.t = QT - .01; if (loop.still) loop.warm(.05); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; S.pick = +h.dataset.hit; if (S.cur && S.t < QT * .3) S.cur = choose(); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: QT * 3.6, presimReduced: QT * 9.6, speed: () => speed });
+})();
+</script>
+</body>
+</html>

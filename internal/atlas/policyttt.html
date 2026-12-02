@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PolicyTTT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>PolicyTTT</h1>
+      <p class="lede">Can test-time training keep what a search found inside the model?</p>
+      <div class="facts">
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="PolicyTTT emblem: a policy box fans out to candidate rubrics; the best one, in accent, is carried back into the policy"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a model searches hard for a good answer, does anything it learned stay in the model?</h2>
+    <p><b>Test-time training</b> (TTT) updates a model while it works on one problem, for example by running reinforcement learning during a search and returning the best answer found. This project asks about the other thing left behind: the trained <b>policy</b>. If the search finds a good answer, can the policy later produce it from the bare input alone, without the search? The test bed is writing an evaluation <b>rubric</b> (a list of criteria a good reply must meet) for a medical conversation.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 380" role="img" aria-label="Left: for one conversation the policy searches many candidate rubrics with feedback, and the best one can be carried back as a training pair with the bare conversation. Right: over training rounds, quality when the policy revises with earlier candidates and feedback, and quality when it writes from the conversation alone. With the bridge, the second line rises toward the first.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnBridge" aria-pressed="true">Retention bridge: on</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Turn the retention bridge off and watch the "from the conversation alone" line stay low while search results keep improving.</span>
+      <span class="what">On the left, the policy proposes rubric candidates for one conversation, gets feedback from a reference rubric and revises; the best candidate is marked. With the bridge on, that best rubric is paired with the bare conversation and used as a training target. On the right, the dashed line is how good the policy's rubrics are when it can see earlier candidates and feedback; the solid line is how good they are from the conversation alone. The drawing shows the question, not a result.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/policyttt.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'policyttt');
+
+  const CH = { x0: 520, x1: 1040, y0: 300, y1: 90 }, ROUNDS = 12;
+  const cx = r => CH.x0 + r / ROUNDS * (CH.x1 - CH.x0), cy = v => CH.y0 - v * (CH.y0 - CH.y1);
+  (function buildStatic() {
+    let s = T(40, 32, 'ONE CONVERSATION · SEARCH WITH FEEDBACK', 'ink big') + T(500, 32, 'WHAT THE POLICY CAN DO AFTERWARDS', 'ink big');
+    s += `<path d="M470,20V360" class="stf"></path>`;
+    s += `<rect x="40" y="150" width="90" height="60" class="st"></rect>` + T(85, 184, 'POLICY', 'mid ink');
+    s += `<rect x="40" y="290" width="150" height="34" class="stf"></rect>` + T(48, 311, 'CONVERSATION ONLY');
+    s += T(330, 70, 'CANDIDATE RUBRICS', 'mid') + T(330, 84, 'SCORED BY A REFERENCE RUBRIC', 'mid');
+    s += `<path d="M${CH.x0},${CH.y0}H${CH.x1}M${CH.x0},${CH.y0}V${CH.y1 - 10}" class="st2"></path>`;
+    s += T(CH.x0 - 8, CH.y1 + 4, 'BETTER', 'end') + T(CH.x0 - 8, CH.y0, 'WORSE', 'end');
+    s += T(CH.x0, CH.y0 + 18, 'TRAINING ROUND 0') + T(CH.x1, CH.y0 + 18, ROUNDS, 'end');
+    s += `<path d="M${CH.x0 + 10},340H${CH.x0 + 40}" class="st2" stroke-dasharray="4 3"></path>` + T(CH.x0 + 48, 344, 'REVISING, WITH EARLIER CANDIDATES AND FEEDBACK');
+    s += `<path d="M${CH.x0 + 10},358H${CH.x0 + 40}" class="sta" stroke-width="2"></path>` + T(CH.x0 + 48, 362, 'FROM THE CONVERSATION ALONE', 'acc');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  const R0 = mulberry32(5), CAND = Array.from({ length: 9 }, (_, i) => ({ y: 108 + i * 22, x: 290 + R0() * 90 }));
+  let S, bridge = true;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > ROUNDS + 3) S.t = 0; };
+  const revise = r => .35 + .5 * (1 - Math.exp(-r / 4));
+  const alone = r => bridge ? .14 + (revise(r) - .14) * (1 - Math.exp(-r / 5)) * .92 : .14 + .05 * (1 - Math.exp(-r / 4));
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    const r = Math.min(ROUNDS, S.t), ph = (S.t % 1);
+    let s = '';
+    const best = (Math.floor(S.t) * 4) % 7;   // always among the candidates shown once BEST is drawn
+    CAND.forEach((c, i) => {
+      const shown = i <= Math.floor(ph * CAND.length);
+      if (!shown) return;
+      s += `<path d="M130,180L${f2(c.x - 6)},${c.y}" class="stf"></path>`;
+      s += `<circle cx="${f2(c.x)}" cy="${c.y}" r="${i === best ? 6 : 4}" class="${i === best ? 'fa' : 'fi2'}"></circle>`;
+    });
+    const b = CAND[best];
+    if (ph > .7) {
+      s += T(b.x + 12, b.y + 4, 'BEST', 'acc');
+      if (bridge) s += `<path d="M${f2(b.x)},${b.y + 8}C${f2(b.x)},300 280,307 196,307" class="sta"></path><path d="${arrow(206, 307, 194, 307, 6)}" class="sta"></path>` + T(240, 344, 'BRIDGE: TRAIN ON (CONVERSATION → BEST)', 'mid acc') + `<path d="${arrow(85, 290, 85, 214, 6)}" class="sta"></path>`;
+      else s += T(240, 344, 'BEST IS KEPT IN AN ARCHIVE ONLY', 'mid');
+    }
+    const pts = f => Array.from({ length: Math.floor(r * 4) + 1 }, (_, i) => [cx(i / 4), cy(f(i / 4))]);
+    s += `<path d="${Kit.poly(pts(revise))}" class="st2" stroke-dasharray="4 3" stroke-width="1.4"></path>`;
+    s += `<path d="${Kit.poly(pts(alone))}" class="sta" stroke-width="2"></path>`;
+    const gap = revise(r) - alone(r);
+    s += `<path d="M${f2(cx(r))},${f2(cy(revise(r)))}V${f2(cy(alone(r)))}" class="st2" stroke-dasharray="1 3"></path>`;
+    s += T(cx(r) + 6, (cy(revise(r)) + cy(alone(r))) / 2 + 4, 'GAP', '');
+    dyn.innerHTML = s;
+    readout.textContent = `Round ${Math.floor(r)} · bridge ${bridge ? 'on' : 'off'} · gap between the two lines: ${(gap * 100).toFixed(0)} points (illustrative scale)`;
+  }
+  const bB = document.getElementById('btnBridge');
+  bB.addEventListener('click', () => { bridge = !bridge; bB.setAttribute('aria-pressed', String(bridge)); bB.textContent = `Retention bridge: ${bridge ? 'on' : 'off'}`; render(); });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(1.8); render(); });
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 8.8, presimReduced: 12.8, speed: () => speed });
+})();
+</script>
+</body>
+</html>

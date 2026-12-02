@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracing Annotator Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI in learning and work</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Tracing how annotators think</h1>
+      <p class="lede">Record how people read two AI answers before they pick one, not only which one they pick.</p>
+      <div><span class="tag">Published · LREC 2026</span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Karin de Langis</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Karin de Langis, William Walker, Khanh Chi Le</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Published</span><span class="s">LREC 2026</span></div>
+        <div><span class="label">Started</span><span class="v">Preprint Nov 2025</span><span class="s">arXiv 2511.21912</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/reading-behavior">reading-behavior</a> · <a href="https://arxiv.org/abs/2511.21912">Paper</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Reading-behavior emblem: a prompt on top, two responses side by side, and a reading path that zig-zags between them before ending on one"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Two annotators pick the same answer. Did they make the same judgment?</h2>
+    <p>Preference data trains AI models to answer the way people like: an annotator sees a prompt and two responses and picks the better one. The dataset keeps only the pick. This project kept the reading too. It blurs all the text and lets the annotator reveal it with the mouse, so every trial leaves a trace of what was read, in what order, and for how long. The paper's title gives the claim: reading processes can augment preference judgments.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 540" role="img" aria-label="Left: a blurred screen with a prompt and two responses; a mouse cursor reveals the line it is on. Right: two reading paths drawn as time strips, one per reader, with the features computed from each path. Both readers choose response B, by different routes.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnChA">Choose A</button>
+        <button type="button" id="btnChB">Choose B</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a line in the prompt or a response to read it yourself; your path replaces reader 2. Click again elsewhere to move, then choose A or B and compare your path with reader 1's.</span>
+      <span class="what">On the left only the line under the mouse is sharp; the rest stays blurred, so the mouse position is a cheap stand-in for where the eyes are. On the right each trial becomes a strip of prompt (P), response A and response B in reading order. From the strip come simple features, for example: did the reader go back to the prompt, re-read the chosen or the rejected response, finish on the response they chose, switch back and forth. The two scripted readers end with the same label and very different traces.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">What the study did</p>
+    <h3 id="how">Blur the text, track the mouse, keep the path</h3>
+    <div class="steps">
+      <div><p class="label">1 · Pairs</p><p>Each trial shows a prompt and two AI responses, and the annotator picks the better one, as in ordinary preference annotation.</p></div>
+      <div><p class="label">2 · Mouse-based reading</p><p>The prompt and both responses are blurred. Annotators move the mouse over the text to read it, so the mouse path records what they read.</p></div>
+      <div><p class="label">3 · Paths and features</p><p>Each trial becomes a reading path through the prompt and the two responses, which can be described by features such as re-reads, which response was read last and back-and-forth switches.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it went</p>
+    <h3 id="stand">Published</h3>
+    <p>"Tracing How Annotators Think: Augmenting Preference Judgments with Reading Processes", K. de Langis, W. Walker, K. C. Le, D. Kang, was posted to arXiv in Nov 2025 (2511.21912) and published at LREC 2026. No results from the paper are charted here; see the paper for its findings.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>Preference judgment</dt><dd>An annotator's pick of the better of two AI responses; the raw material for reward models.</dd></div>
+      <div><dt>Mouse-based reading</dt><dd>Text is blurred except under the cursor, so mouse movement records reading without an eye tracker.</dd></div>
+      <div><dt>Dwell time</dt><dd>How long the reader stays on a word, sentence or paragraph.</dd></div>
+      <div><dt>Re-read</dt><dd>Returning to a part already read, after reading something else.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://arxiv.org/abs/2511.21912">"Tracing How Annotators Think: Augmenting Preference Judgments with Reading Processes"</a>, arXiv 2511.21912. <span class="k">paper, LREC 2026</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/reading-behavior.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, line, rect, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'reading-behavior');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  // ---- the screen: regions and their lines ----
+  const REG = {
+    P: { box: [40, 74, 520, 92], lines: [0, 1, 2].map(k => ({ x: 58, y: 116 + k * 18, w: [440, 380, 210][k] })) },
+    A: { box: [40, 196, 250, 230], lines: Array.from({ length: 9 }, (_, k) => ({ x: 56, y: 236 + k * 20, w: [210, 200, 214, 180, 206, 196, 150, 204, 120][k] })) },
+    B: { box: [310, 196, 250, 230], lines: Array.from({ length: 9 }, (_, k) => ({ x: 326, y: 236 + k * 20, w: [206, 214, 190, 208, 170, 212, 200, 160, 90][k] })) },
+  };
+  const NAME = { P: 'PROMPT', A: 'RESPONSE A', B: 'RESPONSE B' };
+  const sq = (x, y, w, seed) => Kit.curve(u => [x + u * w, y + 2.2 * Math.sin(u * w / 7 + seed)], Math.max(8, Math.round(w / 6)));
+
+  // ---- strips ----
+  const SX0 = 640, SX1 = 1050, SMAX = 40;           // seconds shown on a strip
+  const SX = s => SX0 + Math.min(s, SMAX) / SMAX * (SX1 - SX0);
+  const STRIP = [{ y: 110, label: 'READER 1' }, { y: 310, label: 'READER 2' }];
+
+  let st = '';
+  st += T(40, 44, 'THE SCREEN · BLURRED UNTIL THE MOUSE REVEALS IT', 'ink big');
+  st += T(640, 44, 'READING PATHS · WHAT, IN WHAT ORDER, FOR HOW LONG', 'ink big');
+  st += `<path d="${line(600, 30, 600, 520)}" class="stf"></path>`;
+  for (const k in REG) { const [x, y, w, h] = REG[k].box; st += `<path d="${rect(x, y, w, h)}" class="st" fill="var(--paper)"></path>` + T(x + 12, y + 18, NAME[k], 'ink'); }
+  st += `<path d="${rect(40, 446, 250, 30)}" class="st2"></path>` + T(165, 465, 'A IS MORE HELPFUL', 'mid');
+  st += `<path d="${rect(310, 446, 250, 30)}" class="st2"></path>` + T(435, 465, 'B IS MORE HELPFUL', 'mid');
+  STRIP.forEach(s => {
+    st += `<path d="${line(SX0, s.y + 34, SX1, s.y + 34)}" class="st2"></path>`;
+    [0, 10, 20, 30, 40].forEach(v => { st += `<path d="${line(SX(v), s.y + 34, SX(v), s.y + 38)}" class="st2"></path>` + T(SX(v), s.y + 50, v + 's', 'mid'); });
+  });
+  document.getElementById('figStatic').innerHTML = st;
+
+  // ---- scripted readers: [region, seconds] ----
+  const SCRIPTS = [
+    { segs: [['P', 6], ['A', 9], ['B', 8]], choice: 'B' },
+    { segs: [['P', 5], ['A', 6], ['B', 5], ['A', 4], ['B', 6], ['P', 3], ['B', 3]], choice: 'B' },
+  ];
+  const total = sc => sc.segs.reduce((a, s) => a + s[1], 0);
+
+  let S;
+  const reset = () => { S = { t: 0, phase: 0, you: null, held: 0 }; };
+  // where is the cursor for a scripted reader at time t (seconds into its script)?
+  const cursorOf = (segs, t) => {
+    let acc = 0;
+    for (const [r, d] of segs) { if (t < acc + d) { const n = REG[r].lines.length, k = Math.min(n - 1, Math.floor((t - acc) / d * n)); return { r, k, u: ((t - acc) / d * n) % 1 }; } acc += d; }
+    const [r] = segs[segs.length - 1]; return { r, k: REG[r].lines.length - 1, u: 1 };
+  };
+  const step = dt => {
+    S.t += dt;
+    if (S.you) {
+      const y = S.you;
+      if (!y.done) {
+        const last = y.segs[y.segs.length - 1];
+        if (last) { last[1] += dt; y.lineT += dt; if (y.lineT > 1.1) { y.lineT = 0; y.k = Math.min(REG[last[0]].lines.length - 1, y.k + 1); } }
+        if (total(y) >= SMAX) y.done = true, y.choice = y.choice || 'B';
+      } else { S.held += dt; if (S.held > 14) reset(); }
+      return;
+    }
+    const T1 = total(SCRIPTS[0]), T2 = total(SCRIPTS[1]);
+    if (S.t > T1 + 1.5 + T2 + 5) reset();
+  };
+
+  // features from a path
+  const feats = (segs, choice) => {
+    const m = []; segs.forEach(([r, d]) => { if (d < 1) return; if (m.length && m[m.length - 1][0] === r) m[m.length - 1][1] += d; else m.push([r, d]); });
+    const regs = m.map(s => s[0]); const rej = choice === 'A' ? 'B' : 'A';
+    const cnt = r => regs.filter(x => x === r).length;
+    let sw = 0; const ab = regs.filter(r => r !== 'P'); for (let i = 1; i < ab.length; i++) if (ab[i] !== ab[i - 1]) sw++;
+    return [['RE-READ PROMPT', cnt('P') > 1], ['RE-READ CHOSEN', cnt(choice) > 1], ['RE-READ REJECTED', cnt(rej) > 1], ['READ CHOSEN LAST', regs[regs.length - 1] === choice], ['A↔B SWITCHES', sw]];
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  const render = () => {
+    const T1 = total(SCRIPTS[0]);
+    // which strips are filled, and where is the live cursor?
+    let live = null, paths = [null, null];
+    if (S.you) {
+      paths[0] = { segs: SCRIPTS[0].segs, choice: SCRIPTS[0].choice, t: T1, done: true };
+      paths[1] = { segs: S.you.segs, choice: S.you.done ? S.you.choice : null, t: total(S.you), done: S.you.done, you: true };
+      const last = S.you.segs[S.you.segs.length - 1];
+      if (last && !S.you.done) live = { r: last[0], k: S.you.k, u: S.you.lineT / 1.1 };
+    } else {
+      const t1 = Math.min(S.t, T1);
+      paths[0] = { segs: SCRIPTS[0].segs, choice: S.t >= T1 ? 'B' : null, t: t1, done: S.t >= T1 };
+      const t2 = S.t - T1 - 1.5;
+      if (t2 > 0) paths[1] = { segs: SCRIPTS[1].segs, choice: t2 >= total(SCRIPTS[1]) ? 'B' : null, t: Math.min(t2, total(SCRIPTS[1])), done: t2 >= total(SCRIPTS[1]) };
+      if (S.t < T1) live = cursorOf(SCRIPTS[0].segs, S.t);
+      else if (t2 > 0 && t2 < total(SCRIPTS[1])) live = cursorOf(SCRIPTS[1].segs, t2);
+    }
+    let h = '';
+    // the text lines: blurred unless under the cursor
+    for (const r in REG) REG[r].lines.forEach((L, k) => {
+      const on = live && live.r === r, d = on ? Math.abs(live.k - k) : 9;
+      if (d === 0) h += `<path d="${sq(L.x, L.y, L.w, k + r.charCodeAt(0))}" class="st" stroke-width="1.3"></path>`;
+      else if (d === 1) h += `<path d="${sq(L.x, L.y, L.w, k + r.charCodeAt(0))}" class="st2" opacity=".6"></path>`;
+      else h += `<path d="${rect(L.x, L.y - 4, L.w, 8)}" fill="var(--faint)" opacity=".55"></path>`;
+      h += `<rect x="${L.x - 6}" y="${L.y - 9}" width="${L.w + 12}" height="18" fill="var(--ink)" fill-opacity="0" class="hit" data-hit="${r}:${k}"></rect>`;
+    });
+    if (live) {
+      const L = REG[live.r].lines[live.k], cx = L.x + Math.min(1, live.u) * L.w, cy = L.y + 6;
+      h += `<path d="M${f2(cx)},${f2(cy)}l0,15l4,-4l3,7l3,-1l-3,-7l6,0Z" class="st" fill="var(--paper)"></path>`;
+    }
+    // the choice
+    const cur = paths[1] && paths[1].done ? paths[1] : paths[0] && paths[0].done && !paths[1] ? paths[0] : null;
+    if (cur && cur.choice) { const x = cur.choice === 'A' ? 40 : 310; h += `<path d="${rect(x, 446, 250, 30)}" class="sta" stroke-width="2"></path>`; }
+    // strips
+    paths.forEach((p, i) => {
+      const s = STRIP[i];
+      h += T(SX0, s.y - 18, i === 1 && p && p.you ? 'YOU' : s.label, 'ink');
+      if (!p) { h += T(SX0, s.y + 22, 'WAITING', ''); return; }
+      let acc = 0;
+      for (const [r, d] of p.segs) {
+        const d2 = Math.max(0, Math.min(d, p.t - acc)); if (d2 <= 0) break;
+        const x0 = SX(acc), x1 = SX(acc + d2);
+        const cls = r === 'P' ? 'stf' : 'st2';
+        h += `<path d="${rect(x0, s.y, Math.max(1, x1 - x0), 28)}" class="${cls}" ${r === 'B' ? 'style="fill:url(#hatch)"' : r === 'A' ? 'style="fill:var(--line)"' : ''}></path>`;
+        if (x1 - x0 > 16) h += T((x0 + x1) / 2, s.y + 18, r, 'mid ink halo');
+        acc += d;
+      }
+      // re-read marks (accent): a segment of a region seen before
+      acc = 0; const seen = new Set();
+      for (const [r, d] of p.segs) { if (acc >= p.t) break; if (seen.has(r) && d >= 1) h += `<path d="${line(SX(acc) + 2, s.y - 4, SX(Math.min(p.t, acc + d)) - 2, s.y - 4)}" class="sta" stroke-width="2.4"></path>`; seen.add(r); acc += d; }
+      if (p.done) {
+        const F = feats(p.segs, p.choice);
+        F.forEach(([k, v], j) => {
+          const y = s.y + 70 + j * 16;
+          h += T(SX0, y, k, '') + T(SX1, y, typeof v === 'number' ? String(v) : v ? 'YES' : 'NO', 'end ' + ((v === true || v > 1) ? 'acc' : 'ink'));
+        });
+        h += T(SX0, s.y + 70 + 5 * 16 + 2, 'CHOSE ' + p.choice, 'ink');
+      }
+    });
+    if (paths[0] && paths[0].done && paths[1] && paths[1].done) {
+      const same = paths[0].choice === paths[1].choice;
+      h += T(SX0, 512, same ? 'SAME LABEL · DIFFERENT PROCESS' : 'DIFFERENT LABELS', 'acc big');
+    }
+    h += T(SX1, 74, 'ACCENT ABOVE A STRIP = RE-READ', 'end');
+    dyn.innerHTML = h;
+    const p = paths[1] || paths[0];
+    readout.textContent = S.you ? (S.you.done ? `you chose ${S.you.choice} after ${total(S.you).toFixed(0)} s` : `you are reading: ${total(S.you).toFixed(0)} s so far`) : `reader ${paths[1] ? 2 : 1}: ${p.t.toFixed(0)} s` + (p.done ? `, chose ${p.choice}` : '');
+  };
+
+  const startYou = () => { if (!S.you) S.you = { segs: [], k: 0, lineT: 0, done: false, choice: null }; };
+  dyn.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-hit]'); if (!h) return;
+    const [r, k] = h.dataset.hit.split(':');
+    if (S.you && S.you.done) { reset(); }
+    startYou();
+    const y = S.you; const last = y.segs[y.segs.length - 1];
+    if (!last || last[0] !== r) y.segs.push([r, 0]);
+    y.k = +k; y.lineT = 0;
+    render();
+  });
+  const choose = c => { startYou(); if (!S.you.segs.length) S.you.segs.push(['P', 0.5]); S.you.done = true; S.you.choice = c; S.held = 0; render(); };
+  document.getElementById('btnChA').addEventListener('click', () => choose('A'));
+  document.getElementById('btnChB').addEventListener('click', () => choose('B'));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(10); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 50, presimReduced: 58, speed: () => speed });
+})();
+</script>
+</body>
+</html>

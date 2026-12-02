@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scaling Unverifiable Rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>.phead .tag { align-self: flex-start; }</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Scaling Unverifiable Rewards</h1>
+      <p class="lede">Selective TTS: spend a fixed compute budget across the stages of an agent pipeline, and cut weak branches early, when no program can check the final answer.</p>
+      <span class="tag">Published · ACL 2026 Findings</span>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shuyu Gan</span><span class="s">PhD student</span></div>
+        <div><span class="label">Team</span><span class="v">James Mooney, Pan Hao, Renxiang Wang, Mingyi Hong, Qianwen Wang</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Accepted to Findings, Apr 2026</span><span class="s">arXiv 2512.22650, Dec 2025</span></div>
+        <div><span class="label">Started</span><span class="v">May 2025</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/Scaling-Unverifiable-Rewards">Scaling-Unverifiable-Rewards</a> · <a href="https://arxiv.org/abs/2512.22650">Paper</a> · <a href="https://minnesotanlp.github.io/insight-scaling-webpage">Project page</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Selective TTS emblem: a three-stage tree where weak branches are cut early and one kept path runs to a judged report"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If nobody can check whether a chart's insight is right, can extra computing time still make it better?</h2>
+    <p>Test-time scaling usually means trying again and again and keeping what a judge likes best. That works when an answer can be checked. A data-analysis report cannot: its quality is a matter of expert taste, and a judge's small errors pile up over many rounds. The team built an agent pipeline that turns a raw dataset into charts and written insights, calibrated a judge against human experts, and asked how best to spend a fixed budget of model calls on it.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 430" role="img" aria-label="Left, the pruning rule drawn as a tree: at each of three stages, each kept node gets five candidates and only the best few go on. Right, the paper's main result drawn to scale: mean insight score with its standard deviation, number of runs and number of final reports, for each pruning ratio, under the same budget of model calls.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Next pruning ratio</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a column on the right (or "Next pruning ratio") to set how much is cut at each stage. The tree shows what is kept; the chart shows what that bought.</span>
+      <span class="what">The pipeline has three stages that generate: data profiles, chart directions, and written insights. With the default branching factor of 5, each kept node gets five candidates and a stage judge keeps max(1, ⌈(1 − ρ) · 5⌉) of them; the tree draws that rule for one kept node per stage. Fewer branches per run means more independent runs fit in the same budget. On the right, each column is one row of the paper's main table on the VIS dataset: the dot is the mean judged score of the final reports, the whiskers one standard deviation. Scores rise and spread less up to ρ = 0.6, then fall at 0.8, where every stage keeps only one candidate.</span>
+      <span class="note">Data: Gan et al., "Scaling Unverifiable Rewards: A Case Study on Visual Insights", arXiv 2512.22650, Table 3 (VIS dataset, matched LLM-call budget), Dec 2025. The tree uses a branching factor of 5.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">What it was</p>
+    <h3 id="how">A four-agent analysis pipeline, a judge checked against people, and a pruning rule</h3>
+    <div class="steps">
+      <div><p class="label">1 · Pipeline</p><p>Four agents in a row: data profiling (a short report on the dataset and possible directions), visualization (chart specs and plotting code), insight generation (a written finding per chart), and a judge that scores the final report.</p></div>
+      <div><p class="label">2 · A judge you can trust a little</p><p>Three judge prompts were compared with four human annotators' rankings. The harshest agreed best (Kendall's τ = 0.55) and became the stand-in for ground truth.</p></div>
+      <div><p class="label">3 · Selective TTS</p><p>Instead of refining one report over many rounds, spread the budget over stages: stage judges cut weak profiles, chart directions and insights early, and the saved calls buy more independent runs.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">What it taught</p>
+    <h3 id="stand">Cut early, but not too hard</h3>
+    <div class="status">
+      <div><span class="k">61.6 → 65.9</span><span class="d">mean judged insight score from no pruning to ρ = 0.6, at the same budget of model calls. The spread fell from 13.4 to 8.2.</span><span class="w">paper, Table 3, VIS dataset</span></div>
+      <div><span class="k">65.0</span><span class="d">at ρ = 0.8, where each stage keeps one candidate: stage judges do not always agree with the final judge, and cutting hard drops good branches.</span><span class="w">paper, §4.2</span></div>
+      <div><span class="k">τ = 0.55</span><span class="d">Kendall's rank agreement between the harsh judge and human experts, the basis for trusting the scores at all.</span><span class="w">paper, abstract and Table 2</span></div>
+    </div>
+    <p>The paper appears in the Findings of ACL 2026. Its open question, what to do when the judge itself is the weak link, is taken up by the lab's <a href="rubric-evolve.html">BISCUIT</a> project, which evolves the grading rubric during the search.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>TEST-TIME SCALING (TTS)</dt><dd>Spending more computation when answering, for example by sampling many answers and keeping the judged best.</dd></div>
+      <div><dt>UNVERIFIABLE REWARD</dt><dd>A score with no checkable ground truth, here a judge's rating of how insightful a chart and its text are.</dd></div>
+      <div><dt>PRUNING RATIO ρ</dt><dd>The share of candidates cut at each stage. ρ = 0 keeps all five; ρ = 0.8 keeps one.</dd></div>
+      <div><dt>KENDALL'S τ</dt><dd>How often two rankings put a pair of items in the same order, from −1 (always opposite) to 1 (always the same).</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Gan et al., <a href="https://arxiv.org/abs/2512.22650">"Scaling Unverifiable Rewards: A Case Study on Visual Insights"</a>: pipeline, judge alignment, Table 3 and §4.2. <span class="k">arXiv 2512.22650, Dec 2025; Findings of ACL 2026</span></li>
+      <li><a href="https://minnesotanlp.github.io/insight-scaling-webpage">Project page</a>: abstract, method, pruning rule, main results. <span class="k">public project page</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/scaling-unverifiable.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'scaling-unverifiable');
+
+  // Table 3, VIS dataset (paper).
+  const ROWS = [
+    { r: 0, runs: 15, reports: 1435, m: 61.64, sd: 13.36, gen: 2567, prune: 0 },
+    { r: .2, runs: 22, reports: 1128, m: 63.35, sd: 10.56, gen: 2240, prune: 384 },
+    { r: .4, runs: 40, reports: 876, m: 65.24, sd: 8.81, gen: 2117, prune: 439 },
+    { r: .6, runs: 79, reports: 578, m: 65.86, sd: 8.16, gen: 2032, prune: 522 },
+    { r: .8, runs: 197, reports: 197, m: 64.97, sd: 8.48, gen: 1970, prune: 591 },
+  ];
+  const keep = r => Math.max(1, Math.ceil((1 - r) * 5 - 1e-9));
+  const SX = [70, 190, 320, 450], NY = i => 92 + i * 52;
+  const CX = k => 640 + k * 96, CY = v => 300 - (v - 45) / 35 * 230;
+
+  (function buildStatic() {
+    let s = T(40, 32, 'THE RULE · EACH STAGE KEEPS max(1, ⌈(1−ρ)·5⌉) OF 5', 'ink big');
+    s += T(560, 32, 'WHAT IT BUYS · SAME BUDGET OF MODEL CALLS, VIS DATASET', 'ink big');
+    s += `<path d="M530,20V410" class="stf"></path>`;
+    ['DATASET', 'PROFILES', 'CHART DIRECTIONS', 'INSIGHTS'].forEach((l, k) => { s += T(SX[k], 372, l, 'mid'); });
+    // score axis
+    for (let v = 45; v <= 80; v += 5) s += `<path d="M600,${f2(CY(v))}H1060" class="stf" stroke-dasharray="1 4"></path>` + T(592, CY(v) + 4, String(v), 'end');
+    s += T(600, 56, 'MEAN JUDGED SCORE ± 1 SD');
+    s += T(560, 336, 'ρ') + T(560, 360, 'RUNS') + T(560, 380, 'REPORTS');
+    ROWS.forEach((R, k) => { s += T(CX(k), 336, R.r.toFixed(1), 'mid ink') + T(CX(k), 360, String(R.runs), 'mid') + T(CX(k), 380, R.reports.toLocaleString('en-US'), 'mid'); });
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S;
+  const reset = () => { S = { t: 0, k: 3, pin: false }; };
+  const PER = 3.2;
+  const step = dt => { S.t += dt; if (!S.pin && S.t > PER) { S.t = 0; S.k = (S.k + 1) % ROWS.length; } if (S.pin && S.t > PER) S.t = PER; };
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    const R = ROWS[S.k], n = keep(R.r), u = Math.min(1, S.t / 1.6);
+    let s = '';
+    // tree: root -> 5 profiles; first kept profile -> 5 chart directions; first kept direction -> 5 insights
+    const node = (x, y, kept, acc) => `<circle cx="${x}" cy="${y}" r="${acc ? 6 : 5}" class="${acc ? 'fa' : kept ? 'fi' : 'fp'}"${kept || acc ? '' : ' stroke="var(--faint)"'}></circle>`;
+    const edge = (x1, y1, x2, y2, kept, acc) => `<path d="M${x1 + 6},${y1}C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2 - 6},${y2}" class="${acc ? 'sta' : kept ? 'st' : 'stf'}"${kept || acc ? '' : ' stroke-dasharray="2 3"'}></path>`;
+    let py = NY(2);
+    s += node(SX[0], py, true, true);
+    for (let st = 1; st <= 3; st++) {
+      const lit = u >= st / 3.2;
+      for (let i = 0; i < 5; i++) {
+        const y = NY(i), kept = i < n;
+        s += edge(SX[st - 1], py, SX[st], y, kept, kept && (i === 0 || st === 3) && lit);
+        s += node(SX[st], y, kept, kept && (i === 0 || st === 3) && lit);
+        if (!kept) s += `<path d="M${SX[st] + 9},${y - 4}l8,8M${SX[st] + 17},${y - 4}l-8,8" class="st2"></path>`;
+        else if (i > 0 && st < 3) s += `<path d="M${SX[st] + 7},${y}h18" class="st2" stroke-dasharray="1 3"></path>`;
+      }
+      py = NY(0);
+    }
+    s += T(40, 396, `ρ = ${R.r.toFixed(1)} · KEEP ${n} OF 5 PER STAGE · UP TO ${n ** 3} REPORTS PER RUN`, 'acc');
+    // chart: whiskers, means, line
+    const pts = ROWS.map((r, k) => [CX(k), CY(r.m)]);
+    s += `<rect x="${CX(S.k) - 40}" y="64" width="80" height="324" fill="none" class="st2" stroke-dasharray="3 3"></rect>`;
+    ROWS.forEach((r, k) => {
+      const x = CX(k);
+      s += `<path d="M${x},${f2(CY(r.m - r.sd))}V${f2(CY(r.m + r.sd))}M${x - 7},${f2(CY(r.m - r.sd))}h14M${x - 7},${f2(CY(r.m + r.sd))}h14" class="st2"></path>`;
+    });
+    s += `<path d="M${pts.map(p => p.map(f2).join(',')).join('L')}" class="sta"></path>`;
+    ROWS.forEach((r, k) => {
+      const [x, y] = pts[k];
+      s += `<circle cx="${x}" cy="${f2(y)}" r="${k === S.k ? 6 : 4.5}" class="fa"></circle>` + T(x + 10, y - 8, r.m.toFixed(1), k === S.k ? 'acc' : '');
+      s += `<rect x="${x - 40}" y="64" width="80" height="324" fill="transparent" class="hit" data-k="${k}"></rect>`;
+    });
+    dyn.innerHTML = s;
+    readout.textContent = `ρ = ${R.r.toFixed(1)}: ${R.runs} runs, ${R.reports.toLocaleString('en-US')} final reports, score ${R.m.toFixed(2)} ± ${R.sd.toFixed(2)}, ${R.gen.toLocaleString('en-US')} generation + ${R.prune} pruning calls${S.pin ? ' (held)' : ''}`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(2); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(2); render(); });
+  document.getElementById('btnA').addEventListener('click', () => { S.k = (S.k + 1) % ROWS.length; S.t = loop.still ? PER : 0; S.pin = true; render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-k]'); if (!h) return; S.k = +h.dataset.k; S.t = loop.still ? PER : 0; S.pin = true; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 2, presimReduced: 2, speed: () => speed });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meta Policy Optimization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Meta Policy Optimization</h1>
+      <p class="lede">Reinforcement learning in which a second model keeps rewriting the grader's rubric, so the model in training cannot game it.</p>
+      <span><span class="tag">Published · arXiv preprint 2025</span></span>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">first author, code</span></div>
+        <div><span class="label">Team</span><span class="v">Chanwoo Park (MIT), Vipul Raheja, Dongyeop Kang</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint</span><span class="s">arXiv 2504.20157</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/mpo">mpo</a> · <a href="https://arxiv.org/abs/2504.20157">arXiv</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="MPO emblem: a rubric page with a newly written line, circled by a loop that keeps rewriting it"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If one AI is graded by another AI, how do you stop it from learning to please the grader instead of doing the task?</h2>
+    <p>In reinforcement learning from AI feedback, a language model acts as the <b>reward model</b>: it reads each answer and scores it with a rubric prompt. The model in training (the <b>policy</b>) soon finds the rubric's blind spots and earns high scores for bad work. This is <b>reward hacking</b>. The usual fix is a person rewriting the rubric by hand. MPO lets a larger <b>meta-reward model</b> do that rewriting during training.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 520" role="img" aria-label="Two training runs of the same policy. Above, the grader's rubric never changes: each time the policy finds a loophole, the reward keeps rising while true quality falls. Below, a meta-reward model rewrites the rubric every few seconds of training: loopholes are closed soon after they open, the reward dips, and quality keeps rising.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Policy finds a loophole</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the button (or either chart) to let the policy find a new loophole now. Watch the top run's reward climb as its quality sinks, while the bottom run patches the rubric.</span>
+      <span class="what">Both runs train the same policy with the same grader, and loopholes appear at the same moments (!). The solid line is the reward the grader gives; the accent line is the true quality of the answers, which the grader cannot see directly. On top, the rubric stays as written, so open loopholes (small circles beside the page) pile up. Below, every few seconds of training the meta-reward model reads recent answers, scores and the rubric, and writes a sharper rule into it (accent line on the page, dashed mark on the chart). The reward dips when a loophole closes, which is the point.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How MPO works</p>
+    <h3 id="how">Training with a grader that keeps editing its own rubric</h3>
+    <div class="steps">
+      <div><p class="label">1 · Answer</p><p>The policy writes answers to training prompts in one of four tasks: essay writing, summarization, ethical reasoning, and math reasoning.</p></div>
+      <div><p class="label">2 · Grade</p><p>A language-model reward model (for example a 32B model) scores each answer with the current rubric. The scores drive ordinary PPO training.</p></div>
+      <div><p class="label">3 · Reflect, every k steps</p><p>A meta-reward model (for example a 72B model) looks at the task, the rubric, a sample of answers and their scores. In four prompted stages it screens the samples, analyses where the scores went wrong, refines the rubric, and merges the changes.</p></div>
+      <div><p class="label">4 · Continue</p><p>Training resumes with the new rubric. Over a run the rubric becomes longer and more specific, which the team frames as a form of <i>evaluative thinking</i>.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">A public preprint</h3>
+    <div class="status">
+      <div><span class="k">2504.20157</span><span class="d">arXiv preprint, posted 29 Apr 2025 and updated 19 May 2025.</span><span class="w">arXiv</span></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>POLICY</dt><dd>The model being trained.</dd></div>
+      <div><dt>REWARD MODEL (RM)</dt><dd>Here, a language model that scores the policy's answers with a rubric prompt.</dd></div>
+      <div><dt>META-REWARD MODEL (MRM)</dt><dd>A second, usually larger, model that rewrites the reward model's rubric during training.</dd></div>
+      <div><dt>REWARD HACKING</dt><dd>When the policy earns high reward by exploiting the grader's blind spots instead of doing the task well.</dd></div>
+      <div><dt>PPO</dt><dd>Proximal Policy Optimization, a standard reinforcement-learning method for fine-tuning language models.</dd></div>
+      <div><dt>ELO</dt><dd>A rating computed from many head-to-head comparisons; a higher number means the answers won more often.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Kim, Park, Raheja, Kang. Toward Evaluative Thinking: Meta Policy Optimization with Evolving Reward Models. <a href="https://arxiv.org/abs/2504.20157">arXiv 2504.20157</a>. <span class="k">preprint, Apr 2025</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/mpo.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, rect, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'mpo');
+
+  const PANELS = [
+    { key: 'fixed', title: 'FIXED RUBRIC · THE POLICY LEARNS TO PLEASE THE GRADER', top: 30, mpo: false },
+    { key: 'mpo', title: 'MPO · A META-REWARD MODEL REWRITES THE RUBRIC EVERY K STEPS', top: 280, mpo: true },
+  ];
+  const CX0 = 60, CX1 = 690, WIN = 30, CH = 160, PAD = 44;     // chart: last 30 s of training
+  const K = 5;                                          // meta step every 5 s
+  const DOC = { x: 830, w: 150 };
+  const xs = (t, now) => CX1 - (now - t) / WIN * (CX1 - CX0);
+  const yv = (P, v) => P.top + PAD + CH - Math.max(0, Math.min(1.05, v)) / 1.05 * CH;
+
+  // ---------- static ----------
+  (function () {
+    let s = '';
+    for (const P of PANELS) {
+      s += T(40, P.top + 4, P.title, 'ink big');
+      const y0 = P.top + PAD, y1 = y0 + CH;
+      s += `<path d="M${CX0},${y0}V${y1}H${CX1}" class="st2"></path>`;
+      s += `<path d="M${CX0},${f2(yv(P, 1))}H${CX1}" class="stf" stroke-dasharray="1 4"></path>` + T(CX0 - 6, yv(P, 1) + 4, 'HIGH', 'end');
+      s += T(CX0 - 6, y1, 'LOW', 'end') + T(CX1, y1 + 16, 'TRAINING STEPS →', 'end');
+      // legend
+      s += `<path d="M40,${P.top + 19}h22" class="st" stroke-width="1.6"></path>` + T(68, P.top + 23, 'REWARD FROM THE GRADER');
+      s += `<path d="M260,${P.top + 19}h22" class="sta" stroke-width="1.8"></path>` + T(288, P.top + 23, 'TRUE QUALITY (THE GRADER CANNOT SEE IT)');
+      // rubric page
+      s += `<path d="${rect(DOC.x, y0, DOC.w, CH - 10)}" class="st"></path>`;
+      s += T(DOC.x + DOC.w / 2, y1 + 12, 'THE RUBRIC', 'mid ink');
+      if (P.mpo) {
+        s += `<circle cx="760" cy="${y0 + 50}" r="24" class="st"></circle>` + T(760, y0 + 54, 'MRM', 'mid ink');
+        s += T(760, y0 + 92, 'META-REWARD', 'mid') + T(760, y0 + 106, 'MODEL', 'mid');
+        s += `<path d="${arrow(784, y0 + 50, DOC.x - 4, y0 + 50, 6)}" class="st2"></path>`;
+      } else {
+        s += T(760, y0 + 80, 'NOBODY', 'mid') + T(760, y0 + 94, 'EDITS IT', 'mid');
+      }
+    }
+    s += `<path d="M20,256H1080" class="stf"></path>`;
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- simulation ----------
+  let S, R;
+  const mkRun = () => ({ q: .3, holes: [], hist: [], fixes: [], version: 1, lines: [] });
+  function reset() {
+    R = mulberry32(2025);
+    S = { t: 0, next: 4 + R() * 2, events: [], runs: [mkRun(), mkRun()], lastSample: -1 };
+  }
+  function openHole() {
+    S.events.push(S.t);
+    for (const run of S.runs) run.holes.push({ t0: S.t, l: 0, closed: null });
+  }
+  const exploit = run => Math.min(1, run.holes.reduce((a, h) => a + h.l, 0) * .45);
+  function step(dt) {
+    S.t += dt;
+    if (S.t >= S.next) { openHole(); S.next = S.t + 6 + R() * 4; }
+    S.runs.forEach((run, i) => {
+      for (const h of run.holes) {
+        if (h.closed == null) h.l = Math.min(1, h.l + dt * .32);
+        else h.l = Math.max(0, h.l - dt * 1.2);
+      }
+      const e = exploit(run);
+      run.q += dt * (.045 * (1 - run.q) - .05 * e);
+      run.q = Math.max(.05, Math.min(.98, run.q));
+      if (PANELS[i].mpo && Math.floor(S.t / K) !== Math.floor((S.t - dt) / K)) {
+        const open = run.holes.filter(h => h.closed == null && h.l > .05);
+        if (open.length) { open.forEach(h => { h.closed = S.t; }); run.version++; run.fixes.push(S.t); run.lines.push(run.version); }
+      }
+      run.holes = run.holes.filter(h => h.closed == null || h.l > 0 || S.t - h.closed < 2);
+    });
+    if (S.t - S.lastSample >= .2) {
+      S.runs.forEach(run => { const e = exploit(run); run.hist.push([S.t, run.q, .1 + .5 * run.q + .55 * e]); });
+      S.lastSample = S.t;
+    }
+    for (const run of S.runs) { while (run.hist.length && run.hist[0][0] < S.t - WIN - 1) run.hist.shift(); }
+    for (const run of S.runs) if (run.holes.length > 40) run.holes.splice(0, run.holes.length - 40);
+  }
+
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    let s = '';
+    const now = S.t;
+    S.runs.forEach((run, i) => {
+      const P = PANELS[i], y0 = P.top + PAD;
+      // loophole markers (same moments in both runs)
+      for (const te of S.events) if (now - te < WIN) { const x = xs(te, now); s += `<path d="M${f2(x)},${y0 - 2}l-6,-11h12Z" class="fi"></path><text x="${f2(x)}" y="${y0 - 5}" class="t mid" style="fill:var(--paper);font-size:8px">!</text>`; }
+      // rubric rewrites
+      for (const tf of run.fixes) if (now - tf < WIN) { const x = xs(tf, now); s += `<path d="M${f2(x)},${y0 + 4}V${y0 + CH}" class="sta" stroke-width=".9" stroke-dasharray="3 3"></path>`; }
+      // lines
+      const H = run.hist.filter(h => now - h[0] <= WIN);
+      if (H.length > 1) {
+        s += `<path d="${H.map((h, k) => (k ? 'L' : 'M') + f2(xs(h[0], now)) + ',' + f2(yv(P, h[2]))).join('')}" class="st" stroke-width="1.6"></path>`;
+        s += `<path d="${H.map((h, k) => (k ? 'L' : 'M') + f2(xs(h[0], now)) + ',' + f2(yv(P, h[1]))).join('')}" class="sta" stroke-width="1.8"></path>`;
+      }
+      // the rubric page: base lines plus rewritten ones
+      const base = 4, extra = run.lines.slice(-6);
+      for (let k = 0; k < base; k++) s += `<path d="M${DOC.x + 14},${y0 + 18 + k * 14}h${k === 3 ? 80 : 118}" class="st2" stroke-width=".9"></path>`;
+      extra.forEach((v, k) => {
+        const newest = k === extra.length - 1;
+        s += `<path d="M${DOC.x + 14},${y0 + 18 + (base + k) * 14}h${100 - (v * 13) % 30}" class="${newest ? 'sta' : 'st2'}" stroke-width="${newest ? 2 : .9}"></path>`;
+      });
+      s += T(DOC.x + DOC.w - 8, y0 + CH - 18, 'v' + run.version, 'end' + (P.mpo ? ' acc' : ''));
+      // open loopholes beside the page
+      run.holes.filter(h => h.closed == null).slice(-6).forEach((h, k) => {
+        s += `<circle cx="${DOC.x + DOC.w + 16}" cy="${y0 + 14 + k * 20}" r="${f2(3 + 4 * h.l)}" class="st" fill="var(--paper)" stroke-dasharray="2 2"></circle>`;
+      });
+      const open = run.holes.filter(h => h.closed == null).length;
+      if (open) s += T(DOC.x + DOC.w + 30, y0 + 18, open === 1 ? '1 OPEN' : `${open} OPEN`, '');
+      if (open) s += T(DOC.x + DOC.w + 30, y0 + 32, 'LOOPHOLE' + (open > 1 ? 'S' : ''), '');
+      s += `<rect x="${CX0}" y="${y0}" width="${CX1 - CX0}" height="${CH}" fill="transparent" class="hit" data-hit="1"></rect>`;
+    });
+    dyn.innerHTML = s;
+    const [a, b] = S.runs.map(run => run.hist[run.hist.length - 1] || [0, run.q, 0]);
+    readout.textContent = `fixed rubric: reward ${a[2].toFixed(2)}, quality ${a[1].toFixed(2)} · MPO: reward ${b[2].toFixed(2)}, quality ${b[1].toFixed(2)}, rubric v${S.runs[1].version}`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(6); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(36); render(); });
+  const poke = () => { openHole(); if (loop.still) loop.warm(3); render(); };
+  document.getElementById('btnA').addEventListener('click', poke);
+  dyn.addEventListener('pointerdown', e => { if (e.target.closest('[data-hit]')) poke(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 36, presimReduced: 40, speed: () => speed });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SysDesignBench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>SysDesignBench</h1>
+      <p class="lede">Can coding agents keep a system's design and code in step?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">James Mooney</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="SysDesignBench emblem: nested architecture boxes above lines of code, with two accent arrows running between design and code"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">An agent can fix one bug. Can it keep a whole software project's design and code in agreement, release after release?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 420" role="img" aria-label="Four versions of a project side by side. In each, a design agent updates a C4 architecture model on top and an implementation agent updates the code below. With the reconcile step, the design agent updates the model after seeing the code and the two stay matched. With reconcile switched off, new parts appear in the code that the model never shows, and the mismatch grows from version to version.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Skip the reconcile step</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch off the reconcile step and watch parts appear in the code (accent, dashed) that the design no longer shows.</span>
+      <span class="what">Each column is one release of a software project. For every release a design agent updates an architecture model (nested boxes: system, containers, components), an implementation agent changes the code, and the design agent then reconciles the model with the code it got. Without that step, design and code drift apart.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/sysdesignbench.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'sysdesignbench');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const NV = 4, CW = 230, X0 = 60, GAP = 32;
+  const cx = v => X0 + v * (CW + GAP);
+  const DY = 70, DH = 150, CY0 = 260, CH = 110;
+  (function () {
+    let s = T(40, 34, 'DESIGN (C4 MODEL) ABOVE · CODE BELOW · ONE COLUMN PER RELEASE', 'ink big');
+    for (let v = 0; v < NV; v++) {
+      const x = cx(v);
+      s += T(x, DY - 10, v ? `VERSION ${v + 1}` : 'VERSION 1 · GIVEN', 'ink');
+      s += `<rect x="${x}" y="${DY}" width="${CW}" height="${DH}" class="stf"></rect>`;
+      s += `<rect x="${x}" y="${CY0}" width="${CW}" height="${CH}" class="stf"></rect>`;
+      if (v < NV - 1) s += `<path d="${arrow(x + CW + 4, DY + DH + 20, x + CW + GAP - 4, DY + DH + 20, 6)}" class="st2"></path>`;
+    }
+    s += T(cx(0), CY0 + CH + 24, 'A = DESIGN AGENT · B = IMPLEMENTATION AGENT');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // parts of the system; byB = added by the implementation agent while coding, not in the plan
+  const PARTS = [
+    { c: 0, add: 0 }, { c: 0, add: 0 }, { c: 1, add: 0 },
+    { c: 2, add: 1 }, { c: 1, add: 1, byB: true },
+    { c: 2, add: 2 }, { c: 0, add: 2, byB: true },
+    { c: 3, add: 3 }, { c: 3, add: 3, byB: true },
+  ];
+  PARTS.forEach((p, j) => { p.k = PARTS.slice(0, j).filter(q => q.c === p.c).length; });
+  const NC = [2, 3, 3, 4];
+  let S, skip = false;
+  const reset = () => { S = { t: 0 }; };
+  const PER = 3; // seconds per transition: plan, implement, reconcile
+  const step = dt => { S.t += dt; if (S.t > PER * (NV - 1) + 3) S.t = 0; };
+  const dyn = document.getElementById('figDyn');
+  const render = () => {
+    const done = S.t >= PER * (NV - 1);
+    const tr = Math.min(NV - 2, Math.floor(S.t / PER)), ph = done ? 1 : (S.t % PER) / PER;
+    const lastV = done ? NV - 1 : tr + 1;
+    let s = '', mism = 0;
+    for (let v = 0; v < NV; v++) {
+      const x = cx(v);
+      if (v > lastV) { s += T(x + CW / 2, DY + DH / 2, '…', 'mid'); continue; }
+      const live = !done && v === lastV;
+      const planned = !live || ph > 0, coded = !live || ph > .33, recon = (!live || ph > .66) && !skip;
+      s += `<rect x="${x + 12}" y="${DY + 12}" width="${CW - 24}" height="${DH - 24}" class="st"></rect>`;
+      const nC = NC[v], cw = (CW - 36 - (nC - 1) * 8) / nC;
+      for (let c = 0; c < nC; c++) s += `<rect x="${f2(x + 18 + c * (cw + 8))}" y="${DY + 26}" width="${f2(cw)}" height="${DH - 52}" class="st2"></rect>`;
+      PARTS.forEach((p, j) => {
+        if (p.add > v) return;
+        const fresh = p.add === v;
+        const inCode = !fresh || coded;
+        const inDesign = p.byB ? (fresh ? recon : !skip) : (!fresh || planned);
+        const px = x + 18 + p.c * (cw + 8) + 6 + (p.k % 2) * 18, py = DY + 36 + Math.floor(p.k / 2) * 22;
+        if (inDesign) s += `<rect x="${f2(px)}" y="${f2(py)}" width="14" height="14" class="fi2" opacity=".7"></rect>`;
+        if (inCode) {
+          const cy = CY0 + 14 + j * 10, w = 50 + (j * 37) % 120, miss = !inDesign;
+          if (miss && v === lastV) mism++;
+          s += `<path d="M${x + 14},${cy}h${w}" class="${miss ? 'sta' : 'st2'}" ${miss ? 'stroke-dasharray="4 3" stroke-width="2"' : ''}></path>`;
+        }
+      });
+      if (live) {
+        const lab = ph < .33 ? 'A PLANS, UPDATES C4' : ph < .66 ? 'B WRITES THE CODE' : (skip ? 'RECONCILE SKIPPED' : 'A RECONCILES C4');
+        s += T(x + CW / 2, CY0 - 12, lab, `mid halo ${ph >= .66 && skip ? 'acc' : 'ink'}`);
+        const ay = ph < .33 ? [DY + DH + 30, DY + DH + 4] : ph < .66 ? [DY + DH + 4, CY0 - 24] : [CY0 - 2, DY + DH + 30];
+        if (!(ph >= .66 && skip)) s += `<path d="${arrow(x + CW - 14, ay[0], x + CW - 14, ay[1], 6)}" class="sta"></path>`;
+      }
+    }
+    dyn.innerHTML = s;
+    document.getElementById('readout').textContent = `version ${lastV + 1} · ` + (mism ? `parts in code but missing from the design: ${mism}` : 'design and code in sync');
+  };
+  const btnA = document.getElementById('btnA');
+  btnA.addEventListener('click', () => { skip = !skip; btnA.setAttribute('aria-pressed', String(skip)); render(); });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(4); render(); });
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 4.2, presimReduced: 9.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

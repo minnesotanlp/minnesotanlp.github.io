@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galapagos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Galapagos</h1>
+      <p class="lede">A shared platform for comparing LLM-driven evolutionary search.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span></div>
+        <div><span class="label">Status</span><span class="v">Exploratory</span><span class="s">no public paper yet</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://open-galapagos.com">Docs</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Galapagos emblem: a loop with five slots on it and a sixth hanging below; one slot, in accent, has been swapped"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When two AI search methods report different scores, how do you know the method made the difference?</h2>
+    <p>Published methods for LLM-driven evolutionary search each come with their own population format, prompts, evaluator, environment and logs. Two scores can differ because of task versions, seeds, hardware or retry counting. Galapagos explores putting every method into one loop with named, swappable parts and letting the task own its scorer, so a comparison changes one thing at a time.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 440" role="img" aria-label="The Galapagos loop: Population, Selection policy, Prompt builder, Proposer and Evaluator in a ring, with Memory feeding the prompt builder. A candidate travels around the ring. Clicking a slot swaps it for another built-in part; the scaffold card on the right updates and marks what changed.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Swap the selection policy</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click any slot to swap in another built-in part. The card on the right marks what changed; that card is a new method. The evaluator does not swap, because the task supplies it.</span>
+      <span class="what">One step of any method in Galapagos: pick a parent and some examples from the population, build a prompt from them and from optional memory, ask the proposer (a language model) for a new candidate, score it with the task's evaluator, and add it back. The dot is one candidate going round. The part names are examples; the motion and timing are made up.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/galapagos.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'galapagos');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const CX = 390, CY = 206, RX = 250, RY = 122;
+  const SLOTS = [
+    { key: 'population', name: 'POPULATION', a: -90, opts: ['InMemoryPopulation', 'IslandPopulation'] },
+    { key: 'selection_policy', name: 'SELECTION POLICY', a: -18, opts: ['ExploreExploitPolicy', 'UCBBanditPolicy', 'IdentityPolicy'] },
+    { key: 'prompt_builder', name: 'PROMPT BUILDER', a: 54, opts: ['DefaultPromptBuilder'] },
+    { key: 'proposer', name: 'PROPOSER', a: 126, opts: ['DiffProposer', 'CrossoverProposer'] },
+    { key: 'evaluator', name: 'EVALUATOR', a: 198, opts: ['from the task card'], fixed: true },
+  ];
+  SLOTS.forEach(s => { s.x = CX + Math.cos(s.a * Math.PI / 180) * RX; s.y = CY + Math.sin(s.a * Math.PI / 180) * RY; });
+  const MEMS = { key: 'memory', name: 'MEMORY (OPTIONAL)', opts: ['NullMemory', 'ScratchpadMemory'] };
+  MEMS.x = SLOTS[2].x; MEMS.y = 400;
+  const ALL = [...SLOTS, MEMS];
+  const BW = 176, BH = 46;
+
+  // static: ring, arrows, right panel frame
+  (function () {
+    let s = T(40, 34, 'ONE LOOP · SIX SLOTS · SWAP ANY SLOT, KEEP THE REST', 'ink big');
+    s += `<ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" class="stf"></ellipse>`;
+    for (let i = 0; i < 5; i++) {
+      const a = (SLOTS[i].a + 36) * Math.PI / 180, b = a + .12;
+      const x1 = CX + Math.cos(a) * RX, y1 = CY + Math.sin(a) * RY, x2 = CX + Math.cos(b) * RX, y2 = CY + Math.sin(b) * RY;
+      s += `<path d="${arrow(x1, y1, x2, y2, 9)}" class="st2"></path>`;
+    }
+    s += `<path d="${arrow(MEMS.x, MEMS.y - BH / 2, SLOTS[2].x, SLOTS[2].y + BH / 2 + 2, 7)}" class="st2" stroke-dasharray="3 3"></path>`;
+    s += T(CX, CY - 4, 'GENOME', 'mid');
+    s += T(CX, CY + 12, 'CONTENT · SCORES · ARTIFACTS', 'mid');
+    s += `<path d="M740,24V426" class="stf"></path>`;
+    s += T(770, 52, 'THE SCAFFOLD CARD · YOUR METHOD', 'ink big');
+    s += `<path d="M770,64H1066" class="stf"></path>`;
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S;
+  const reset = () => { S = { t: 0, pick: ALL.map(() => 0), changed: ALL.map(() => false), laps: 0, flash: -1, ft: 0 }; };
+  const LAP = 5;
+  const step = dt => { S.t += dt; S.laps = Math.floor(S.t / LAP); if (S.ft > 0) S.ft -= dt; };
+  const dyn = document.getElementById('figDyn');
+  const pos = () => {
+    const u = (S.t % LAP) / LAP, a = (-90 + u * 360) * Math.PI / 180;
+    return [CX + Math.cos(a) * RX, CY + Math.sin(a) * RY];
+  };
+  const swap = i => {
+    const sl = ALL[i];
+    if (sl.fixed || sl.opts.length < 2) { S.flash = i; S.ft = 1.2; render(); return; }
+    S.pick[i] = (S.pick[i] + 1) % sl.opts.length; S.changed[i] = S.pick[i] !== 0; S.flash = i; S.ft = 1.2; render();
+  };
+  const render = () => {
+    let s = '';
+    ALL.forEach((sl, i) => {
+      const ch = S.changed[i], fl = S.flash === i && S.ft > 0;
+      s += `<g class="hit" data-i="${i}">`;
+      s += `<rect x="${f2(sl.x - BW / 2)}" y="${f2(sl.y - BH / 2)}" width="${BW}" height="${BH}" class="fp" stroke="var(${ch ? '--accent' : '--ink'})" stroke-width="${ch ? 1.8 : 1.1}" ${sl.fixed ? 'stroke-dasharray="4 3"' : ''}></rect>`;
+      s += T(sl.x - BW / 2 + 10, sl.y - 4, sl.name, ch ? 'acc' : 'ink');
+      s += T(sl.x - BW / 2 + 10, sl.y + 13, sl.opts[S.pick[i]], ch ? 'acc' : '');
+      if (fl && (sl.fixed || sl.opts.length < 2)) s += T(sl.x, sl.y + BH / 2 + 15, sl.fixed ? 'THE TASK SUPPLIES THIS' : 'ONLY ONE BUILT-IN', 'mid halo');
+      s += `</g>`;
+    });
+    const [px, py] = pos();
+    s += `<circle cx="${f2(px)}" cy="${f2(py)}" r="6" class="fa"></circle>`;
+    // card
+    const lines = [['scaffold', S.changed.some(Boolean) ? 'example_v2' : 'example', S.changed.some(Boolean)]];
+    ALL.forEach((sl, i) => lines.push([sl.key, sl.fixed ? '(task card)' : sl.opts[S.pick[i]], S.changed[i]]));
+    lines.forEach(([k, v, ch], j) => {
+      const y = 92 + j * 26;
+      if (ch) s += `<path d="M764,${y - 12}V${y + 5}" class="sta" stroke-width="2.4"></path>`;
+      s += T(772, y, k + ':', ch ? 'acc' : '') + T(904, y, v, ch ? 'acc' : 'ink');
+    });
+    const nCh = S.changed.filter(Boolean).length;
+    s += T(772, 300, nCh ? `${nCh} SLOT${nCh > 1 ? 'S' : ''} CHANGED · A NEW METHOD` : 'NO SLOT CHANGED YET', nCh ? 'acc big' : 'big');
+    s += T(772, 326, 'SAME TASK CARD, SAME SCORER,');
+    s += T(772, 342, 'SAME LEADERBOARD ROW FORMAT');
+    dyn.innerHTML = s;
+    document.getElementById('readout').textContent = `${S.laps} candidates evaluated · ${nCh} slot${nCh === 1 ? '' : 's'} swapped`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(3); render(); });
+  document.getElementById('btnA').addEventListener('click', () => swap(1));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-i]'); if (!h) return; swap(+h.dataset.i); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 3.2, presimReduced: 3.2, speed: () => speed });
+})();
+</script>
+</body>
+</html>

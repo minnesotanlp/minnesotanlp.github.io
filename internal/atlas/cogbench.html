@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CogBench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>CogBench</h1>
+      <p class="lede">Runs classic human psychology experiments on language models and compares their answers with how people respond.</p>
+      <div><span class="tag">Published · EACL 2026</span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Karin de Langis</span><span class="s">project lead, PhD candidate</span></div>
+        <div><span class="label">Team</span><span class="v">Jong Inn Park, Khanh Chi Le, Bin Hu; with Andreas Schramm, Püren Öncel, Andrew Elfenbein, Laura K. Allen, Mike Mensink</span><span class="s">PI: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Two EACL 2026 orals, ACL 2025</span><span class="s">per the project homepage</span></div>
+        <div><span class="label">Started</span><span class="v">2024</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://minnesotanlp.github.io/CogBench-web/">Homepage</a> · <a href="https://arxiv.org/abs/2504.02789">Strong Memory</a> · <a href="https://arxiv.org/abs/2512.07777">Coherence</a> · <a href="https://aclanthology.org/2025.acl-long.1415/">ACL 2025</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: a tall memory bar beside a row of sorting cards; after a dashed line where the rule changes, two marks in accent show the old rule still being used"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If a language model beats people on a memory test, does it also think as flexibly as people?</h2>
+    <p>Cognitive psychology has decades of careful tests, with human results to compare against. CogBench adapts them for language models: working-memory span tasks, the Wisconsin Card Sorting Test, judgments about time in stories, and spotting incoherent narratives. The team built a web tool so that cognitive scientists can upload a study's stimuli, try prompt variants, and run them on models without writing code.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 420" role="img" aria-label="Left: a memory bar, taller for the model than for people. Right: two sorters work through a stream of cards under a hidden rule. When the rule changes, the people-like sorter makes one or two errors and switches; the model-like sorter keeps using the old rule for several more cards.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Change the rule now</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Press "Change the rule now" to switch the hidden sorting rule without warning. Count how many cards each sorter gets wrong before it follows the new rule.</span>
+      <span class="what">In card sorting, each card can be matched by colour, shape or number. The sorter is told only "right" or "wrong" and must find the rule; now and then the rule changes. Each column is one card, with the rule the sorter used underneath and a cross for a wrong match. The people-like sorter drops a rule after a miss. The model-like sorter keeps the old rule for several misses, even though, as the left panel shows, it holds more in memory. This pattern, strong capacity with weak control, is the paper's headline; the exact sizes here are invented.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="found">
+    <p class="label">What it found</p>
+    <h3 id="found">Capacity without control</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p><b>Executive control.</b> Models hold more in working memory than people but do worse on the Wisconsin Card Sorting Test, across settings and instruction variants. <span class="label">Strong Memory, Weak Control · EACL 2026, oral</span></p></div>
+      <div><span class="n">II.</span><p><b>Narrative coherence.</b> Models' internal representations can tell coherent from incoherent stories, but their answers often do not. They notice world-knowledge violations more than character-trait ones. <span class="label">Mary, the Cheeseburger-Eating Vegetarian · EACL 2026, oral</span></p></div>
+      <div><span class="n">III.</span><p><b>Time in stories.</b> When grammatical aspect is changed, models lean on typical patterns and judge temporal meaning inconsistently, unlike people. <span class="label">Temporal reasoning in narratives · ACL 2025</span></p></div>
+      <div><span class="n">IV.</span><p><b>Human versus model cognition</b> from the linguistics side, led by Andreas Schramm. <span class="label">AAAL 2025</span></p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="went">
+    <p class="label">Where to find it</p>
+    <p>The project homepage gathers the papers, the team and the main findings in one place, with a guide and a demo video of the data-collection web tool. Researchers who want to use the tool or collaborate can reach the team through the homepage.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>WORKING MEMORY SPAN</dt><dd>How many items someone can hold and recall in order, measured by tests that grow the list until recall fails.</dd></div>
+      <div><dt>WISCONSIN CARD SORTING</dt><dd>A test of flexible thinking: sort cards by a hidden rule that changes without warning, using only right or wrong feedback.</dd></div>
+      <div><dt>EXECUTIVE CONTROL</dt><dd>The ability to direct attention, stop a habitual response and switch strategy when things change.</dd></div>
+      <div><dt>GRAMMATICAL ASPECT</dt><dd>Whether a verb presents an event as finished or ongoing ("she walked" versus "she was walking").</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://minnesotanlp.github.io/CogBench-web/">CogBench homepage</a> (team, findings, publications, demo of the web tool). <span class="k">project page</span></li>
+      <li><a href="https://arxiv.org/abs/2504.02789">Strong Memory, Weak Control</a> and <a href="https://arxiv.org/abs/2512.07777">the narrative-coherence paper</a>. <span class="k">arXiv; both EACL 2026, oral</span></li>
+      <li><a href="https://aclanthology.org/2025.acl-long.1415/">Temporal reasoning in narratives</a>. <span class="k">ACL 2025, ACL Anthology</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/cogbench.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'cogbench');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const RULES = ['C', 'S', 'N'], RNAME = { C: 'COLOUR', S: 'SHAPE', N: 'NUMBER' };
+  const CX0 = 390, CW = 34, GAPX = 38, NVIS = 17;
+  const ROWS = [{ name: 'PEOPLE-LIKE SORTER', y: 124, tol: 1 }, { name: 'MODEL-LIKE SORTER', y: 270, tol: 4 }];
+  const INTERVAL = .7, AUTO = 16;
+
+  (function () {
+    let s = T(40, 40, 'WORKING MEMORY · HOW MUCH IT HOLDS', 'ink big');
+    s += `<path d="M60,330H300" class="st2"></path>`;
+    s += T(110, 350, 'PEOPLE', 'mid') + T(240, 350, 'MODEL', 'mid acc');
+    s += T(40, 404, 'TALLER = HOLDS MORE ITEMS');
+    s += `<path d="M350,30V400" class="stf"></path>`;
+    s += T(CX0, 40, 'CARD SORTING · THE RULE CHANGES WITHOUT WARNING', 'ink big');
+    ROWS.forEach(r => { s += T(CX0, r.y - 32, r.name, 'ink'); });
+    s += T(CX0, 404, 'UNDER EACH CARD: RULE USED (C COLOUR · S SHAPE · N NUMBER) · ✕ = WRONG');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, R;
+  const reset = () => {
+    R = mulberry32(2026);
+    S = { t: 0, next: 0, cards: [], rule: 0, sinceSwitch: 0, switches: [], sorters: ROWS.map(() => ({ belief: 0, miss: 0, errs: 0 })) };
+  };
+  function newCard(forceSwitch) {
+    if (forceSwitch || S.sinceSwitch >= AUTO) { S.rule = (S.rule + 1) % 3; S.sinceSwitch = 0; S.switches.push(S.cards.length); S.sorters.forEach(z => z.errs = 0); }
+    const card = { color: Math.floor(R() * 3), shape: Math.floor(R() * 3), num: 1 + Math.floor(R() * 3), rule: S.rule, picks: [] };
+    S.sorters.forEach((z, k) => {
+      const used = z.belief, ok = used === S.rule;
+      card.picks.push({ used, ok });
+      if (ok) z.miss = 0; else { z.miss++; z.errs++; const tol = ROWS[k].tol + (k ? Math.floor(R() * 2) : 0); if (z.miss >= tol) { z.belief = (z.belief + 1 + (R() < .5 ? 0 : 1)) % 3; if (z.belief === used) z.belief = (z.belief + 1) % 3; z.miss = 0; } }
+    });
+    S.cards.push(card); S.sinceSwitch++;
+  }
+  const step = dt => { S.t += dt; while (S.t >= S.next) { newCard(false); S.next += INTERVAL; } };
+
+  const shapePath = (sh, x, y, r) => sh === 0 ? `M${f2(x - r)},${f2(y)}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0` : sh === 1 ? `M${f2(x)},${f2(y - r)}L${f2(x + r)},${f2(y + r * .8)}L${f2(x - r)},${f2(y + r * .8)}Z` : `M${f2(x - r)},${f2(y - r)}h${2 * r}v${2 * r}h${-2 * r}Z`;
+  const dyn = document.getElementById('figDyn');
+  function render() {
+    let s = '';
+    // memory bars (static meaning, gentle fill)
+    const fillU = Math.min(1, (S.t % 8) / 3);
+    [[110, 150, false], [240, 250, true]].forEach(([x, h, acc]) => {
+      const hh = h * fillU;
+      s += `<rect x="${x - 30}" y="${330 - hh}" width="60" height="${f2(hh)}" ${acc ? 'class="fsoft"' : 'fill="url(#hatch)"'}></rect>`;
+      s += `<rect x="${x - 30}" y="${330 - h}" width="60" height="${h}" class="${acc ? 'sta' : 'st2'}"></rect>`;
+      for (let y = 330 - 25; y > 330 - h; y -= 25) s += `<path d="M${x - 30},${y}h60" class="stf"></path>`;
+    });
+    // card stream
+    const n = S.cards.length, first = Math.max(0, n - NVIS), slide = (S.t - (S.next - INTERVAL)) / INTERVAL;
+    const xOf = i => CX0 + (i - first) * GAPX;
+    // rule ribbon and switch markers
+    S.switches.forEach(sw => { if (sw >= first) { const x = xOf(sw) - 3; s += `<path d="M${x},64V340" class="sta" stroke-dasharray="3 3"></path>` + T(x > 940 ? x - 4 : x + 4, 62, `RULE → ${RNAME[RULES[S.cards[sw].rule]]}`, x > 940 ? 'acc end' : 'acc'); } });
+    for (let i = first; i < n; i++) {
+      const c = S.cards[i], x = xOf(i), fresh = i === n - 1 ? Math.min(1, slide * 2) : 1;
+      ROWS.forEach((r, k) => {
+        const y = r.y - 24, pk = c.picks[k];
+        s += `<g opacity="${f2(fresh)}"><rect x="${x}" y="${y}" width="${CW}" height="48" class="fp"></rect><rect x="${x}" y="${y}" width="${CW}" height="48" class="st2"></rect>`;
+        for (let j = 0; j < c.num; j++) {
+          const sy = y + 12 + j * 12, d = shapePath(c.shape, x + CW / 2, sy, 4.2);
+          s += c.color === 0 ? `<path d="${d}" class="fi"></path>` : c.color === 1 ? `<path d="${d}" fill="url(#hatch)" class="st" stroke-width=".8"></path>` : `<path d="${d}" class="st" stroke-width="1"></path>`;
+        }
+        s += T(x + CW / 2, y + 66, RULES[pk.used], `mid ${pk.ok ? '' : 'acc'}`);
+        if (!pk.ok) s += `<path d="M${x + CW / 2 - 5},${y + 74}l10,10M${x + CW / 2 + 5},${y + 74}l-10,10" class="sta" stroke-width="1.6"></path>`;
+        s += `</g>`;
+      });
+    }
+    dyn.innerHTML = s;
+    const z = S.sorters;
+    document.getElementById('readout').textContent = `Rule now: ${RNAME[RULES[S.rule]].toLowerCase()} · errors since the change: people-like ${z[0].errs} · model-like ${z[1].errs}`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnA').addEventListener('click', () => { newCard(true); S.next = S.t + INTERVAL; if (loop.still) loop.warm(6); render(); });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(14); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 14, presimReduced: 14, speed: () => speed });
+})();
+</script>
+</body>
+</html>

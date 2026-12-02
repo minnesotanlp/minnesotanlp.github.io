@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darwin Parallel Scaling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Darwin parallel scaling</h1>
+      <p class="lede">An early test of a simple change to evolutionary search: write many candidate programs from the same prompt at every step, score them all, and keep only the best few.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Darwin emblem: one parent dot fans out into five candidates; the two kept are in accent"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If an AI search gets more compute, is it better spent on more steps or on more tries per step?</h2>
+    <p>In the usual loop, a model writes one candidate per step and an evaluator scores it; the question is what happens when each step asks for many candidates at once and keeps only the best few. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 420" role="img" aria-label="Left: one step of the search, where a parent program fans out into N candidates, each gets a score bar, and the top two are kept. Right: the best score so far against the number of steps, for one candidate per step in grey and for the chosen N in accent.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnN0" aria-pressed="false">N = 1</button>
+        <button type="button" id="btnN1" aria-pressed="false">N = 4</button>
+        <button type="button" id="btnN2" aria-pressed="true">N = 16</button>
+        <button type="button" id="btnN3" aria-pressed="false">N = 64</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick N, the number of candidates per step. The fan on the left widens and the accent curve on the right climbs faster per step, but each step now costs N samples.</span>
+      <span class="what">Left: one step. A parent program goes to the model once, with a request for N completions; every candidate is scored and only the top K = 2 enter the database (accent). Right: the best score so far after each step, for N = 1 (grey) and the chosen N (accent), on the same made-up task. The readout counts samples, which is what the extra speed costs.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/darwin-finch.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'darwin-finch');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const NS = [1, 4, 16, 64], K = 2, STEPS = 30;
+  const PX = 70, PY = 220, FX0 = 120, FX1 = 300, BX = 330, BW = 110;   // left panel
+  const AX0 = 600, AX1 = 1050, AY0 = 360, AY1 = 80;                      // right panel
+  const xs = i => AX0 + (AX1 - AX0) * i / STEPS, yv = v => AY0 - (AY0 - AY1) * v;
+  (function () {
+    let s = T(40, 40, 'ONE STEP · N CANDIDATES FROM ONE PROMPT, KEEP TOP 2', 'ink big');
+    s += T(AX0 - 40, 40, 'BEST SCORE SO FAR · BY STEP', 'ink big');
+    s += `<path d="M${AX0},${AY1 - 10}V${AY0}H${AX1 + 6}" class="st2"></path>`;
+    s += T(AX0 - 8, AY1 + 4, 'HIGH', 'end') + T(AX0 - 8, AY0, 'LOW', 'end');
+    s += T(AX1, AY0 + 20, `STEP ${STEPS} →`, 'end') + T(AX0, AY0 + 20, '0');
+    s += `<path d="M560,24V400" class="stf"></path>`;
+    s += `<circle cx="${PX}" cy="${PY}" r="9" class="fi"></circle>` + T(PX, PY + 28, 'PARENT', 'mid');
+    s += T(BX, 70, 'SCORE (RELATIVE)', '') + T(FX0 + 10, 380, 'ONE REQUEST, N COMPLETIONS');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, nIdx = 2;
+  const sample = (R, best) => Math.max(.02, Math.min(.97, best + Math.max(0, .9 - best) * (R() * 1.1 - .7) + (R() - .5) * .03));
+  const reset = () => {
+    S = { t: 0, it: 0, clock: 0, hold: 0, b1: [.1], bN: [.1], cur: [] };
+    S.R1 = mulberry32(51); S.RN = mulberry32(77);
+  };
+  const STEP = .55;
+  const doStep = () => {
+    const n = NS[nIdx];
+    const c1 = sample(S.R1, S.b1[S.b1.length - 1]);
+    S.b1.push(Math.max(S.b1[S.b1.length - 1], c1));
+    const bestN = S.bN[S.bN.length - 1];
+    const cands = Array.from({ length: n }, () => sample(S.RN, bestN));
+    const order = cands.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    S.cur = cands.map((v, i) => ({ v, keep: order.slice(0, K).some(o => o[1] === i) }));
+    S.bN.push(Math.max(bestN, order[0][0]));
+    S.it++;
+  };
+  const step = dt => {
+    S.t += dt;
+    if (S.hold > 0) { S.hold -= dt; if (S.hold <= 0) reset(); return; }
+    S.clock += dt;
+    if (S.clock >= STEP) { S.clock = 0; if (S.it >= STEPS) S.hold = 3; else doStep(); }
+  };
+  const dyn = document.getElementById('figDyn');
+  const render = () => {
+    let s = '';
+    const n = S.cur.length;
+    const top = 80, bot = 360;
+    const vmin = Math.min(...S.cur.map(c => c.v)), vmax = Math.max(...S.cur.map(c => c.v));
+    const bw = v => BW * (n === 1 ? .7 : .12 + .88 * (v - vmin) / (vmax - vmin || 1));
+    S.cur.forEach((c, i) => {
+      const y = n === 1 ? PY : top + (bot - top) * i / (n - 1);
+      s += `<path d="M${PX + 9},${PY}L${FX1},${f2(y)}" class="${c.keep ? 'sta' : 'stf'}" ${c.keep ? 'stroke-width="1.6"' : ''}></path>`;
+      const r = n > 20 ? 2.2 : 4;
+      s += `<circle cx="${FX1}" cy="${f2(y)}" r="${r}" class="${c.keep ? 'fa' : 'fi2'}"></circle>`;
+      const h = n > 20 ? 2.4 : Math.min(10, (bot - top) / n * .6);
+      s += `<rect x="${BX}" y="${f2(y - h / 2)}" width="${f2(bw(c.v))}" height="${f2(h)}" class="${c.keep ? 'fa' : 'fi2'}" opacity="${c.keep ? 1 : .5}"></rect>`;
+      if (c.keep && n <= 16) s += T(BX + bw(c.v) + 8, y + 4, 'KEPT', 'acc');
+    });
+    if (n > 16) s += T(BX + BW + 40, 230, 'TOP 2 KEPT', 'acc');
+    const path = arr => arr.map((v, i) => (i ? `H${f2(xs(i))}V${f2(yv(v))}` : `M${f2(xs(0))},${f2(yv(v))}`)).join('');
+    s += `<path d="${path(S.b1)}" class="st2" stroke-width="1.6"></path>`;
+    s += `<path d="${path(S.bN)}" class="sta" stroke-width="2.2"></path>`;
+    const l1 = S.b1.length - 1, lN = S.bN.length - 1;
+    s += T(xs(l1) + 6, yv(S.b1[l1]) + 14, 'N = 1');
+    s += T(xs(lN) + 6, yv(S.bN[lN]) - 6, `N = ${NS[nIdx]}`, 'acc');
+    dyn.innerHTML = s;
+    document.getElementById('readout').textContent = `step ${S.it}/${STEPS} · samples: N=1 used ${S.it}, N=${NS[nIdx]} used ${S.it * NS[nIdx]}`;
+  };
+  const setN = k => { nIdx = k; NS.forEach((_, i) => document.getElementById('btnN' + i).setAttribute('aria-pressed', String(i === k))); reset(); loop.warm(6); render(); };
+  NS.forEach((_, i) => document.getElementById('btnN' + i).addEventListener('click', () => setN(i)));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(6); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 8, presimReduced: 20, speed: () => speed });
+})();
+</script>
+</body>
+</html>

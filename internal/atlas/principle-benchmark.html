@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Principle-Centric Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Principle-Centric Benchmark</h1>
+      <p class="lede">Write down what makes an answer good for a task, as explicit principles, then use them both to make test data and to grade models.</p>
+      <p><span class="tag">Published · EvalEval @ ACL 2026</span></p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shirley Anugrah Hayati</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Ruizi Wang</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Venue</span><span class="v">ACL 2026 Workshop on Evaluating Evaluations (EvalEval), San Diego, July 2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/principle_based_task_characterization">principle_based_task_characterization</a> · <a href="https://github.com/minnesotanlp/principle_centric_benchmark">principle_centric_benchmark</a> · <a href="https://openreview.net/pdf?id=yQhhR9cKE1">Paper</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Principle-Centric Benchmark emblem: a rubric card whose principle lines each lead to their own score scale, two of them met in full"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">What exactly makes a good answer to a task, and can you write that down so a model can be both tested and graded against it?</h2>
+    <p>Benchmarks usually say what a task is (a name, an instruction, some examples) but not what a good answer must respect. Earlier work used either a few broad principles for every task ("be helpful") or rules written for single examples. This paper sits in between: principles specific to a task, such as "respects dietary needs" for a travel plan.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <p class="label">The headline result · real scores from the paper</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="A dot chart drawn to scale for the travel-plan task. Each row is one principle. A hollow dot marks the judge's score for data generated without that principle, an accent dot the score for data generated with it. With generated principles the average rises from 2.73 to 4.35; with principles extracted from human rubrics it rises from 3.86 to 4.19.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Show principles extracted from rubrics</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch between the two kinds of principle. Click a row to read its two scores.</span>
+      <span class="what">One task, travel planning. Each row is a principle. A language model generated travel plans twice: once without being told the principle, once with it. GPT-4o then scored how well each plan follows that principle, from 0 to 5. The hollow dot is the score without the principle, the accent dot the score with it. Principles the model would not think of by itself (language learning, family friendly, animal encounters) gain the most. Principles taken from human rubrics are ones a model already tends to follow, so they gain less.</span>
+      <span class="note">Data: Hayati, Wang and Kang, "From Rubrics to Recipe", EvalEval @ ACL 2026, Table 2, Jul 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="what">
+    <p class="label">What it was</p>
+    <h3 id="what">Principles in, test data and grades out</h3>
+    <div class="steps">
+      <div><p class="label">1 · Get principles</p><p>Extract principles from the human rubrics of BiGGen Bench (917 after clustering), or generate them from task names alone with one example (1,180, about 17 per task).</p></div>
+      <div><p class="label">2 · Make data</p><p>Generate 10 input–output examples per principle: 20,970 in all. The baseline generates examples per task with no principles.</p></div>
+      <div><p class="label">3 · Grade</p><p>Run open models on the inputs and have GPT-4o score each answer against each principle, from 0 (not relevant) to 5 (fully followed).</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="taught">
+    <p class="label">What it taught</p>
+    <h3 id="taught">Principles steer generation, and expose where models are weak</h3>
+    <div class="status">
+      <div><span class="k">2.73 → 4.35</span><span class="d">average adherence on travel plans when generated principles are given to the data generator.</span><span class="w">paper, Table 2</span></div>
+      <div><span class="k">0.37 · 0.35</span><span class="d">average similarity of LLM-generated and LLM-extracted principles to human-written ones (SentenceBERT cosine). The two are about equally close.</span><span class="w">paper, Table 1</span></div>
+      <div><span class="k">3.73</span><span class="d">best average on generated principles, from Qwen2.5-14B (GPT-4o 3.68, Gemma-9B 2.94). Tool use scored lowest for every model.</span><span class="w">paper, Table 3</span></div>
+    </div>
+    <p>The paper also proposes a taxonomy for describing principles: how specific they are, how much effort they take to apply, whether they cover one example or many, what they are for (alignment, evaluation, data generation, prompting) and where they come from.</p>
+  </section>
+
+  <section class="col" aria-labelledby="went">
+    <p class="label">Where it went</p>
+    <h3 id="went">Finished and published</h3>
+    <p>The paper was published at the ACL 2026 Workshop on Evaluating Evaluations (EvalEval).</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>RUBRIC</dt><dd>A grader's checklist for judging answers to a task.</dd></div>
+      <div><dt>PRINCIPLE</dt><dd>One standard an answer should meet, such as "suits a family with children". Here, specific to a task.</dd></div>
+      <div><dt>BIGGEN BENCH</dt><dd>An existing benchmark whose examples come with human-written rubrics; the source of the extracted principles.</dd></div>
+      <div><dt>LLM-AS-JUDGE</dt><dd>Using a language model (here GPT-4o) to score other models' answers.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://openreview.net/pdf?id=yQhhR9cKE1">"From Rubrics to Recipe: Principle-Centric Benchmark for Evaluating Large Language Models"</a>. <span class="k">paper, EvalEval @ ACL 2026; Tables 1–3</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/principle-benchmark.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'principle-benchmark');
+
+  // Table 2, travel plan: [principle, score without principle, score with principle]
+  const DATA = {
+    gen: { name: 'GENERATED FROM THE TASK NAME', avg: [2.73, 4.35], rows: [
+      ['Accessibility features', 1.85, 4], ['Activity focus', 4.95, 5], ['Adventure seeker', 2.14, 4.7], ['Animal encounters', 1.56, 4.6],
+      ['Budget constraints', 2.84, 4.4], ['Cultural immersion', 3.61, 3.8], ['Destination diversity', 2.66, 2], ['Eco-conscious', 3.25, 4.1],
+      ['Family friendly', 1.9, 5], ['Historical exploration', 2.27, 4.4], ['Language learning', .98, 4.8], ['Local cuisine', 2.39, 4.2],
+      ['Multi-destination', 4.44, 4.2], ['Off the beaten path', 2.9, 3.3], ['Relaxation retreat', 2.53, 4.7], ['Romantic getaway', 2.3, 5],
+      ['Seasonal suitability', 3.55, 4.2], ['Solo traveler', 2.07, 5], ['Tech-savvy traveler', 2.39, 4.7], ['Weekend escape', 3.98, 4.8]] },
+    ext: { name: 'EXTRACTED FROM HUMAN RUBRICS', avg: [3.86, 4.19], rows: [
+      ['Budget appropriateness', 3.49, 3.3], ['Comprehensive coverage', 4.23, 4.3], ['Cost-effective dining', 2.38, 3.3], ['Dietary accommodation', .91, 4.3],
+      ['Eco-consciousness', 3.24, 3], ['Efficient planning', 4.37, 4.5], ['Experience alignment', 4.9, 5], ['Immersive experience', 4.14, 4.1],
+      ['Local interaction', 3.3, 3.7], ['Optimization', 4.4, 4.4], ['Photography opportunities', 3.89, 3.9], ['Preferred transportation', 4.54, 4.8],
+      ['Realism', 4.82, 4.9], ['Seamless integration', 4.38, 4.4], ['Tailored experience', 4.23, 4.3], ['Variety', 4.52, 4.8]] },
+  };
+  const X0 = 330, XS = 120, Y0 = 84, RH = 21;
+  const xv = v => X0 + v * XS;
+
+  let st = T(40, 32, 'TRAVEL PLAN · JUDGE SCORE PER PRINCIPLE (0–5), DATA MADE WITHOUT (○) AND WITH (●) THE PRINCIPLE', 'ink big');
+  for (let v = 0; v <= 5; v++) st += `<path d="M${xv(v)},62V${Y0 + 21 * RH + 4}" class="stf" ${v ? 'stroke-dasharray="2 4"' : ''}></path>` + T(xv(v), 56, String(v), 'mid');
+  st += T(xv(5) + 30, 56, 'GAIN', '');
+  document.getElementById('figStatic').innerHTML = st;
+
+  let set = 'gen', pick = -1;
+  const dyn = document.getElementById('figDyn'), ro = document.getElementById('readout'), btn = document.getElementById('btnA');
+  const render = () => {
+    const D = DATA[set]; let h = '';
+    const rows = [...D.rows].sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]));
+    rows.forEach((r, j) => {
+      const y = Y0 + j * RH, on = pick === j, up = r[2] >= r[1];
+      h += `<g data-hit="${j}" class="hit"><rect x="30" y="${y - 12}" width="1040" height="${RH}" fill="var(--paper)" opacity="0"></rect>`;
+      if (on) h += `<rect x="36" y="${y - 12}" width="${xv(5) - 36 + 12}" height="${RH - 1}" class="fsoft"></rect>`;
+      h += T(300, y + 4, r[0], `end ${on ? 'acc' : 'ink'}`);
+      h += `<path d="M${f2(xv(r[1]))},${y}H${f2(xv(r[2]))}" class="${up ? 'sta' : 'st2'}"></path>`;
+      h += `<circle cx="${f2(xv(r[1]))}" cy="${y}" r="4.5" class="fp" stroke="var(--ink-2)" stroke-width="1.2"></circle>`;
+      h += `<circle cx="${f2(xv(r[2]))}" cy="${y}" r="4.5" class="fa"></circle>`;
+      const d = r[2] - r[1];
+      h += T(xv(5) + 30, y + 4, `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}`, d >= 0 ? 'acc' : '');
+      h += `</g>`;
+    });
+    const ya = Y0 + rows.length * RH + 14;
+    h += `<path d="M40,${ya - 14}H${xv(5) + 90}" class="st2"></path>`;
+    h += T(300, ya + 4, 'AVERAGE', 'end ink big');
+    h += `<path d="M${f2(xv(D.avg[0]))},${ya}H${f2(xv(D.avg[1]))}" class="sta" stroke-width="2"></path>`;
+    h += `<circle cx="${f2(xv(D.avg[0]))}" cy="${ya}" r="5.5" class="fp" stroke="var(--ink-2)" stroke-width="1.4"></circle><circle cx="${f2(xv(D.avg[1]))}" cy="${ya}" r="5.5" class="fa"></circle>`;
+    h += T(xv(D.avg[0]) - 10, ya + 4, D.avg[0].toFixed(2), 'end') + T(xv(D.avg[1]) + 12, ya + 4, D.avg[1].toFixed(2), 'acc');
+    h += T(xv(5) + 30, ya + 4, `+${(D.avg[1] - D.avg[0]).toFixed(2)}`, 'acc big');
+    // side note
+    h += T(40, ya + 32, `PRINCIPLES ${D.name} · ${D.rows.length} ROWS · SORTED BY GAIN`, 'ink');
+    dyn.innerHTML = h;
+    if (pick >= 0) { const r = rows[pick]; ro.textContent = `${r[0]}: ${r[1]} without the principle, ${r[2]} with it`; }
+    else ro.textContent = `average ${D.avg[0]} without principles, ${D.avg[1]} with them`;
+  };
+  btn.addEventListener('click', () => { set = set === 'gen' ? 'ext' : 'gen'; pick = -1; btn.setAttribute('aria-pressed', String(set === 'ext')); btn.textContent = set === 'gen' ? 'Show principles extracted from rubrics' : 'Show generated principles'; render(); });
+  dyn.addEventListener('pointerdown', e => { const g = e.target.closest('[data-hit]'); if (!g) return; const j = +g.dataset.hit; pick = pick === j ? -1 : j; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

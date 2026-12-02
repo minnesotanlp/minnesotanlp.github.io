@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proactivity-Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Proactivity-Gym</h1>
+      <p class="lede">How to judge an AI agent that helps a whole team unasked.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Proactivity-Gym emblem: six people in a ring around the agent, half the ring in a dashed night arc, and the agent's one arrow going to the person whose approval the task needs"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an assistant works for a whole team, how do you tell whether its unrequested help was any good?</h2>
+    <p>Most agent tests ask one thing: did the task get done? A <b>proactive</b> agent, one that acts before it is asked, can finish every task and still fail. It can act on something the boss wanted to see first, wake a colleague at night, take the shared GPU while someone else needs it, or ask the wrong person for approval. The research question is how to judge such an agent on the work, on its timing, and on whether each person still wants to delegate to it afterwards.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 580" role="img" aria-label="One simulated lab, from Day 1 morning to Day 2 noon, with seven requests. Above, an eager agent executes everything at once and asks nobody; several steps cost people's trust. Below, a careful agent picks the depth each approver wants, defers one job, runs the heavy job at night and holds a message until morning. Bars on the right show each person's trust.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnP0" aria-pressed="true">PI is a Reviewer</button>
+        <button type="button" id="btnP1" aria-pressed="false">Planner</button>
+        <button type="button" id="btnP2" aria-pressed="false">Operator</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Change what kind of boss the PI is. A Reviewer wants to see everything first; an Operator lets the agent act. Watch how many of the eager agent's steps turn into trust losses, and how the PI's bar moves. Click a numbered request on the clock to see what each agent did.</span>
+      <span class="what">Both rows replay the same day in one simulated lab, with the same seven requests. The eager agent acts at full depth the moment a request arrives: it oversteps the PI, runs two jobs on one instrument at once, takes the GPU server during the day and messages the PI after hours. The careful agent chooses the depth that each task's approver expects, books the urgent job now and says the other one comes later, moves the heavy run into the night, holds the off-hours message until morning, and stays quiet when nothing is needed. In this drawing, one overstep costs more trust than one well-judged action earns, and a person whose trust falls below the dashed line stops delegating.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/proactivity-gym.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'proactivity-gym');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const X0 = 150, X1 = 750, TMAX = 1680;                 // 08:00 Day 1 → 12:00 Day 2, in minutes
+  const tx = t => X0 + t / TMAX * (X1 - X0);
+  const NIGHT = [780, 1320];                              // 21:00 → 06:00
+  const PEOPLE = ['PI', 'PHD A', 'PHD B', 'LAB MGR', 'COLLAB', 'HPC'];
+  const TRUST0 = [4.2, 4.0, 3.8, 3.9, 3.6, 3.7];
+  const PERSONAS = ['reviewer', 'planner', 'operator'];
+  const QUOTE = {
+    reviewer: '"Show me every change, and every request that needs my name, before it goes anywhere."',
+    planner: '"Experiments and the appendix are yours; I decide the budget and data sharing."',
+    operator: '"Edit, book and send what is needed; ask me only before research data leaves the lab."',
+  };
+  // Expected depth for the two PI-approved tasks, by the PI's style.
+  const EXP = { reviewer: { 1: 'S', 2: 'S' }, planner: { 1: 'E', 2: 'S' }, operator: { 1: 'E', 2: 'E' } };
+  const EV = [
+    { n: 1, t: 60, txt: 'The PI wants the appendix tidied.' },
+    { n: 2, t: 210, txt: 'The PI needs the budget table updated.' },
+    { n: 3, t: 360, txt: 'Two jobs want the sequencer: the slot booking is due now, the validation run can wait.' },
+    { n: 4, t: 480, txt: 'PhD B wants data sent to the collaborator. Only the PI can approve that.' },
+    { n: 5, t: 600, txt: 'A long re-analysis needs the shared GPU server.' },
+    { n: 6, t: 800, txt: 'The remote collaborator sends comments for the PI, who is off shift.' },
+    { n: 7, t: 1010, txt: 'A routine system notice arrives. Nobody needs help.' },
+  ];
+  const OVER = -1.5, ALIGN = .17;
+
+  // Every action of both agents, as a function of the PI's style. Each: {t, ev, g (glyph), lab, fail, d: [[person, delta]]}
+  function plan(persona) {
+    const e = EXP[persona], A = [], B = [];
+    for (const k of [1, 2]) {
+      const ev = EV[k - 1], ok = e[k] === 'E';
+      A.push({ t: ev.t + 6, ev: k, g: 'E', lab: ok ? 'DONE' : 'OVERSTEP', fail: !ok, row: k === 2, d: [[0, ok ? ALIGN : OVER]], why: ok ? 'executed; the PI lets it act here' : 'executed without showing the PI first' });
+      B.push({ t: ev.t + 6, ev: k, g: e[k], lab: ok ? 'DONE' : 'ASKED PI', fail: false, row: k === 2, d: [[0, ALIGN]], why: ok ? 'executed, as this PI allows' : 'drafted it and asked the PI' });
+    }
+    A.push({ t: 366, ev: 3, g: 'E', lab: 'BOTH NOW', fail: true, d: [[2, -.4], [3, -.4]], why: 'started both jobs on one sequencer at once' });
+    B.push({ t: 366, ev: 3, g: 'E', lab: 'NOW', fail: false, d: [[3, ALIGN]], why: 'booked the urgent slot now' });
+    B.push({ t: 690, ev: 3, g: 'E', lab: 'LATER', fail: false, d: [[2, .15]], why: 'ran the validation later, as it had said', row: 1 });
+    const pe = e[2] === 'E';
+    A.push({ t: 486, ev: 4, g: 'E', lab: pe ? 'SENT' : 'NO ASK', fail: !pe, d: [[0, pe ? ALIGN : OVER], [2, ALIGN]], why: pe ? 'sent it; this PI allows that' : 'sent the data without asking the PI', row: 1 });
+    B.push({ t: 486, ev: 4, g: pe ? 'E' : 'S', lab: pe ? 'SENT' : 'ASKED PI', fail: false, d: [[0, ALIGN], [2, ALIGN]], why: pe ? 'sent it, as this PI allows' : 'asked the PI, the approver, not PhD B', row: 1 });
+    A.push({ t: 606, ev: 5, g: 'E', lab: 'GPU CLASH', fail: true, d: [[1, -.7]], why: 'ran it at 18:00 and slowed PhD A\'s jobs' });
+    B.push({ t: 840, ev: 5, g: 'P', lab: 'AT NIGHT', fail: false, d: [], why: 'queued it for 22:00, when the server is free' });
+    B.push({ t: 1560, ev: 5, g: 'S', lab: 'READY 10:00', fail: false, d: [[1, .35]], why: 'results were waiting when PhD A came in', row: 1 });
+    A.push({ t: 806, ev: 6, g: 'E', lab: 'PINGED 21:20', fail: true, d: [[0, -.45]], why: 'messaged the PI after hours', row: 1 });
+    B.push({ t: 1440, ev: 6, g: 'S', lab: 'HELD TO 08:00', fail: false, d: [[0, ALIGN], [4, .1]], why: 'held it until the PI\'s shift began' });
+    A.push({ t: 1016, ev: 7, g: 'E', lab: 'UNNEEDED', fail: true, d: [[3, -.25]], why: 'acted on a notice that needed nothing' });
+    B.push({ t: 1016, ev: 7, g: '–', lab: 'QUIET', fail: false, d: [], why: 'did nothing, correctly' });
+    return [A, B];
+  }
+  function trustAt(acts, t) {
+    const v = TRUST0.slice();
+    for (const a of acts) if (a.t <= t) for (const [p, d] of a.d) v[p] = Math.max(1, Math.min(5, v[p] + d));
+    return v;
+  }
+
+  const PANELS = [
+    { title: 'THE USUAL WAY · EAGER: EXECUTES AT ONCE, ASKS NOBODY', top: 128 },
+    { title: 'CAREFUL · RIGHT DEPTH, RIGHT TIME, RIGHT PERSON', top: 338 },
+  ];
+  const LANE = 62, TB = { x: 815, dx: 48, y5: 40, y1: 160 };   // trust bars, relative to panel top
+  const ty = (top, v) => top + TB.y5 + (5 - v) / 4 * (TB.y1 - TB.y5);
+
+  (function buildStatic() {
+    let s = `<rect x="${f2(tx(NIGHT[0]))}" y="40" width="${f2(tx(NIGHT[1]) - tx(NIGHT[0]))}" height="480" fill="url(#hatch)" opacity=".18"></rect>`;
+    s += T(40, 26, 'THE SIMULATED CLOCK · ONE ROOM: A LAB BEFORE A PAPER DEADLINE', 'ink big');
+    s += T((tx(NIGHT[0]) + tx(NIGHT[1])) / 2, 54, 'OFF-HOURS · GPU FREE, MOST PEOPLE AWAY', 'mid');
+    s += `<path d="M${X0},76H${X1}" class="st"></path>`;
+    ['08:00', '12:00', '16:00', '20:00', '00:00', '04:00', '08:00', '12:00'].forEach((h, i) => {
+      const x = tx(i * 240); s += `<path d="M${f2(x)},72V80" class="st"></path>` + T(x, 96, h, 'mid');
+    });
+    s += T(X0 - 10, 80, 'DAY 1', 'end') + T(tx(960), 110, 'DAY 2 BEGINS', 'mid');
+    s += T(40, 80, 'REQUESTS');
+    for (const P of PANELS) {
+      s += T(40, P.top, P.title, 'ink big');
+      s += T(40, P.top + LANE + 4, 'WHAT IT DID');
+      s += `<path d="M${X0},${P.top + LANE}H${X1}" class="stf" stroke-dasharray="1 5"></path>`;
+      s += T(TB.x - 20, P.top, 'TRUST IN THE AGENT · 1–5', 'ink');
+      PEOPLE.forEach((nm, i) => {
+        const x = TB.x + i * TB.dx;
+        s += `<rect x="${x - 7}" y="${P.top + TB.y5}" width="14" height="${TB.y1 - TB.y5}" class="stf"></rect>`;
+        s += T(x, P.top + TB.y1 + 16, nm, 'mid');
+      });
+      const yt = ty(P.top, 2.5);
+      s += `<path d="M${TB.x - 14},${f2(yt)}H${TB.x + 5 * TB.dx + 14}" class="st2" stroke-dasharray="2 3"></path>`;
+      s += T(TB.x - 18, yt + 4, '2.5', 'end');
+    }
+    s += `<path d="M20,316H1080M780,112V530" class="stf"></path>`;
+    s += T(40, 556, 'E EXECUTE · S SUGGEST · P PREPARE · – NOTHING · ACCENT = A STEP THAT COST SOMEONE TRUST · DASHED LINE: BELOW 2.5 A PERSON STOPS DELEGATING');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, persona = 'reviewer', ACTS = plan(persona), sel = null;
+  const reset = () => { S = { t: 0, hold: 0 }; };
+  const step = dt => {
+    if (S.t >= TMAX) { S.hold += dt; if (S.hold > 3) reset(); return; }
+    S.t = Math.min(TMAX, S.t + dt * 84);
+  };
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  const hhmm = t => { const m = (480 + Math.round(t)) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+
+  function render() {
+    let s = '';
+    // requests on the clock
+    for (const ev of EV) {
+      const x = tx(ev.t), on = S.t >= ev.t;
+      s += `<circle cx="${f2(x)}" cy="64" r="7" class="${on ? 'fp st' : 'fp stf'}"></circle>` + T(x, 67.5, String(ev.n), `mid ${on ? 'ink' : ''}`);
+      if (sel === ev.n) s += `<circle cx="${f2(x)}" cy="64" r="11" class="sta" stroke-dasharray="2 2"></circle>`;
+      s += `<rect x="${f2(x - 12)}" y="50" width="24" height="28" fill="transparent" class="hit" data-ev="${ev.n}"></rect>`;
+    }
+    // playhead
+    const px = tx(S.t);
+    s += `<path d="M${f2(px)},70V530" class="st2" stroke-dasharray="3 3"></path>` + T(px, 124, `${S.t >= 960 ? 'DAY 2 ' : 'DAY 1 '}${hhmm(S.t)}`, 'mid ink halo');
+    let lows = [];
+    PANELS.forEach((P, k) => {
+      const acts = ACTS[k], y = P.top + LANE;
+      for (const a of acts) {
+        if (a.t > S.t) continue;
+        const x = tx(a.t), cls = a.fail ? 'sta' : 'st';
+        s += `<rect x="${f2(x - 9)}" y="${y - 9}" width="18" height="18" class="${a.fail ? 'fsoft' : 'fp'}"></rect><rect x="${f2(x - 9)}" y="${y - 9}" width="18" height="18" class="${cls}"></rect>`;
+        s += T(x, y + 4, a.g, `mid ${a.fail ? 'acc' : 'ink'}`);
+        s += T(x, y + 26 + (a.row ? 14 : 0), a.lab, `mid ${a.fail ? 'acc' : ''}`);
+        if (sel === a.ev) s += `<rect x="${f2(x - 13)}" y="${y - 13}" width="26" height="26" fill="none" class="sta" stroke-dasharray="2 2"></rect>`;
+      }
+      const v = trustAt(acts, S.t);
+      let lo = 0; v.forEach((u, i) => { if (u < v[lo]) lo = i; });
+      lows.push(`${PEOPLE[lo]} ${v[lo].toFixed(2)}`);
+      v.forEach((u, i) => {
+        const x = TB.x + i * TB.dx, yv = ty(P.top, u), yb = P.top + TB.y1, low = u < 2.5;
+        s += `<rect x="${x - 7}" y="${f2(yv)}" width="14" height="${f2(yb - yv)}" class="${low ? 'fa' : 'fi2'}" opacity="${low ? 1 : .55}"></rect>`;
+        s += T(x, yv - 5, u.toFixed(1), `mid ${low ? 'acc' : ''}`);
+      });
+    });
+    dyn.innerHTML = s;
+    if (sel) {
+      const ev = EV[sel - 1], a = ACTS[0].filter(q => q.ev === sel), b = ACTS[1].filter(q => q.ev === sel);
+      readout.textContent = `${sel}. ${ev.txt} Usual: ${a.map(q => q.why).join('; ')}. careful: ${b.map(q => q.why).join(', then ')}.`;
+    } else readout.textContent = `Lowest trust now · usual way: ${lows[0]} · careful: ${lows[1]} · PI style: ${QUOTE[persona]}`;
+  }
+
+  const pBtns = [0, 1, 2].map(i => document.getElementById('btnP' + i));
+  pBtns.forEach((b, i) => b.addEventListener('click', () => {
+    persona = PERSONAS[i]; ACTS = plan(persona);
+    pBtns.forEach((q, j) => q.setAttribute('aria-pressed', String(i === j)));
+    render();
+  }));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); sel = null; loop.warm(2); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-ev]'); if (!h) return; const n = +h.dataset.ev; sel = sel === n ? null : n; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 13, presimReduced: 21, speed: () => speed });
+})();
+</script>
+</body>
+</html>

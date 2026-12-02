@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CU Detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>CU Detector</h1>
+      <p class="lede">Records keyboard and mouse events so sessions driven by a person and by a computer-use agent can be compared on the same task.</p>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: a wandering human pointer path and a straight dashed agent jump to the same target, with input-event ticks along the bottom"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can you tell whether a person or an AI agent is driving a browser, just from how the mouse and keys move?</h2>
+    <p><b>Computer-use agents</b> now click and type through web pages and desktop apps, and a site, a test proctor or a researcher may want to know who is at the controls. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 440" role="img" aria-label="Left: a person and an agent do the same click task; the person's pointer wanders with uneven timing, the agent's jumps in straight lines with even timing. Right: detector scores for many sessions as dots, with a threshold line the reader can drag. On a new task the scores shift, so a fixed threshold calls everyone an agent even though the ranking is still good.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Move to a new task</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Press "Move to a new task", then drag the threshold line. Watch balanced accuracy fall to chance at the old threshold while the ranking score stays high.</span>
+      <span class="what">On the left, the same task twice: a person's pointer curves and pauses, and the ticks below show uneven gaps between input events; an agent moves in straight jumps at an even pace. Features like these feed a detector that gives each session a score from 0 (human) to 1 (agent). On the right, each dot is one session. On the task it was trained on, a threshold of 0.5 splits the two groups. On a new task every score shifts up: agents still score above people, so the ranking (AUROC) stays high, but the old threshold now calls most people agents. This is one way a detector can fail on tasks it has not seen.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/cu-detector.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'cu-detector');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+  const svg = document.getElementById('fig');
+
+  // ---------- left: two drivers on one task ----------
+  const LANES = [{ name: 'PERSON', y0: 70 }, { name: 'AGENT', y0: 230 }];
+  const START = [70, 0], TARGETS = [[330, -25], [440, 30], [240, 12]];
+  const PERIOD = 6;
+  // human: wobbly curve with a pause; agent: straight jumps with a fixed beat
+  function humanPos(u) {
+    const seg = Math.min(2, Math.floor(u * 3)), v = u * 3 - seg, a = seg === 0 ? START : TARGETS[seg - 1], b = TARGETS[seg];
+    const e = v < .15 ? 0 : Math.min(1, (v - .15) / .7), s = e * e * (3 - 2 * e);
+    return [a[0] + (b[0] - a[0]) * s + Math.sin(s * 7 + seg) * 9 * (1 - s), a[1] + (b[1] - a[1]) * s + Math.cos(s * 5 + seg) * 12 * (1 - s)];
+  }
+  function agentPos(u) {
+    const seg = Math.min(2, Math.floor(u * 3)), v = u * 3 - seg, a = seg === 0 ? START : TARGETS[seg - 1], b = TARGETS[seg];
+    const s = v < .5 ? 0 : Math.min(1, (v - .5) / .08);
+    return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s];
+  }
+  const RH = mulberry32(7), HT = [];
+  for (let t = .1; t < PERIOD; t += .05 + RH() * .35) HT.push(t);
+  const AT = []; for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) AT.push(k * 2 + 1 + j * .06);
+
+  // ---------- right: session scores ----------
+  const RX0 = 600, RX1 = 1060, sx = v => RX0 + v * (RX1 - RX0), ROWY = { h: 200, a: 290 };
+  const R = mulberry32(31), gauss = () => { let s = 0; for (let i = 0; i < 6; i++) s += R(); return (s - 3) / 1.2; };
+  const N = 30, clamp = v => Math.max(.01, Math.min(.99, v));
+  const base = { h: Array.from({ length: N }, gauss), a: Array.from({ length: N }, gauss) };
+  const DIST = [{ h: [.22, .1], a: [.8, .09] }, { h: [.66, .07], a: [.88, .05] }];
+
+  (function () {
+    let s = T(40, 40, 'SAME TASK, TWO DRIVERS · POINTER PATH AND INPUT TIMING', 'ink big');
+    LANES.forEach(L => {
+      s += T(40, L.y0 + 4, L.name, 'ink');
+      TARGETS.forEach(([x, y], i) => { s += `<rect x="${x - 12}" y="${L.y0 + 60 + y - 8}" width="24" height="16" class="st2"></rect>` + T(x, L.y0 + 60 + y + 4, String(i + 1), 'mid'); });
+      s += `<path d="M100,${L.y0 + 128}H500" class="stf"></path>` + T(40, L.y0 + 132, 'EVENTS');
+    });
+    s += `<path d="M540,30V420" class="stf"></path>`;
+    s += T(RX0 - 20, 40, 'DETECTOR SCORES · ONE DOT PER SESSION', 'ink big');
+    s += T(RX0 - 20, 58, '0 = LOOKS HUMAN, 1 = LOOKS LIKE AN AGENT');
+    s += T(RX1, 400, 'FILLED DOT = CALLED AGENT', 'end') + T(RX0 - 20, ROWY.h - 22, 'PEOPLE') + T(RX0 - 20, ROWY.a - 22, 'AGENTS', 'acc');
+    s += `<path d="M${RX0},350H${RX1}" class="st2"></path>`;
+    [0, .25, .5, .75, 1].forEach(v => { s += `<path d="M${sx(v)},346V354" class="st2"></path>` + T(sx(v), 370, v.toFixed(2), 'mid'); });
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, task = 0, thr = .5, drag = false;
+  const mix = { m: 0 };
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; mix.m += ((task) - mix.m) * Math.min(1, dt * 2.5); };
+  const scores = k => base[k].map(g => { const a = DIST[0][k], b = DIST[1][k], m = mix.m; return clamp((a[0] + (b[0] - a[0]) * m) + g * (a[1] + (b[1] - a[1]) * m)); });
+  const dyn = document.getElementById('figDyn');
+
+  function render() {
+    let s = '';
+    const u = (S.t % PERIOD) / PERIOD;
+    LANES.forEach((L, li) => {
+      const pos = li ? agentPos : humanPos;
+      let g = '';
+      for (let k = 0; k <= 120; k++) { const [x, y] = pos(k / 120); g += `${k ? 'L' : 'M'}${f2(x)},${f2(L.y0 + 60 + y)}`; }
+      s += `<path d="${g}" class="stf"></path>`;
+      let d = '';
+      for (let k = 0; k <= 80; k++) { const w = k / 80 * u; const [x, y] = pos(w); d += `${k ? 'L' : 'M'}${f2(x)},${f2(L.y0 + 60 + y)}`; }
+      s += `<path d="${d}" class="${li ? 'sta' : 'st'}" ${li ? 'stroke-dasharray="4 3"' : ''}></path>`;
+      const [cx, cy] = pos(u); const Y = L.y0 + 60 + cy;
+      s += `<path d="M${f2(cx)},${f2(Y)}l0,14l4,-4l3,6l3,-1l-3,-6l6,0z" class="fp"></path><path d="M${f2(cx)},${f2(Y)}l0,14l4,-4l3,6l3,-1l-3,-6l6,0z" class="st"></path>`;
+      const ticks = li ? AT : HT, now = u * PERIOD; let td = '';
+      ticks.forEach(t => { if (t <= now) { const x = 100 + t / PERIOD * 400; td += `M${f2(x)},${L.y0 + 120}v16`; } });
+      s += `<path d="${td}" class="${li ? 'sta' : 'st'}"></path>`;
+    });
+    // right: dots
+    const H = scores('h'), A = scores('a');
+    const row = (arr, y, cls) => {
+      const sorted = arr.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]); let out = '', lastX = -99, lvl = 0;
+      sorted.forEach(([v]) => { const x = sx(v); lvl = x - lastX < 9 ? lvl + 1 : 0; if (lvl > 5) lvl = 0; lastX = x; const yy = y - lvl * 9; const called = v >= thr; out += `<circle cx="${f2(x)}" cy="${f2(yy)}" r="3.6" class="${called ? (cls === 'a' ? 'fa' : 'fi') : 'fp'}"></circle><circle cx="${f2(x)}" cy="${f2(yy)}" r="3.6" class="${cls === 'a' ? 'sta' : 'st'}" stroke-width="1"></circle>`; });
+      return out;
+    };
+    s += row(H, ROWY.h, 'h') + row(A, ROWY.a, 'a');
+    // threshold
+    const tx = sx(thr);
+    s += `<path d="M${f2(tx)},120V352" class="st" stroke-width="1.6" stroke-dasharray="5 3"></path>`;
+    s += `<g data-hit="thr" class="hit" style="cursor:ew-resize"><rect x="${f2(tx - 14)}" y="100" width="28" height="260" fill="transparent"></rect><rect x="${f2(tx - 7)}" y="104" width="14" height="18" class="fp"></rect><rect x="${f2(tx - 7)}" y="104" width="14" height="18" class="st"></rect><path d="M${f2(tx - 2)},109v8M${f2(tx + 2)},109v8" class="st"></path></g>`;
+    s += T(tx + (thr > .7 ? -12 : 12), 96, `THRESHOLD ${thr.toFixed(2)}`, thr > .7 ? 'end' : '');
+    s += T(RX0 - 20, 400, task ? 'A NEW TASK · SCORES SHIFT UP' : 'THE TASK IT WAS TRAINED ON', task ? 'acc' : 'ink');
+    dyn.innerHTML = s;
+    // metrics
+    let pairs = 0; for (const a of A) for (const h of H) pairs += a > h ? 1 : a === h ? .5 : 0;
+    const auc = pairs / (A.length * H.length), tpr = A.filter(v => v >= thr).length / A.length, tnr = H.filter(v => v < thr).length / H.length;
+    document.getElementById('readout').textContent = `AUROC ${auc.toFixed(2)} · balanced accuracy ${((tpr + tnr) / 2).toFixed(2)} at ${thr.toFixed(2)}`;
+  }
+
+  const toSvgX = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()).x; };
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; drag = true; e.preventDefault(); });
+  window.addEventListener('pointermove', e => { if (!drag) return; thr = Math.max(.02, Math.min(.98, (toSvgX(e) - RX0) / (RX1 - RX0))); render(); });
+  window.addEventListener('pointerup', () => { drag = false; });
+  svg.addEventListener('pointerdown', e => { if (drag || e.target.closest('[data-hit]')) return; const x = toSvgX(e); if (x >= RX0 && x <= RX1) { thr = Math.max(.02, Math.min(.98, (x - RX0) / (RX1 - RX0))); drag = true; render(); } });
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast'), btnA = document.getElementById('btnA');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); });
+  btnA.addEventListener('click', () => { task = task ? 0 : 1; btnA.setAttribute('aria-pressed', String(!!task)); btnA.textContent = task ? 'Back to the trained task' : 'Move to a new task'; if (loop.still) mix.m = task; render(); });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); task = 0; thr = .5; mix.m = 0; btnA.setAttribute('aria-pressed', 'false'); btnA.textContent = 'Move to a new task'; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 4.5, presimReduced: 4.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

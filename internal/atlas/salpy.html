@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salpy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Salpy</h1>
+      <p class="lede">An open decision model that gives honest probabilities and learns when a second thought is worth the time.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Salpy emblem: three probability bars kept as a fallback, a refinement loop beside them, and an accent arrow returning to the first answer"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can a model learn when to trust its first answer, and when thinking again is worth the time?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 420" role="img" aria-label="Three questions go through a plain one-pass decision model and through Salpy. Salpy keeps its first answer as a fallback, asks a critic whether more thought is worth its cost, refines if so, and then accepts the revision or rejects it and returns the first answer.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnCost" aria-pressed="false">Thinking is expensive</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Make thinking expensive and watch the critic stop earlier: it saves time on the easy question, and on the hard one it now keeps a worse first answer.</span>
+      <span class="what">Three questions take turns. Each has three options; the outlined bar is the correct one. The plain model answers in one pass. Salpy makes the same first guess and keeps it as a protected fallback. A critic then asks whether more computation is worth it. If so, a refiner updates the answer step by step, and after each step the critic chooses to continue, accept the revision, or reject it and hand back the first answer. The score under each answer is the Brier score: the squared distance from the right answer, lower is better.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/salpy.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'salpy');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // Three questions; probabilities over options A, B, C; truth index; refinement steps; path by cost.
+  const Q = [
+    { name: 'AN EASY QUESTION', truth: 0, p0: [.86, .09, .05], steps: [[.88, .08, .04]],
+      cheap: ['STOP'], dear: ['STOP'] },
+    { name: 'OPTIONS REORDERED, A CUE MISLEADS', truth: 0, p0: [.38, .47, .15], steps: [[.53, .35, .12], [.71, .2, .09]],
+      cheap: ['PROPOSE', 'CONTINUE', 'ACCEPT'], dear: ['STOP'] },
+    { name: 'A REVISION THAT DRIFTS', truth: 1, p0: [.2, .66, .14], steps: [[.34, .51, .15]],
+      cheap: ['PROPOSE', 'REJECT'], dear: ['STOP'] },
+  ];
+  const brier = (p, k) => p.reduce((a, v, i) => a + (v - (i === k ? 1 : 0)) ** 2, 0);
+  const NODES = { init: [470, 230], critic1: [610, 230], refine: [760, 230], critic2: [890, 230], out: [1040, 230] };
+  (function buildStatic() {
+    let s = T(40, 32, 'A PLAIN DECISION MODEL · ONE PASS', 'ink big') + T(420, 32, 'SALPY · DECIDES WHETHER TO THINK AGAIN', 'ink big');
+    s += `<path d="M390,20V400" class="stf"></path>`;
+    s += T(60, 330, 'ANSWER') + T(420, 336, 'FIRST ANSWER, KEPT AS FALLBACK');
+    s += `<circle cx="${NODES.critic1[0]}" cy="230" r="34" class="st"></circle>` + T(NODES.critic1[0], 226, 'CRITIC', 'mid ink') + T(NODES.critic1[0], 240, 'WORTH IT?', 'mid');
+    s += `<circle cx="${NODES.critic2[0]}" cy="230" r="34" class="st"></circle>` + T(NODES.critic2[0], 226, 'CRITIC', 'mid ink') + T(NODES.critic2[0], 240, 'KEEP IT?', 'mid');
+    s += `<rect x="${NODES.refine[0] - 60}" y="170" width="120" height="128" class="stf"></rect>` + T(NODES.refine[0], 316, 'REFINER · REVISED ANSWER', 'mid');
+    s += `<path d="${arrow(538, 230, 574, 230, 6)}" class="st2"></path>`;
+    s += `<path d="${arrow(646, 230, 700, 230, 6)}" class="st2"></path>` + T(673, 220, 'PROPOSE', 'mid');
+    s += `<path d="${arrow(820, 230, 854, 230, 6)}" class="st2"></path>`;
+    s += `<path d="M890,196C890,140 800,130 790,162" class="st2"></path><path d="${arrow(792, 156, 790, 166, 6)}" class="st2"></path>` + T(850, 140, 'CONTINUE', 'mid');
+    s += `<path d="${arrow(926, 230, 966, 230, 6)}" class="st2"></path>` + T(946, 220, 'ACCEPT', 'mid');
+    s += `<path d="M890,264C890,400 600,380 552,316" class="st2" stroke-dasharray="3 3"></path><path d="${arrow(558, 324, 551, 314, 6)}" class="st2"></path>` + T(760, 392, 'REJECT · RETURN THE FIRST ANSWER', 'mid');
+    s += `<path d="M610,196C610,90 1040,90 1040,190" class="st2" stroke-dasharray="3 3"></path>` + T(810, 84, 'STOP · KEEP THE FIRST ANSWER', 'mid');
+    s += T(1040, 336, 'RETURNED', 'mid ink');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, dear = false;
+  const PER = 7;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t = (S.t + dt) % (PER * Q.length); };
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function bars(cx, y, p, truth, cls) {
+    let s = '';
+    p.forEach((v, i) => {
+      const x = cx - 45 + i * 34, h = v * 90;
+      s += `<rect x="${x}" y="${f2(y - h)}" width="22" height="${f2(h)}" class="${cls}" ${cls === 'fi2' ? 'opacity=".55"' : ''}></rect>` + (cls === 'fsoft' ? `<rect x="${x}" y="${f2(y - h)}" width="22" height="${f2(h)}" class="sta" stroke-width="1"></rect>` : '');
+      if (i === truth) s += `<rect x="${x - 3}" y="${y - 93}" width="28" height="93" fill="none" class="st"></rect>`;
+      s += T(x + 11, y + 14, 'ABC'[i], 'mid');
+    });
+    return s;
+  }
+  function render() {
+    const qi = Math.floor(S.t / PER), u = S.t - qi * PER, q = Q[qi], path = dear ? q.dear : q.cheap;
+    let s = T(40, 60, `QUESTION ${qi + 1} OF 3 · ${q.name}`, 'acc');
+    // plain model
+    s += bars(150, 300, q.p0, q.truth, 'fi2') + T(150, 352, `BRIER ${brier(q.p0, q.truth).toFixed(2)}`, 'mid');
+    // Salpy: first answer
+    s += bars(NODES.init[0], 300, q.p0, q.truth, 'fi2');
+    // walk the path over time: each action takes 1.2 s after a 1 s start
+    const k = Math.min(path.length, Math.floor(Math.max(0, u - 1) / 1.2) + (u > 1 ? 1 : 0));
+    let cur = q.p0, refined = 0, ret = null, active = 'critic1';
+    for (let i = 0; i < k; i++) {
+      const a = path[i];
+      if (a === 'STOP') { ret = q.p0; active = 'stop'; }
+      else if (a === 'PROPOSE' || a === 'CONTINUE') { cur = q.steps[Math.min(refined, q.steps.length - 1)]; refined++; active = 'critic2'; }
+      else if (a === 'ACCEPT') { ret = cur; active = 'accept'; }
+      else if (a === 'REJECT') { ret = q.p0; active = 'reject'; }
+    }
+    if (refined) s += bars(NODES.refine[0], 280, cur, q.truth, 'fsoft');
+    const glow = (x, y) => `<circle cx="${x}" cy="${y}" r="38" class="sta" stroke-dasharray="3 3"></circle>`;
+    if (!ret) s += active === 'critic1' ? glow(...NODES.critic1) : glow(...NODES.critic2);
+    if (active === 'stop') s += `<path d="M610,196C610,90 1040,90 1040,190" class="sta"></path>`;
+    if (active === 'reject') s += `<path d="M890,264C890,400 600,380 552,316" class="sta"></path>`;
+    if (active === 'accept') s += `<path d="M926,230H966" class="sta"></path>`;
+    if (refined && (active === 'critic2' || active === 'accept' || active === 'reject')) s += `<path d="M646,230H700" class="sta"></path>`;
+    if (ret) s += bars(NODES.out[0], 300, ret, q.truth, 'fa') + T(NODES.out[0], 352, `BRIER ${brier(ret, q.truth).toFixed(2)}`, 'mid acc');
+    s += T(420, 362, `STEPS: ${path.slice(0, k).join(' → ') || '…'}`);
+    dyn.innerHTML = s;
+    readout.textContent = `Thinking is ${dear ? 'expensive' : 'cheap'} · question ${qi + 1}: plain ${brier(q.p0, q.truth).toFixed(2)}` + (ret ? ` · Salpy ${brier(ret, q.truth).toFixed(2)} after ${refined} refinement step${refined === 1 ? '' : 's'}` : ' · Salpy deciding…');
+  }
+  const bC = document.getElementById('btnCost');
+  bC.addEventListener('click', () => { dear = !dear; bC.setAttribute('aria-pressed', String(dear)); render(); });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(PER + 5.5); render(); });
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: PER + 5.5, presimReduced: PER + 5.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

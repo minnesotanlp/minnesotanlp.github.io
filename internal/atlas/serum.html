@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SERUM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>SERUM</h1>
+      <p class="lede">Turns first-person video into small state maps of what a person does and what they are trying to do.</p>
+      <div><span class="tag">Published · COLM 2026</span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Andy Phu</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Karin de Langis, James Mooney, Khanh Chi Le, Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Published, COLM 2026</span></div>
+        <div><span class="label">Started</span><span class="v">Oct 2025</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://arxiv.org/abs/2607.29181">Paper</a> · <a href="https://minnesotanlp.github.io/SERUM-web/">Project page</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="SERUM emblem: three video frames on the left become a three-state graph on the right, with the likely next transition in accent"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can you watch someone's first-person video and write down, as a simple map, what they are doing and what they are trying to do?</h2>
+    <p>Proactive assistants need a compact model of how a person moves through a task. Head-mounted and screen video is plentiful, but labelling it with a vision-language model in one pass gives generic labels ("typing on keyboard") and blurs different activities together. SERUM labels each video many times, alternating between <b>actions</b> (what is visible) and <b>intents</b> (the goal behind them), each pass reading the one before. It then merges synonyms and compiles the label sequence into two Markov models: one over actions, one over intents. No predefined list of activities and no human labels are needed.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 400" role="img" aria-label="Bar chart from the SERUM paper. Predicting the next action or intent from the current one, SERUM's normalized Markov model is the most accurate of six models and has the lowest perplexity. A second view shows that label normalization raises accuracy in every video domain, most for coding.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnAct" aria-pressed="true">Actions</button>
+        <button type="button" id="btnInt" aria-pressed="false">Intents</button>
+        <button type="button" id="btnView" aria-pressed="false">Show by domain</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch between actions and intents, and between the six models and the four video domains. Click a row for its exact numbers and spread.</span>
+      <span class="what">Each model is built from the first 60% of a video and asked to predict the next state over the last 40%. Top-1 accuracy is how often its single best guess is right; perplexity is how surprised it is by what happens, so lower is better. "n" marks models built after merging synonym labels. Values are means over 61 videos; the spread across videos is large (about ±30 points), so the gap to the majority baseline is small for actions. In the domain view, the hollow dot is the raw-label model and the accent dot the normalized one.</span>
+      <span class="note">Data: SERUM project page, results tables (paper arXiv 2607.29181, COLM 2026), read Dec 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How SERUM works</p>
+    <h3 id="how">Label, re-label with context, merge, count transitions</h3>
+    <div class="steps">
+      <div><p class="label">1 · Alternate passes</p><p>Odd passes label actions, even passes infer intents, each conditioned on the previous pass, so the two levels correct each other. "Looking at a phone" becomes "checking map directions" once the intent "navigating to a destination" is known. Twelve passes per video, with Qwen3-VL-8B.</p></div>
+      <div><p class="label">2 · Carry context cheaply</p><p>From pass 2 on, each frame sees a run-length-encoded window of 20 neighbouring frames and a running summary of the earlier passes.</p></div>
+      <div><p class="label">3 · Merge synonyms</p><p>Labels such as "rinsing produce" and "cleaning vegetables" are merged by Sentence-BERT similarity, at a threshold calibrated on human judgements (0.43). This shrinks the vocabulary by 46% on average.</p></div>
+      <div><p class="label">4 · Build the user model</p><p>The merged label sequences become first-order Markov chains: given the current state, the probability of each next state.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">What it found</p>
+    <h3 id="stand">The labels settle, and the maps predict</h3>
+    <div class="status">
+      <div><span class="k">61 videos</span><span class="d">in four domains (coding, cooking, physical work, daily life): 15.5 hours, 11,125 frames.</span><span class="w">project page</span></div>
+      <div><span class="k">Pass 8</span><span class="d">is where every video's label vocabulary stops changing, in a 30-pass pilot on 13 videos. The paper calls this schematic equilibrium.</span><span class="w">project page, "Schematic equilibrium"</span></div>
+      <div><span class="k">+18.2 pts</span><span class="d">top-1 accuracy from merging synonyms, with perplexity down 14.9 points.</span><span class="w">project page, key findings</span></div>
+      <div><span class="k">88.3%</span><span class="d">of final-pass labels judged accurate by five annotators on 180 frames; 82.8% preferred over first-pass labels.</span><span class="w">project page, "Human assessment"</span></div>
+    </div>
+    <p>The paper appeared at COLM 2026. A generalization study on EPIC-KITCHENS is described on the project page.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>EGOCENTRIC VIDEO</dt><dd>Video from the person's own point of view: a head camera or a screen recording.</dd></div>
+      <div><dt>VISION-LANGUAGE MODEL (VLM)</dt><dd>A model that reads images and writes text about them.</dd></div>
+      <div><dt>MARKOV USER MODEL</dt><dd>A table of how likely each next state is, given only the current one.</dd></div>
+      <div><dt>PERPLEXITY</dt><dd>How surprised a model is by what actually happened next, on average. Lower is better.</dd></div>
+      <div><dt>NORMALIZATION</dt><dd>Merging labels that mean the same thing so that their counts add up.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Phu, de Langis, Mooney, Le, Kang. "SERUM: State Extraction and Refinement for User Modeling", COLM 2026. <a href="https://arxiv.org/abs/2607.29181">arXiv 2607.29181</a>. <span class="k">paper</span></li>
+      <li><a href="https://minnesotanlp.github.io/SERUM-web/">SERUM project page</a> (results tables, domains, human assessment). <span class="k">project page</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/serum.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'serum');
+  // Real numbers: SERUM project page, "Next-state prediction" and "Gains by domain" tables (final pass, 61 videos).
+  const MODELS = [
+    { n: 'MARKOV n (SERUM)', ours: 1, a: [48.5, 30.9, 10.9, 11.0], i: [58.2, 30.3, 8.2, 9.7] },
+    { n: 'MAJORITY n', a: [46.5, 32.6, 14.4, 15.8], i: [53.4, 33.8, 11.0, 14.7] },
+    { n: 'MARKOV, RAW LABELS', a: [37.5, 33.3, 23.9, 25.6], i: [33.3, 26.9, 24.6, 21.5] },
+    { n: 'MAJORITY, RAW LABELS', a: [37.6, 34.0, 29.8, 32.0], i: [29.9, 28.1, 31.8, 35.5] },
+    { n: 'WEIGHTED RANDOM', a: [25.9, 29.5, 29.8, 32.0], i: [17.9, 20.4, 31.8, 35.5] },
+    { n: 'UNIFORM', a: [9.2, 10.5, 30.8, 29.0], i: [6.5, 9.0, 34.2, 24.3] },
+  ];
+  const DOMS = [
+    { n: 'CODING', v: 19, a: [73.9, 76.4], i: [47.5, 76.1] },
+    { n: 'COOKING', v: 15, a: [13.6, 31.8], i: [21.8, 53.8] },
+    { n: 'PHYSICAL', v: 12, a: [25.7, 44.2], i: [40.1, 71.6] },
+    { n: 'DAILY LIFE', v: 15, a: [24.7, 33.5], i: [21.5, 30.3] },
+    { n: 'OVERALL', v: 61, a: [37.5, 48.5], i: [33.3, 58.2] },
+  ];
+  let lvl = 'a', byDom = false, sel = 0;
+  const A0 = 280, A1 = 760, ax = v => A0 + (A1 - A0) * v / 100, P0 = 830, P1 = 1060, px = v => P0 + (P1 - P0) * v / 40;
+  const dyn = document.getElementById('figDyn');
+  const axis = (x0, x1, ticks, f, y0, y1) => ticks.map(t => `<path d="M${f2(f(t))},${y0}V${y1}" class="stf" stroke-dasharray="1 4"></path>` + T(f(t), y1 + 16, String(t), 'mid')).join('');
+  const render = () => {
+    const L = lvl === 'a' ? 'ACTIONS' : 'INTENTS';
+    let d = '';
+    if (!byDom) {
+      d += T(40, 36, `NEXT-STATE PREDICTION · ${L} · SIX MODELS`, 'ink big');
+      d += T(A0, 64, 'TOP-1 ACCURACY, %  (HIGHER IS BETTER)') + T(P0, 64, 'PERPLEXITY  (LOWER IS BETTER)');
+      d += axis(A0, A1, [0, 25, 50, 75, 100], ax, 76, 348) + axis(P0, P1, [0, 10, 20, 30, 40], px, 76, 348);
+      MODELS.forEach((m, k) => {
+        const y = 96 + k * 44, v = m[lvl], on = k === sel;
+        d += T(40, y + 9, m.n, m.ours ? 'acc' : (on ? 'ink' : ''));
+        d += `<rect x="${A0}" y="${y}" width="${f2(ax(v[0]) - A0)}" height="13" class="${m.ours ? 'fa' : 'fi2'}"></rect>` + T(ax(v[0]) + 6, y + 10, v[0].toFixed(1), on ? 'ink' : '');
+        d += `<rect x="${P0}" y="${y}" width="${f2(px(v[2]) - P0)}" height="13" class="${m.ours ? 'fa' : 'fi2'}"></rect>` + T(px(v[2]) + 6, y + 10, v[2].toFixed(1), on ? 'ink' : '');
+        if (on) d += `<path d="M${f2(ax(Math.max(0, v[0] - v[1])))},${y + 20}H${f2(ax(Math.min(100, v[0] + v[1])))}" class="st"></path>` + T(ax(Math.min(100, v[0] + v[1])) + 6, y + 24, '±1 SD ACROSS VIDEOS');
+        if (on) d += `<path d="M30,${y - 8}H1070" class="stf"></path><path d="M30,${y + 30}H1070" class="stf"></path>`;
+        d += `<rect data-hit="${k}" class="hit" x="30" y="${y - 8}" width="1040" height="38" fill="transparent"></rect>`;
+      });
+      const m = MODELS[sel], v = m[lvl];
+      document.getElementById('readout').textContent = `${m.n.toLowerCase()} · ${L.toLowerCase()}: top-1 ${v[0]} ± ${v[1]}% · perplexity ${v[2]} ± ${v[3]}`;
+    } else {
+      d += T(40, 36, `MARKOV TOP-1 ACCURACY BY DOMAIN · ${L} · RAW LABELS → MERGED`, 'ink big');
+      d += T(A0, 64, 'TOP-1 ACCURACY, %');
+      d += axis(A0, A1, [0, 25, 50, 75, 100], ax, 76, 348);
+      d += `<circle cx="${P0}" cy="100" r="5" class="fp" stroke="var(--ink)" stroke-width="1.2"></circle>` + T(P0 + 12, 104, 'RAW LABELS');
+      d += `<circle cx="${P0}" cy="124" r="5" class="fa"></circle>` + T(P0 + 12, 128, 'SYNONYMS MERGED', 'acc');
+      const s0 = Math.min(sel, DOMS.length - 1);
+      DOMS.forEach((m, k) => {
+        const y = 100 + k * 50, v = m[lvl], on = k === s0, last = k === DOMS.length - 1;
+        if (last) d += `<path d="M30,${y - 22}H780" class="stf"></path>`;
+        d += T(40, y + 4, `${m.n} · ${m.v} VIDEOS`, on || last ? 'ink' : '');
+        d += `<path d="M${f2(ax(v[0]))},${y}H${f2(ax(v[1]))}" class="st2"></path>`;
+        d += `<circle cx="${f2(ax(v[0]))}" cy="${y}" r="5" class="fp" stroke="var(--ink)" stroke-width="1.2"></circle><circle cx="${f2(ax(v[1]))}" cy="${y}" r="5.5" class="fa"></circle>`;
+        d += T(ax(Math.max(v[0], v[1])) + 12, y + 4, `${v[0]} → ${v[1]}`, on ? 'ink' : '');
+        d += `<rect data-hit="${k}" class="hit" x="30" y="${y - 20}" width="760" height="40" fill="transparent"></rect>`;
+      });
+      const m = DOMS[s0], v = m[lvl];
+      document.getElementById('readout').textContent = `${m.n.toLowerCase()} (${m.v} videos) · ${L.toLowerCase()}: ${v[0]}% → ${v[1]}% (+${(v[1] - v[0]).toFixed(1)} pts)`;
+    }
+    dyn.innerHTML = d;
+  };
+  const bA = document.getElementById('btnAct'), bI = document.getElementById('btnInt'), bV = document.getElementById('btnView');
+  bA.addEventListener('click', () => { lvl = 'a'; bA.setAttribute('aria-pressed', 'true'); bI.setAttribute('aria-pressed', 'false'); render(); });
+  bI.addEventListener('click', () => { lvl = 'i'; bI.setAttribute('aria-pressed', 'true'); bA.setAttribute('aria-pressed', 'false'); render(); });
+  bV.addEventListener('click', () => { byDom = !byDom; sel = byDom ? 4 : 0; bV.setAttribute('aria-pressed', String(byDom)); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; sel = +h.dataset.hit; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kolab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Kolab</h1>
+      <p class="lede">Screen recordings of professionals working with AI agents, and a test of whether AI can tell which of its outputs they kept.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shirley Anugrah Hayati</span><span class="s">PhD candidate</span></div>
+        <div><span class="label">Team</span><span class="v">Patricia Anugrah Setiani, Ruizi Wang, Zhouyi Li, Khanh Chi Le, Young-Jun Lee, Dongyeop Kang</span><span class="s">plus an annotator team</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint</span><span class="s">arXiv, Oct 2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/kolab">kolab</a> · <a href="https://minnesotanlp.github.io/kolab/">Project page</a> · <a href="https://arxiv.org/abs/2610.21109">arXiv</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Kolab emblem: a person asks, the agent returns an output, and the output is kept, changed or thrown away."></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an expert works with an AI agent for hours, can the AI tell which of its work the expert actually kept?</h2>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="One recorded session runs left to right in three lanes: the person in the chat, the agent, and the person in other apps. Each agent output is adopted, modified or rejected. A model guesses the response before it happens, and tallies below compare its guesses with what people did.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Reject the next output</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click any agent output (a square) before the person reaches it to decide what they do with it: reject, modify or adopt. The model's guesses never see your choice, so each output you reject is likely to become another rejection it misses. Watch the two scores at the bottom right.</span>
+      <span class="what">One session of a professional working with an agent, drawn as a workflow graph. In each step the person works alone, asks the agent for something, and then adopts, modifies or rejects what comes back. Many responses happen in other apps, such as a design tool, so a chat log alone would not show them. When an output appears, a model that has watched the recording so far guesses the response before the person acts. This model leans towards "adopt", like the models in the paper, so over many outputs its overall score stays close to always guessing "adopt", and it still misses most rejections.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How Kolab works</p>
+    <div class="steps">
+      <div><h3>Professionals bring their own problem</h3><p>Each person picks a real problem from their own job: at least an hour of work, at least five connected steps, and a concrete deliverable. They work on it with an AI agent (Claude) and their usual software, in two recorded sessions of about an hour each.</p></div>
+      <div><h3>Recordings become workflow graphs</h3><p>Each session is turned into a graph of human and agent actions with timestamps. An architect, for example, asks for a floor plan in the chat and then rebuilds it in Revit.</p></div>
+      <div><h3>Every agent output gets a label</h3><p>Annotators mark what the person did with each agent output: adopt it as is, modify it, or reject it. This includes what happens outside the chat. The professionals also rate each step for collaboration and output quality, from 1 to 5.</p></div>
+      <div><h3>Models take the test</h3><p>AI models watch the video, the graph or the chat log. They must recognise or forecast the person's response and predict the person's ratings. Forecasting means the clip stops at the agent's output, before the person reacts.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label" id="hard">Why it is hard</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><h3>The answer is often off-screen for the chat</h3><p>People use or drop an output in other tools. In the paper, chat-only input made models worse at spotting rejections than video input.</p></div>
+      <div><span class="n">II.</span><h3>Rejections are rare</h3><p>About two in three outputs are adopted. A model that mostly says "adopt" gets a fair overall score and still misses the cases that matter most.</p></div>
+      <div><span class="n">III.</span><h3>People rate most steps highly</h3><p>Ratings skew to 5, so always guessing the most common rating beat every model on average error.</p></div>
+      <div><span class="n">IV.</span><h3>More history did not help much</h3><p>Giving models the previous steps, or the whole workflow, changed forecasting scores by little, and sometimes made them worse.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stands">
+    <p class="label" id="stands">Where it stands</p>
+    <div class="status">
+      <div><span class="k">115+ h</span><span class="d">of screen recordings: 50 professionals, 40 occupations, 100 sessions, 508 steps.</span><span class="w">arXiv version and project page, Oct 2026</span></div>
+      <div><span class="k">0.51</span><span class="d">best F1 for forecasting the response (GPT-6 Astra, video). Always guessing the most common label scores 0.265.</span><span class="w">arXiv version, Oct 2026</span></div>
+      <div><span class="k">83.8%</span><span class="d">of forecasts were "adopt" for Gemini 3.8 Flash. People adopted 65.9% of outputs.</span><span class="w">arXiv version, Oct 2026</span></div>
+      <div><span class="k">ρ = 0.38</span><span class="d">best correlation between a model's predicted collaboration ratings and the professionals' own (GPT-6 Astra).</span><span class="w">arXiv version, Oct 2026</span></div>
+    </div>
+    <p>The preprint and the project page were released in October 2026.</p>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">What the results show · real numbers from the paper</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 420" role="img" aria-label="Three charts from the Kolab paper. Forecasting F1 by model against an always-the-most-common-label baseline, with a switch for each label. How often two models predict their favourite label compared with how often people chose it. And one model's predicted collaboration ratings for steps people rated 1 and 5.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls" role="group" aria-label="Which label to score">
+        <button type="button" id="btnAll2" aria-pressed="true">All labels</button>
+        <button type="button" id="btnAdopt2" aria-pressed="false">Adopt</button>
+        <button type="button" id="btnModify2" aria-pressed="false">Modify</button>
+        <button type="button" id="btnReject2" aria-pressed="false">Reject</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Switch between all labels and one label at a time to see where the forecasts break down. The bars on the left change. The two charts on the right stay fixed.</span>
+      <span class="what">Left: how well each model forecasts the person's response from the video up to the agent's output, as F1 from 0 to 1. The dashed line is a model that always says "adopt". Over all labels, five of the six models beat that line, most by a small margin. For "adopt" alone, no model beats it, and for "reject" every model scores 0.29 or less. Top right: two models lean hard towards one favourite label. Bottom right: shown a step that the professional rated 1, Gemini 3.1 Pro still predicts 4.83. Claude Opus 5.5 was run once; GPT-6 Astra was scored on fewer cases than the others.</span>
+      <span class="note">Data: arXiv 2610.21109, Oct 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label" id="open">Still open</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Human-curated graphs helped weaker models. Would a simple step log that users write themselves help as much? The team has not tested this yet.</p></div>
+      <div><span class="n">II.</span><p>How should teams count outputs that are never used and never discussed? Kolab counts an output as rejected once the person has reviewed it and not used it. Most usage logs miss that case.</p></div>
+      <div><span class="n">III.</span><p>Can models learn this skill? The paper proposes training data and practice environments with simulated users as next steps.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>Agent</dt><dd>An AI system that takes actions on a task, such as writing files or calling tools, not only answering in chat.</dd></div>
+      <div><dt>Long-horizon workflow</dt><dd>Work with many connected steps, where early outputs feed later ones.</dd></div>
+      <div><dt>Adopt · modify · reject</dt><dd>The three labels for what a person does with an agent's output: use it as is, change it first, or review it and not use it.</dd></div>
+      <div><dt>Workflow graph</dt><dd>The session drawn as nodes (human or agent actions, with times) and arrows (which action led to which).</dd></div>
+      <div><dt>MLLM</dt><dd>Multimodal large language model: a model that reads video and images as well as text.</dd></div>
+      <div><dt>Forecasting vs recognition</dt><dd>Recognition sees the person's response in the clip. Forecasting must guess it from the clip up to the agent's output.</dd></div>
+      <div><dt>F1</dt><dd>A score from 0 to 1 that balances how many guesses of a label were right and how many true cases were found. Here it is averaged over the three labels.</dd></div>
+      <div><dt>Spearman ρ</dt><dd>A rank correlation from −1 to 1. Near 0 means the model's ratings do not follow people's ratings.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://arxiv.org/abs/2610.21109">Kolab: Benchmarking Human-Agent Collaboration in Long-Horizon Workflows</a> <span class="k">· paper, arXiv 2610.21109, Oct 2026</span></li>
+      <li><a href="https://minnesotanlp.github.io/kolab/">Kolab project page</a> <span class="k">· dataset numbers and benchmark tables (arXiv version)</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/kolab.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow, rect } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'kolab');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- geometry ----
+  const GX0 = 200, GX1 = 1060, NSTEP = 6, SW = (GX1 - GX0) / NSTEP;
+  const LANE = { chat: 128, agent: 200, apps: 272 };
+  const PX = 24, HOLD = 2.6;               // cursor speed (px/s) and pause between sessions
+  const SESS = (GX1 - GX0) / PX;
+  const NAME = { A: 'ADOPT', M: 'MODIFY', R: 'REJECT' };
+  const ep = k => { const x = GX0 + k * SW; return { solo: x + 16, src: x + 42, ag: x + 78, resp: x + 114 }; };
+
+  // ---- static layer ----
+  (() => {
+    let s = '';
+    s += T(40, 64, 'ONE RECORDED SESSION · A PROFESSIONAL AND AN AGENT, STEP BY STEP', 'ink big');
+    s += T(40, LANE.chat + 4, 'PERSON · IN CHAT', 'ink');
+    s += T(40, LANE.agent + 4, 'AGENT', 'ink');
+    s += T(40, LANE.apps + 4, 'PERSON · OTHER APPS', 'ink');
+    s += T(40, LANE.apps + 19, 'NOT IN THE CHAT LOG');
+    for (const y of [LANE.chat, LANE.agent, LANE.apps]) s += `<path d="M${GX0 - 12},${y}H${GX1}" class="stf" stroke-dasharray="1 5"></path>`;
+    for (let k = 0; k < NSTEP; k++) {
+      const x = GX0 + k * SW;
+      s += T(x + 6, 92, `STEP ${k + 1}`);
+      if (k) s += `<path d="M${f2(x)},82V306" class="stf" stroke-dasharray="2 4"></path>`;
+    }
+    s += `<path d="M20,336H1080" class="stf"></path>`;
+    // bottom left: the tally
+    s += T(40, 372, 'THE TALLY · EVERY AGENT OUTPUT SO FAR', 'ink big');
+    s += T(40, 413, 'PEOPLE DID');
+    s += T(40, 459, 'MODEL GUESSED');
+    const lg = (x, kind, label) => {
+      let r = `<rect x="${x}" y="491" width="14" height="10" class="${kind === 'R' ? 'sta fsoft' : 'st'}" style="${kind === 'M' ? 'fill:url(#hatch)' : kind === 'A' ? 'fill:var(--paper)' : ''}"></rect>`;
+      return r + T(x + 20, 500, label, kind === 'R' ? 'acc' : '');
+    };
+    s += lg(150, 'A', 'ADOPT') + lg(240, 'M', 'MODIFY') + lg(338, 'R', 'REJECT');
+    // bottom right: the test
+    s += `<path d="M590,350V546" class="stf"></path>`;
+    s += T(620, 372, 'THE TEST · WAS THE GUESS RIGHT?', 'ink big');
+    s += T(620, 416, 'WHEN ADOPTED'); s += T(620, 446, 'WHEN MODIFIED'); s += T(620, 476, 'WHEN REJECTED', 'acc');
+    for (const y of [406, 436, 466]) s += `<rect x="760" y="${y}" width="200" height="12" class="stf" fill="none"></rect>`;
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation: deterministic, seeded ----
+  let S, R;
+  function newSession() {
+    const eps = [];
+    for (let k = 0; k < NSTEP; k++) {
+      const u = R(), label = u < .66 ? 'A' : u < .85 ? 'M' : 'R';
+      const where = R() < (label === 'R' ? .7 : .5) ? 'apps' : 'chat';
+      // An invented forecaster that leans to "adopt" and reads only weak cues from the recording.
+      // It never sees what the reader decides.
+      const g1 = R(), g2 = R(), g3 = R();
+      const guess = g1 < .76 ? 'A' : g2 < .55 ? label : (g3 < .5 ? 'M' : 'R');
+      eps.push({ k, label, where, guess, user: null, done: false, final: null });
+    }
+    S.sess = { n: ++S.count, t: 0, eps };
+  }
+  function reset() {
+    R = mulberry32(2010);
+    S = { count: 0, people: { A: 0, M: 0, R: 0 }, model: { A: 0, M: 0, R: 0 }, hit: { A: [0, 0], M: [0, 0], R: [0, 0] }, setByYou: 0, flash: -9, t: 0 };
+    newSession();
+  }
+  const cursor = () => GX0 + Math.min(S.sess.t, SESS) * PX;
+  function step(dt) {
+    S.t += dt; S.sess.t += dt;
+    const cx = cursor();
+    for (const e of S.sess.eps) {
+      if (!e.done && cx >= ep(e.k).resp) {
+        e.done = true; e.final = e.user || e.label;
+        S.people[e.final]++; S.model[e.guess]++;
+        S.hit[e.final][1]++; if (e.guess === e.final) S.hit[e.final][0]++;
+      }
+    }
+    if (S.sess.t >= SESS + HOLD) newSession();
+  }
+
+  // ---- drawing ----
+  const short = (x1, y1, x2, y2, a = 9, b = 10) => { const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d; return [x1 + ux * a, y1 + uy * a, x2 - ux * b, y2 - uy * b]; };
+  const edge = (x1, y1, x2, y2, cls, extra = '') => { const [a, b, c, d] = short(x1, y1, x2, y2); return `<path d="${arrow(a, b, c, d, 5)}" class="${cls}" ${extra}></path>`; };
+  const check = (x, y, cls) => `<path d="M${x - 5},${y}l4,4l7,-8" class="${cls}" stroke-width="1.6"></path>`;
+  const cross = (x, y, cls) => `<path d="M${x - 4},${y - 4}l8,8M${x + 4},${y - 4}l-8,8" class="${cls}" stroke-width="1.6"></path>`;
+  function respNode(x, y, lab) {
+    if (lab === 'A') return `<circle cx="${f2(x)}" cy="${y}" r="7" class="fi"></circle>`;
+    if (lab === 'M') return `<circle cx="${f2(x)}" cy="${y}" r="7" class="st" style="fill:url(#hatch)"></circle>`;
+    return `<circle cx="${f2(x)}" cy="${y}" r="7" class="sta" style="fill:var(--paper)"></circle>` + cross(x, y, 'sta');
+  }
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    const cx = cursor(), eps = S.sess.eps;
+    let s = '';
+    s += T(1060, 64, `SESSION ${S.sess.n}`, 'end');
+    // edges first, so nodes sit on top
+    eps.forEach((e, i) => {
+      const p = ep(e.k), ry = LANE[e.where];
+      const seen = x => cx >= x;
+      const E = (x1, y1, x2, y2, extraCls) => seen(x2) ? edge(x1, y1, x2, y2, extraCls || 'st2') : edge(x1, y1, x2, y2, 'stf', 'stroke-dasharray="2 3"');
+      if (i) { const q = ep(eps[i - 1].k); s += E(q.resp, LANE[eps[i - 1].where], p.solo, LANE.apps); }
+      s += E(p.solo, LANE.apps, p.src, LANE.chat);
+      s += E(p.src, LANE.chat, p.ag, LANE.agent);
+      const rej = e.done && e.final === 'R';
+      s += e.done ? edge(p.ag, LANE.agent, p.resp, ry, rej ? 'sta' : 'st2', rej ? 'stroke-dasharray="3 3"' : '')
+                  : edge(p.ag, LANE.agent, p.resp, ry, 'stf', 'stroke-dasharray="2 3"');
+    });
+    eps.forEach(e => {
+      const p = ep(e.k), ry = LANE[e.where];
+      // solo work and the ask
+      s += cx >= p.solo ? `<circle cx="${f2(p.solo)}" cy="${LANE.apps}" r="3.5" class="fi2"></circle>` : `<circle cx="${f2(p.solo)}" cy="${LANE.apps}" r="3.5" class="stf"></circle>`;
+      s += cx >= p.src ? `<circle cx="${f2(p.src)}" cy="${LANE.chat}" r="6" class="st" style="fill:var(--paper)"></circle>` : `<circle cx="${f2(p.src)}" cy="${LANE.chat}" r="6" class="stf" style="fill:var(--paper)" stroke-dasharray="2 2"></circle>`;
+      // the agent's output: clickable until the person responds
+      const out = cx >= p.ag;
+      if (!e.done) s += `<g data-hit="${e.k}" class="hit"><rect x="${f2(p.ag - 20)}" y="${LANE.agent - 22}" width="40" height="44" fill="transparent"></rect>`;
+      s += `<path d="${rect(p.ag - 8, LANE.agent - 8, 16, 16)}" class="${out ? 'st' : 'stf'}" style="fill:var(--paper)" ${out ? '' : 'stroke-dasharray="2 2"'}></path>`;
+      if (out) s += `<path d="M${f2(p.ag - 4)},${LANE.agent - 2}h8M${f2(p.ag - 4)},${LANE.agent + 2}h5" class="st2"></path>`;
+      if (!e.done) s += `</g>`;
+      if (e.user && !e.done) s += T(p.ag, LANE.agent - 16, `YOU: ${NAME[e.user]}`, `mid halo ${e.user === 'R' ? 'acc' : 'ink'}`);
+      // the model's guess, made when the output appears
+      if (out) {
+        s += T(p.ag, LANE.agent + 26, `GUESS ${NAME[e.guess]}`, 'mid halo');
+        if (e.done) s += e.guess === e.final ? check(p.ag, LANE.agent + 40, 'st') : cross(p.ag, LANE.agent + 40, e.final === 'R' ? 'sta' : 'st2');
+      }
+      // what the person did
+      if (e.done) {
+        s += respNode(p.resp, ry, e.final);
+        const ly = e.where === 'chat' ? ry - 13 : ry + 22;
+        s += T(p.resp, ly, NAME[e.final], `mid halo ${e.final === 'R' ? 'acc' : 'ink'}`);
+      } else {
+        s += `<circle cx="${f2(p.resp)}" cy="${ry}" r="7" class="stf" style="fill:var(--paper)" stroke-dasharray="2 2"></circle>`;
+      }
+    });
+    // the "now" line
+    if (S.sess.t < SESS) { s += `<path d="M${f2(cx)},100V306" class="st2" stroke-dasharray="1 3"></path>` + T(cx, 80, 'NOW', 'mid'); }
+    else s += T(GX1, 322, `SESSION ${S.sess.n} DONE · NEXT ONE STARTING`, 'end');
+    const waiting = eps.some(e => !e.done);
+    if (waiting) s += T(GX0, 322, 'CLICK A SQUARE AHEAD OF NOW TO SET THE RESPONSE', 'acc');
+
+    // tally bars
+    const bar = (y, c) => {
+      const n = c.A + c.M + c.R; let r = '', x = 150; const W = 380;
+      if (!n) return `<rect x="150" y="${y}" width="${W}" height="22" class="stf" fill="none"></rect>`;
+      for (const k of ['A', 'M', 'R']) {
+        const w = W * c[k] / n; if (w <= 0) continue;
+        const cls = k === 'R' ? 'sta fsoft' : 'st';
+        const fill = k === 'A' ? 'var(--paper)' : k === 'M' ? 'url(#hatch)' : '';
+        r += `<rect x="${f2(x)}" y="${y}" width="${f2(w)}" height="22" class="${cls}" ${fill ? `style="fill:${fill}"` : ''}></rect>`;
+        if (w > 34) r += T(x + w / 2, y + 15, `${Math.round(100 * c[k] / n)}%`, `mid halo ${k === 'R' ? 'acc' : 'ink'}`);
+        x += w;
+      }
+      return r;
+    };
+    s += bar(398, S.people) + bar(444, S.model);
+    const tot = S.people.A + S.people.M + S.people.R;
+    s += T(530, 372, `${tot} OUTPUT${tot === 1 ? '' : 'S'} · ${S.sess.n} SESSION${S.sess.n === 1 ? '' : 'S'}`, 'end');
+    s += T(40, 536, S.setByYou ? `RESPONSES YOU SET · ${S.setByYou}` : 'RESPONSES YOU SET · NONE YET', S.setByYou ? 'acc' : '');
+
+    // the test
+    [['A', 406], ['M', 436], ['R', 466]].forEach(([k, y]) => {
+      const [h, n] = S.hit[k], w = n ? 200 * h / n : 0;
+      if (w > 0) s += `<rect x="760" y="${y}" width="${f2(w)}" height="12" class="${k === 'R' ? 'fa' : 'fi2'}"></rect>`;
+      s += T(1060, y + 10, n ? `${h} OF ${n}` : '—', `end ${k === 'R' ? 'acc' : 'ink'}`);
+    });
+    const hits = S.hit.A[0] + S.hit.M[0] + S.hit.R[0];
+    const pct = v => tot ? `${Math.round(100 * v / tot)}%` : '—';
+    s += T(620, 516, `RIGHT OVERALL · ${pct(hits)}`, 'ink');
+    s += T(620, 536, `ALWAYS GUESSING ADOPT WOULD SCORE · ${pct(S.people.A)}`);
+    dyn.innerHTML = s;
+    readout.textContent = `session ${S.sess.n} · ${tot} outputs · rejections caught ${S.hit.R[0]} of ${S.hit.R[1]}`;
+  }
+
+  // ---- interaction ----
+  const CYCLE = { null: 'R', R: 'M', M: 'A', A: 'R' };
+  function setUser(e, lab) { if (!e || e.done) return false; if (!e.user) S.setByYou++; e.user = lab; return true; }
+  dyn.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-hit]'); if (!h) return;
+    const ep_ = S.sess.eps[+h.dataset.hit];
+    if (setUser(ep_, CYCLE[String(ep_.user)])) render();
+  });
+  document.getElementById('btnA').addEventListener('click', () => {
+    const e = S.sess.eps.find(e => !e.done && e.user !== 'R');
+    if (setUser(e, 'R')) render(); else readout.textContent = 'No output is waiting in this session. The next one starts soon.';
+  });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(12); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(27); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 27, presimReduced: 31, speed: () => speed });
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  // Real numbers: Kolab arXiv version (2610.21109), Task 1b forecasting, video input; failure-case and rating figures.
+  const { T, f2, arrow } = Kit;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+  const MODELS = ['Gemini 3.1 Pro', 'Gemini 3.8 Flash', 'GPT-6 Astra', 'Claude Opus 5.5', 'Qwen3-VL-30B-A3B', 'Qwen3-VL-32B'];
+  const F1 = {
+    all:    [.391, .383, .513, .492, .364, .235],
+    adopt:  [.710, .758, .721, .790, .501, .092],
+    modify: [.333, .218, .582, .434, .305, .337],
+    reject: [.129, .172, .235, .250, .285, .274],
+  };
+  const BASE = { all: .265, adopt: .794, modify: 0, reject: 0 };
+  const SUB = { all: 'MACRO F1 OVER ADOPT, MODIFY, REJECT', adopt: 'F1 ON OUTPUTS PEOPLE ADOPTED', modify: 'F1 ON OUTPUTS PEOPLE MODIFIED', reject: 'F1 ON OUTPUTS PEOPLE REJECTED' };
+  const BX = 230, BW = 330, ROW0 = 106, ROWH = 38, AXY = ROW0 + 6 * ROWH - 4;
+  const sx = v => BX + v * BW;
+
+  // static: right-hand panels and axes
+  let s = '';
+  s += T(40, 48, 'FORECASTING · CAN A MODEL CALL THE RESPONSE?', 'ink big');
+  MODELS.forEach((m, i) => { s += T(40, ROW0 + i * ROWH + 12, m.toUpperCase(), 'ink'); });
+  s += `<path d="M${BX},${AXY}H${BX + BW}" class="st2"></path>`;
+  [0, .25, .5, .75, 1].forEach(v => { s += `<path d="M${f2(sx(v))},${AXY}v5" class="st2"></path>` + T(sx(v), AXY + 18, v ? String(v) : '0', 'mid'); });
+  s += T(BX + BW, AXY + 34, 'F1 · HIGHER IS BETTER', 'end');
+  s += `<path d="M600,30V400" class="stf"></path>`;
+  // top right: favourite labels
+  const PX0 = 770, PW = 240, px = v => PX0 + v / 100 * PW;
+  s += T(640, 48, 'FAVOURITE LABELS · SHARE OF FORECASTS', 'ink big');
+  const pair = (y, title, model, people) => {
+    let r = T(640, y, title, 'ink');
+    r += T(640, y + 21, 'MODEL SAID') + `<rect x="${PX0}" y="${y + 10}" width="${f2(px(model) - PX0)}" height="14" class="fi"></rect>` + T(px(model) + 6, y + 21, `${model}%`, 'ink');
+    r += T(640, y + 41, 'PEOPLE DID') + `<rect x="${PX0}" y="${y + 30}" width="${f2(px(people) - PX0)}" height="14" class="st" style="fill:url(#hatch)"></rect>` + T(px(people) + 6, y + 41, `${people}%`);
+    return r;
+  };
+  s += pair(82, 'GEMINI 3.8 FLASH · "ADOPT"', 83.8, 65.9);
+  s += pair(152, 'QWEN3-VL-32B · "MODIFY"', 87.3, 19.1);
+  s += `<path d="M${PX0},214H${PX0 + PW}" class="st2"></path>`;
+  [0, 50, 100].forEach(v => { s += `<path d="M${f2(px(v))},214v5" class="st2"></path>` + T(px(v), 232, `${v}%`, 'mid'); });
+  // bottom right: ratings
+  const RX0 = 700, RW = 320, rx = v => RX0 + (v - 1) / 4 * RW;
+  s += `<path d="M620,254H1080" class="stf"></path>`;
+  s += T(640, 280, 'RATINGS · GEMINI 3.1 PRO, COLLABORATION, VIDEO', 'ink big');
+  const rrow = (y, truth, pred) => {
+    let r = T(640, y + 4, `RATED ${truth}`, 'ink');
+    if (Math.abs(rx(pred) - rx(truth)) > 14) r += `<path d="${arrow(rx(truth) + 8, y, rx(pred) - 8, y, 6)}" class="sta"></path>`;
+    r += `<circle cx="${f2(rx(pred))}" cy="${y}" r="3.5" class="fa"></circle>` + T(rx(pred), y - 10, `PREDICTED ${pred.toFixed(2)}`, 'acc mid halo');
+    r += `<circle cx="${f2(rx(truth))}" cy="${y}" r="6" class="st"></circle>`;
+    return r;
+  };
+  s += rrow(318, 1, 4.83) + rrow(358, 5, 4.95);
+  s += `<path d="M${RX0},384H${RX0 + RW}" class="st2"></path>`;
+  [1, 2, 3, 4, 5].forEach(v => { s += `<path d="M${f2(rx(v))},384v5" class="st2"></path>` + T(rx(v), 402, String(v), 'mid'); });
+  s += T(640, 402, 'RATING');
+  document.getElementById('figStatic2').innerHTML = s;
+
+  // dynamic: the F1 bars ease to the chosen label
+  let mode = 'all', cur = F1.all.slice(), base = BASE.all;
+  const dyn = document.getElementById('figDyn2'), readout = document.getElementById('readout2');
+  const step = dt => { const k = 1 - Math.exp(-dt * 9); cur = cur.map((v, i) => v + (F1[mode][i] - v) * k); base += (BASE[mode] - base) * k; };
+  const render = () => {
+    let r = T(40, 66, SUB[mode]);
+    const accent = mode === 'reject';
+    cur.forEach((v, i) => {
+      const y = ROW0 + i * ROWH;
+      r += `<rect x="${BX}" y="${y}" width="${f2(Math.max(0, sx(v) - BX))}" height="16" class="${accent ? 'fa' : 'fi2'}"></rect>`;
+      r += T(sx(v) + 6, y + 12, v.toFixed(3), accent ? 'acc' : 'ink');
+    });
+    r += `<path d="M${f2(sx(base))},${ROW0 - 12}V${AXY}" class="st" stroke-dasharray="4 3"></path>`;
+    const lx = sx(base), left = lx > BX + BW * .62;
+    r += T(left ? lx - 6 : lx + 6, ROW0 - 16, `ALWAYS "ADOPT" · ${base.toFixed(3)}`, `${left ? 'end' : ''} ink halo`);
+    dyn.innerHTML = r;
+    const best = Math.max(...F1[mode]);
+    readout.textContent = `${mode === 'all' ? 'all labels' : mode}: best model ${best.toFixed(3)} · always "adopt" ${BASE[mode].toFixed(3)}`;
+  };
+  const btns = { all: 'btnAll2', adopt: 'btnAdopt2', modify: 'btnModify2', reject: 'btnReject2' };
+  let loop;
+  Object.entries(btns).forEach(([m, id]) => document.getElementById(id).addEventListener('click', () => {
+    mode = m; Object.entries(btns).forEach(([mm, ii]) => document.getElementById(ii).setAttribute('aria-pressed', String(mm === m)));
+    if (loop.still) { cur = F1[m].slice(); base = BASE[m]; }
+    render();
+  }));
+  loop = Kit.runLoop({ step, render }, document.getElementById('fig2'), { presim: 1, presimReduced: 1 });
+})();
+</script>
+</body>
+</html>

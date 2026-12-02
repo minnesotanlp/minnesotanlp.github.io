@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cognitive Burden Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Cognitive Burden Gym</h1>
+      <p class="lede">Estimates mental load from work activity and offers timely relief.</p>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Cognitive Burden Gym emblem: a burden curve climbs over a dashed threshold, a suggestion card appears at the crossing, and the accent path drops lower, the day if the suggestion is taken"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can software tell, minute by minute, that someone's work has become too much, and offer help that actually lightens it?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="A made-up work day scrolls past. Top: events in four tools and incoming messages. Middle: the burden index as recorded, a dashed personal threshold, and, after each suggestion, the lower path the day would take if the suggestion were taken. Bottom: the seven signals that make up the index at this minute.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Send a burst of messages</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the "messages in" lane (or the button) to drop a burst of messages on the person. The interruption signal jumps, the index climbs, and if it stays above the threshold for three minutes a suggestion goes out at the next pause.</span>
+      <span class="what">The day scrolls right to left; the newest minute is at the right. Each tick in the top lanes is something the person did; the grey zig-zag joins them, so every vertical jump is a switch of tool or thread. Filled dots are messages still unanswered. The index in the middle is a smoothed mean of the signals below. The accent line shows the same made-up day as if each suggestion had been taken, using made-up effects. The day, the signals, the threshold and the effects are all invented for the drawing.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/cogburden.js"></script>
+<script>
+(() => {
+  'use strict';
+    // ---- illustrative engine: a made-up workday and a made-up burden index computed on it ----
+    // Every rule and value here is invented for the drawing.
+    const CB = (() => {
+      const W = { S: 1 / 7, O: 1 / 7, R: 1 / 7, I: 1 / 7, K: 1 / 7, F: 1 / 7, L: 1 / 7 };
+      const KEYS = ['S', 'O', 'R', 'I', 'K', 'F', 'L'];
+      const ACT = { S: 'focus', I: 'shield', O: 'triage', R: 'fix', K: 'support', F: 'rest', L: 'triage' };
+      const blScore = n => Math.min(1, Math.log(1 + n) / Math.log(21));
+      const PH = {
+        focus:   { len: [25, 45], own: .6,  sw: .03, inc: .04, rw: .015 },
+        scatter: { len: [14, 26], own: .85, sw: .4,  inc: .2,  rw: .08 },
+        brk:     { len: [27, 36], own: 0,   sw: 0,   inc: .03, rw: 0 },
+      };
+      function World(seed) {
+        const R = Kit.mulberry32(seed);
+        const w = { m: -1, own: [], inc: [], K: [], act: [], pr: [], open: [], lastOwn: -99, lane: 0, th: 0, prOpen: 0, openCount: 0, phase: null, inj: {} };
+        const newPhase = m => {
+          const prev = w.phase ? w.phase.kind : 'focus', r = R();
+          const kind = prev !== 'brk' && prev !== 'start' && r < .18 ? 'brk' : (r < .58 ? 'focus' : 'scatter');
+          const L = PH[kind].len; w.phase = { kind, until: m + L[0] + Math.floor(R() * (L[1] - L[0])) };
+        };
+        w.gen = () => {
+          const m = ++w.m;
+          if (!w.phase || m >= w.phase.until) newPhase(m);
+          const p = PH[w.phase.kind];
+          let nIn = (R() < p.inc ? 1 : 0) + (R() < p.inc * .4 ? 1 : 0) + (w.inj[m] || 0); delete w.inj[m];
+          for (let i = 0; i < nIn; i++) { w.inc.push({ t: m + (i + 1) / (nIn + 1), ansAt: null }); w.openCount++; }
+          if (R() < p.own) {
+            const n = R() < .35 ? 2 : 1;
+            for (let i = 0; i < n; i++) {
+              if (R() < p.sw) { w.lane = Math.floor(R() * 4); if (R() < .5) w.th++; }
+              const e = { t: m + (i + 1) / (n + 1), lane: w.lane, th: w.th, rw: w.lane < 2 && R() < p.rw };
+              w.own.push(e);
+              if (w.lane === 2) { let k = 0; for (const x of w.inc) { if (k >= 4) break; if (x.ansAt == null && x.t < e.t) { x.ansAt = m; w.openCount--; k++; } } }
+              if (w.lane === 3) { if (R() < .1) w.prOpen++; else if (w.prOpen > 0 && R() < .3) w.prOpen--; }
+            }
+            w.lastOwn = m;
+          }
+          w.act[m] = m - w.lastOwn <= 10 ? 1 : 0;
+          w.K[m] = w.phase.kind === 'scatter' ? .3 + .45 * R() : .05 + .25 * R();
+          w.pr[m] = w.prOpen; w.open[m] = w.openCount;
+        };
+        w.prune = keep => {
+          const lim = w.m - keep;
+          w.own = w.own.filter(e => e.t > lim);
+          w.inc = w.inc.filter(e => e.t > lim || e.ansAt == null);
+        };
+        return w;
+      }
+      // mode: 'obs' as recorded, 'acc' every suggestion taken, 'rej' every suggestion read and dismissed.
+      function Branch(w, mode, P) {
+        const b = { mode, B: null, c: null, cont: 0, lastActive: -1e9, above: 0, lastTrig: -1e9, pending: null,
+          prOff: 0, ansT: -1e9, swCutT: -1e9, rwT: -1e9, rwHalfUntil: -1e9, shield: null, digestAt: null,
+          extraIn: [], extraSw: [], hist: [], trig: [], nAct: 0, sumB: 0, aboveMin: 0 };
+        const s = () => P.scale || 1;
+        b.step = m => {
+          if (!w.act[m]) { b.hist.push([m, null]); b.c = null; return; }
+          b.cont = m - b.lastActive > 15 ? 0 : b.cont + (m - b.lastActive); b.lastActive = m;
+          const own30 = w.own.filter(e => e.t > m - 30 && e.t < m + 1);
+          let sw = 0;
+          for (let i = 1; i < own30.length; i++) { const a = own30[i - 1], e = own30[i]; if (e.t > b.swCutT && (a.lane !== e.lane || a.th !== e.th)) sw++; }
+          sw += b.extraSw.filter(x => x > m - 30 && x <= m).length;
+          const unans = w.inc.filter(e => e.t > m - 120 && e.t < m + 1 && e.t > b.ansT && (e.ansAt == null || e.ansAt > m)).length;
+          const prOpen = Math.max(0, w.pr[m] - b.prOff);
+          const rwW = own30.filter(e => e.rw && e.t > b.rwT).reduce((a, e) => a + (e.t < b.rwHalfUntil ? .5 : 1), 0);
+          const sh = b.shield;
+          const inc15 = w.inc.filter(e => e.t > m - 15 && e.t < m + 1 && !(sh && e.t > sh[0] && e.t <= sh[1] + 1)).length + b.extraIn.filter(x => x > m - 15 && x <= m).length;
+          const c = {
+            S: Math.min(1, sw / 6), O: Math.min(1, (prOpen + unans) / 6), R: Math.min(1, 2 * rwW / 4),
+            I: Math.min(1, inc15 / 4), K: w.K[m], F: Math.min(1, b.cont / 110), L: blScore(w.open[m] + w.pr[m]),
+          };
+          let raw = 0; KEYS.forEach(k => { raw += W[k] * c[k]; });
+          b.B = b.B == null ? raw : b.B + .25 * (raw - b.B);
+          b.c = c; b.hist.push([m, b.B]); b.nAct++; b.sumB += b.B; if (b.B >= P.theta) b.aboveMin++;
+          b.above = b.B >= P.theta ? b.above + 1 : 0;
+          if (!b.pending && b.above >= 3 && m - b.lastTrig >= 40) { b.pending = { m, B: b.B }; b.lastTrig = m; }
+          if (b.pending && m > b.pending.m) {
+            const quiet = w.lastOwn < m;
+            if (quiet || m - b.pending.m >= 20) {
+              const dom = KEYS.slice().sort((x, y) => W[y] * c[y] - W[x] * c[x])[0];
+              const g = { m: b.pending.m, at: m, dom, kind: ACT[dom], mid: !quiet };
+              b.trig.push(g); b.pending = null;
+              if (mode !== 'obs') { b.extraIn.push(m); if (g.mid) b.extraSw.push(m); }
+              if (mode === 'acc') {
+                const k = g.kind;
+                if (k === 'triage') { b.prOff += prOpen; b.ansT = m; }
+                if (k === 'fix') { b.rwT = m; b.rwHalfUntil = m + Math.round(40 * s()); }
+                if (k === 'shield') { b.shield = [m, m + Math.round(45 * s())]; b.digestAt = b.shield[1]; }
+                if (k === 'focus') { b.swCutT = m; b.shield = [m, m + Math.round(30 * s())]; b.digestAt = b.shield[1]; }
+                if (k === 'rest') b.cont = s() === 1 ? 0 : Math.round(b.cont / 2);
+              }
+            }
+          }
+          if (b.digestAt != null && m >= b.digestAt) { b.extraIn.push(m); b.digestAt = null; }
+          if (b.extraIn.length > 40) b.extraIn = b.extraIn.filter(x => x > m - 31);
+          if (b.extraSw.length > 40) b.extraSw = b.extraSw.filter(x => x > m - 31);
+        };
+        return b;
+      }
+      return { W, KEYS, ACT, World, Branch };
+    })();
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'cogburden');
+  const clock = m => { const t = 9 * 60 + Math.floor(m); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const KIND = { focus: 'FOCUS', shield: 'SHIELD', triage: 'TRIAGE', fix: 'FIX', support: 'SUPPORT', rest: 'REST' };
+  const NAME = { S: 'SWITCHING', O: 'OPEN LOOPS', R: 'REWORK', I: 'INTERRUPTIONS', K: 'TYPING STRAIN', F: 'NO BREAK', L: 'BACKLOG' };
+  // θ: a made-up threshold taken from the same made-up person's index on an earlier day.
+  const THETA = (() => {
+    const w = CB.World(99), o = CB.Branch(w, 'obs', { theta: 9 });
+    for (let m = 0; m < 480; m++) { w.gen(); o.step(m); }
+    const B = o.hist.filter(h => h[1] != null).map(h => h[1]).sort((a, b) => a - b);
+    return B[Math.floor(B.length * .85)];
+  })();
+  const pathOf = (pts, X, Y) => {           // polyline with gaps at null values
+    let d = '', pen = false;
+    for (const [m, v] of pts) { if (v == null) { pen = false; continue; } d += (pen ? 'L' : 'M') + f2(X(m)) + ',' + f2(Y(v)); pen = true; }
+    return d;
+  };
+
+  // ================= figure 1: the live replay =================
+  (() => {
+    document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+    const X0 = 170, NOWX = 1000, WIN = 120, PX = (NOWX - X0) / WIN, RATE = 2;   // 2 minutes of the day per second
+    const LANES = [['CODING', 66], ['DOCUMENTS', 88], ['CHAT · EMAIL', 110], ['CODE REVIEW', 132]], INY = 160;
+    const PY0 = 400, PH = 170, by = v => PY0 - v * PH, thY = by(THETA);
+    let s = T(40, 36, 'THE REPLAYED DAY · WHAT THE PERSON DID, AND WHAT CAME IN', 'ink big');
+    LANES.forEach(([n, y]) => { s += T(40, y + 4, n) + `<path d="M${X0},${y}H${NOWX}" class="stf" stroke-dasharray="1 5"></path>`; });
+    s += T(40, INY + 4, 'MESSAGES IN', 'ink') + `<path d="M${X0},${INY}H${NOWX}" class="stf" stroke-dasharray="1 5"></path>`;
+    s += `<path d="M${NOWX},48V${PY0 + 6}" class="st2" stroke-dasharray="3 3"></path>` + T(NOWX + 8, 40, 'NOW');
+    s += `<path d="M20,184H1080M20,424H1080" class="stf"></path>`;
+    s += T(40, 208, 'BURDEN INDEX B(t) · AS RECORDED (INK) · IF EACH SUGGESTION IS TAKEN (ACCENT)', 'ink big');
+    s += `<path d="M${X0},${by(0)}H${NOWX}" class="stf"></path>`;
+    s += T(X0 - 10, by(0) + 4, '0', 'end') + T(X0 - 10, by(1) + 4, '1', 'end');
+    s += `<path d="M${X0 - 4},${by(1)}H${X0}" class="stf"></path>`;
+    s += `<path d="M${X0},${f2(thY)}H${NOWX}" class="st2" stroke-dasharray="6 4"></path>`;
+    s += T(40, thY + 4, `θ = ${THETA.toFixed(2)}`, 'ink') + T(40, thY + 18, 'THRESHOLD');
+    s += T(40, 448, 'THE SIGNALS AT NOW · EACH 0 TO 1', 'ink big');
+    s += T(40, 546, 'B(t) IS A SMOOTHED MEAN OF THE SIGNALS · THE LARGEST SIGNAL (ACCENT) PICKS THE KIND OF SUGGESTION');
+    document.getElementById('figStatic').innerHTML = s;
+
+    let S;
+    const reset = () => {
+      const w = CB.World(2026), P = { theta: THETA, scale: 1 };
+      S = { t: 0, w, obs: CB.Branch(w, 'obs', P), acc: CB.Branch(w, 'acc', P), bursts: [] };
+    };
+    const step = dt => {
+      S.t += dt * RATE;
+      while (S.w.m < Math.floor(S.t)) {
+        S.w.gen(); const m = S.w.m; S.obs.step(m); S.acc.step(m);
+        if (m % 60 === 0) { S.w.prune(260); [S.obs, S.acc].forEach(b => { b.hist = b.hist.filter(h => h[0] > m - 200); }); }
+      }
+    };
+    const burst = () => { const m = S.w.m; [[1, 3], [2, 3], [3, 2]].forEach(([d, n]) => { S.w.inj[m + d] = (S.w.inj[m + d] || 0) + n; }); S.bursts.push(m + 1); };
+
+    const dyn = document.getElementById('figDyn');
+    const render = () => {
+      const now = S.t, t0 = now - WIN, x = m => NOWX - (now - m) * PX, inWin = m => m >= t0 && m <= now;
+      let d = '';
+      // own events: zig-zag through the lanes, ticks, rework crosses
+      const own = S.w.own.filter(e => inWin(e.t));
+      d += `<path d="${own.map((e, i) => (i ? 'L' : 'M') + f2(x(e.t)) + ',' + LANES[e.lane][1]).join('')}" class="stf"></path>`;
+      own.forEach(e => {
+        const X = f2(x(e.t)), y = LANES[e.lane][1];
+        d += `<path d="M${X},${y - 6}V${y + 6}" class="st"></path>`;
+        if (e.rw) d += `<path d="M${f2(x(e.t) + 3)},${y - 9}l5,5m0,-5l-5,5" class="st2"></path>`;
+      });
+      // the accepted pass holds messages for a while: show that window in the incoming lane
+      if (S.acc.shield) { const a = Math.max(t0, S.acc.shield[0]), b = Math.min(now, S.acc.shield[1]); if (b > a) {
+        d += `<rect x="${f2(x(a))}" y="${INY - 10}" width="${f2((b - a) * PX)}" height="20" fill="url(#hatch)" opacity=".5"></rect>`;
+        d += T(Math.min(x(a) + 4, NOWX - 96), INY - 14, 'HELD, IF TAKEN', 'acc'); } }
+      S.w.inc.filter(e => inWin(e.t)).forEach(e => {
+        const open = e.ansAt == null || e.ansAt > now;
+        d += `<circle cx="${f2(x(e.t))}" cy="${INY}" r="3.4" class="${open ? 'fi2' : 'fp'}" stroke="var(--ink-2)" stroke-width="1"></circle>`;
+      });
+      S.bursts.filter(inWin).forEach(m => { d += T(x(m), INY + 20, 'BURST', 'mid'); });
+      d += `<rect data-hit="lane" class="hit" x="${X0}" y="${INY - 14}" width="${NOWX - X0}" height="28" fill="transparent"></rect>`;
+      // burden curves
+      const Xb = m => x(m), recPts = S.obs.hist.filter(h => h[0] >= t0 - 1);
+      const first = S.acc.trig.length ? S.acc.trig[0].at : Infinity;
+      const accPts = S.acc.hist.filter(h => h[0] >= Math.max(t0 - 1, first));
+      d += `<path d="${pathOf(accPts, Xb, by)}" class="sta" stroke-width="1.8"></path>`;
+      d += `<path d="${pathOf(recPts, Xb, by)}" class="st" stroke-width="1.4"></path>`;
+      // suggestions (accepted pass): trigger point, delivery line, card
+      let lastEnd = -1e9, lvl = 0;
+      S.acc.trig.forEach(g => {
+        if (g.at < t0 - 30) return;
+        const xt = x(g.m), xa = x(g.at), hb = S.acc.hist.find(h => h[0] === g.m);
+        if (g.m >= t0 && hb && hb[1] != null) d += `<circle cx="${f2(xt)}" cy="${f2(by(hb[1]))}" r="4" class="fa"></circle>`;
+        if (g.at >= t0) {
+          d += `<path d="M${f2(xa)},${by(1) + 4}V${PY0}" class="sta" stroke-dasharray="2 3" stroke-width="1"></path>`;
+          const lbl = `${KIND[g.kind]} · ${g.dom} HIGHEST`, right = xa + 6 + lbl.length * 6.4 > NOWX - 4;
+          const wl = Math.max(lbl.length, 21) * 6.4, lx0 = right ? xa - 6 - wl : xa + 6;
+          lvl = lx0 < lastEnd + 10 ? 1 - lvl : 0; lastEnd = lx0 + wl;
+          const ly = by(1) + 14 + lvl * 32;
+          d += T(right ? xa - 6 : xa + 6, ly, lbl, 'acc halo' + (right ? ' end' : ''));
+          d += T(right ? xa - 6 : xa + 6, ly + 14, 'MODEL WRITES THE TEXT', 'halo' + (right ? ' end' : ''));
+        }
+      });
+      // end labels
+      const lastRec = [...recPts].reverse().find(h => h[1] != null), lastAcc = [...accPts].reverse().find(h => h[1] != null);
+      if (lastRec) {
+        let yr = by(lastRec[1]), ya = lastAcc ? by(lastAcc[1]) : null;
+        if (ya != null && Math.abs(yr - ya) < 13) { if (yr < ya) { yr -= 6; ya += 6; } else { yr += 6; ya -= 6; } }
+        d += T(NOWX + 8, yr + 4, 'RECORDED', 'ink');
+        if (ya != null && lastAcc[0] >= now - 2) d += T(NOWX + 8, ya + 4, 'IF TAKEN', 'acc');
+      }
+      // signals
+      const c = S.obs.c, cw = 146;
+      const dom = c ? CB.KEYS.slice().sort((a, b) => CB.W[b] * c[b] - CB.W[a] * c[a])[0] : null;
+      CB.KEYS.forEach((k, i) => {
+        const x0 = 40 + i * cw, v = c ? c[k] : 0, isDom = k === dom;
+        d += T(x0, 474, `${k} · ${NAME[k]}`, isDom ? 'acc' : 'ink');
+        d += `<rect x="${x0}" y="486" width="120" height="9" class="stf"></rect>`;
+        d += `<rect x="${x0}" y="486" width="${f2(120 * v)}" height="9" class="${isDom ? 'fa' : 'fi2'}"></rect>`;
+        d += T(x0, 514, c ? v.toFixed(2) : 'NO ACTIVITY');
+      });
+      dyn.innerHTML = d;
+      const B = S.obs.B;
+      document.getElementById('readout').textContent = `${clock(now)} · B ${B == null ? '—' : B.toFixed(2)} · minutes above θ so far: ${S.obs.aboveMin} recorded, ${S.acc.aboveMin} if taken`;
+    };
+
+    let speed = 1;
+    const btnFast = document.getElementById('btnFast');
+    btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(10); render(); } });
+    document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(116); render(); });
+    document.getElementById('btnA').addEventListener('click', () => { burst(); if (loop.still) { loop.warm(4); render(); } });
+    dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; burst(); if (loop.still) { loop.warm(4); } render(); });
+
+    reset();
+    const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 116, presimReduced: 116, speed: () => speed });
+  })();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jevolve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>jevolve</h1>
+      <p class="lede">A small calibrated AI judge as a cheap check inside code search.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Exploratory</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="jevolve emblem: a circular arrow for the search loop around a dial whose needle gives the judge's probability, with a tick marking the gate"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can a small AI judge tell a good program from a bad one well enough to replace running the slow tests?</h2>
+    <p>Evolutionary code search, as in AlphaEvolve and its open copy OpenEvolve, has a language model write program after program and keeps the best. Every program must be scored, and the trusted score comes from running hidden tests, which is slow. A judge that answers "is this correct?" with an honest probability would be far cheaper. The question is whether such a judge can save test runs inside the search loop without being fooled.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="A search loop. A mutation model writes programs that pass through visible tests, a judge and hidden tests into an archive of the best program. Below, each program's judge probability is plotted in three rows: programs that fail the visible tests, programs that pass all tests, and programs that pass the visible tests but fail the hidden ones. Three modes can be chosen: gold only, cascade and judge only. All values are made up.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnM0" aria-pressed="false">Gold only</button>
+        <button type="button" id="btnM1" aria-pressed="true">Cascade</button>
+        <button type="button" id="btnM2" aria-pressed="false">Judge only</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch the mode to change which checks a program goes through. Watch the count of slow test runs, and in Judge only, watch for a program that fails the hidden tests becoming "best so far". Click a dot below to see that program.</span>
+      <span class="what">Programs come in three kinds: ones that fail the visible tests, ones that pass everything, and the trap (accent): ones that pass the visible examples but fail the hidden tests, for example by being too slow. Gold only runs the hidden tests on every program. Cascade drops programs that fail the visible tests or score below the judge's gate, then runs hidden tests on the rest. Judge only uses the judge's probability as the score and never runs hidden tests. The bottom strip shows what is at stake: if the judge scores the trap like a correct program, a search that trusts it can keep a wrong program as its best.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/jevolve.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'jevolve');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const MODES = ['GOLD ONLY', 'CASCADE', 'JUDGE ONLY'];
+  const TRACK = 150, VX = 330, JX = 560, HX = 800, AX = 1000, GATE = 0.5, SPEED = 240, EVERY = 1.15;
+  const PX0 = 220, PX1 = 1000, ROWS = { vf: 372, ok: 410, trap: 448 };
+  const px = p => PX0 + p * (PX1 - PX0);
+  const box = (x, y, w, h, t1, t2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="st" fill="var(--paper)"></rect>` + T(x + w / 2, y - 10, t1, 'mid ink') + T(x + w / 2, y + h + 18, t2, 'mid');
+
+  (function buildStatic() {
+    let s = T(30, 32, 'THE SEARCH LOOP · ONE PROGRAM AT A TIME', 'ink big');
+    s += `<path d="M150,${TRACK}H${AX - 50}" class="stf"></path>`;
+    s += `<path d="M${AX},216V252H70V196" class="st2" stroke-dasharray="3 3"></path><path d="M64,204L70,194L76,204" class="st2"></path>` + T(545, 246, 'ARCHIVE FEEDS THE NEXT MUTATION', 'mid');
+    s += `<rect x="30" y="112" width="120" height="76" class="st" fill="var(--paper)"></rect>` + T(90, 146, 'MUTATION', 'mid ink') + T(90, 162, 'MODEL', 'mid ink') + T(90, 102, 'WRITES A PROGRAM', 'mid');
+    s += `<path d="M150,${TRACK}h4" class="st"></path>`;
+    s += T(260, 294, 'REJECTED ↓', 'end');
+    s += `<path d="M270,300H${HX + 70}" class="stf" stroke-dasharray="2 4"></path>`;
+    s += T(30, 334, "WHAT THE JUDGE SAYS · P(CORRECT) FOR EVERY PROGRAM SO FAR (LOGGED IN EVERY MODE)", 'ink big');
+    s += T(PX0 - 12, ROWS.vf + 4, 'FAILS VISIBLE TESTS', 'end') + T(PX0 - 12, ROWS.ok + 4, 'PASSES ALL TESTS', 'end') + T(PX0 - 12, ROWS.trap + 4, 'PASSES VISIBLE, FAILS HIDDEN', 'end acc');
+    s += `<path d="M${PX0},478H${PX1}" class="st2"></path>`;
+    [0, .25, .5, .75, 1].forEach(v => { s += `<path d="M${f2(px(v))},478v5" class="st2"></path>` + T(px(v), 497, v.toFixed(2), 'mid'); });
+    s += `<path d="M${f2(px(GATE))},352V478" class="st2" stroke-dasharray="4 3"></path>` + T(px(GATE) + 6, 360, `CASCADE GATE ${GATE}`);
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, mode = 1;
+  const reset = () => { S = { t: 0, next: 0, k: 0, flying: [], dots: [], gold: 0, n: 0, best: null, trapBest: 0, sel: null }; };
+  function spawn() {
+    const r = mulberry32(31337 + S.k * 7919 + mode * 101);
+    const u = r(), kind = u < .38 ? 'vf' : u < .84 ? 'ok' : 'trap';
+    const g2 = r() + r() - 1;
+    const p = kind === 'vf' ? .05 + .22 * r() : kind === 'ok' ? .69 + .13 * g2 : .5 + .18 * g2;
+    const gold = kind === 'ok' ? 1 : kind === 'trap' ? .7 + .2 * r() : .1 + .3 * r();
+    S.flying.push({ id: S.k, kind, p, gold, x: 168, y: TRACK, drop: 0, stage: 0, fit: null, jy: (r() - .5) * 18 });
+    S.k++;
+  }
+  function arrive(c) {
+    S.n++; S.dots.push({ id: c.id, kind: c.kind, p: c.p, jy: c.jy, gold: c.gold });
+    if (S.dots.length > 70) S.dots.shift();
+    if (!S.best || c.fit > S.best.fit) { S.best = c; if (c.kind === 'trap') S.trapBest++; }
+  }
+  const step = dt => {
+    S.t += dt;
+    if (S.t >= S.next) { spawn(); S.next += EVERY; }
+    S.flying.forEach(c => {
+      if (c.drop) { c.y = Math.min(290, c.y + dt * 300); c.drop += dt; return; }
+      c.x += dt * SPEED;
+      if (c.stage === 0 && c.x >= VX) { c.stage = 1; if (mode === 1 && c.kind === 'vf') { c.drop = 1e-3; S.n++; S.dots.push({ id: c.id, kind: c.kind, p: c.p, jy: c.jy, gold: c.gold }); } }
+      else if (c.stage === 1 && c.x >= JX) { c.stage = 2; if (mode === 1 && c.p < GATE) { c.drop = 1e-3; S.n++; S.dots.push({ id: c.id, kind: c.kind, p: c.p, jy: c.jy, gold: c.gold }); } if (mode === 2) c.fit = c.p; }
+      else if (c.stage === 2 && c.x >= HX) { c.stage = 3; if (mode !== 2) { S.gold++; c.fit = c.gold; } }
+      else if (c.stage === 3 && c.x >= AX - 50) { c.stage = 4; arrive(c); }
+    });
+    S.flying = S.flying.filter(c => c.stage < 4 && !(c.drop && c.drop > 0.9));
+    if (S.dots.length > 70) S.dots.splice(0, S.dots.length - 70);
+  };
+
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  const prog = (c, x, y, big) => {
+    const cls = c.kind === 'trap' ? 'sta' : c.kind === 'vf' ? 'st2' : 'st';
+    let s = `<rect x="${f2(x - 11)}" y="${f2(y - 14)}" width="22" height="28" class="${cls}" fill="var(--paper)"></rect>`;
+    for (let i = 0; i < 4; i++) s += `<path d="M${f2(x - 7)},${f2(y - 8 + i * 6)}h${8 + (i * 5 + c.id) % 6}" class="${cls}" stroke-width=".9"></path>`;
+    if (big != null) s += T(x, y - 20, big, 'mid ' + (c.kind === 'trap' ? 'acc' : 'ink') + ' halo');
+    return s;
+  };
+  function render() {
+    let s = '';
+    const used = { j: mode !== 0, h: mode !== 2 };
+    s += box(VX - 34, 122, 68, 56, 'VISIBLE TESTS', 'CHEAP · A FEW CASES');
+    s += `<g opacity="${used.j ? 1 : .35}">` + box(JX - 34, 122, 68, 56, 'SMALL JUDGE', used.j ? 'GIVES P(CORRECT)' : 'NOT USED') + `</g>`;
+    s += `<g opacity="${used.h ? 1 : .35}">` + box(HX - 34, 122, 68, 56, 'HIDDEN TESTS', used.h ? 'SLOW · MANY INPUTS' : 'SKIPPED') + `</g>`;
+    if (used.h) s += `<rect x="${HX - 34}" y="122" width="68" height="56" fill="url(#hatch)" opacity=".25"></rect>`;
+    s += `<rect x="${AX - 50}" y="84" width="100" height="132" class="st" fill="var(--paper)"></rect>` + T(AX, 74, 'BEST SO FAR', 'mid ink');
+    if (S.best) {
+      s += prog(S.best, AX, 126, null);
+      const b = S.best;
+      s += T(AX, 174, `SCORE ${b.fit.toFixed(2)}`, 'mid ' + (b.kind === 'trap' ? 'acc' : 'ink'));
+      s += T(AX, 194, b.kind === 'trap' ? 'FAILS HIDDEN!' : b.kind === 'ok' ? 'PASSES HIDDEN' : 'FAILS VISIBLE', 'mid ' + (b.kind === 'trap' ? 'acc' : ''));
+    }
+    S.flying.forEach(c => {
+      const lab = c.stage >= 2 && mode === 2 ? `p ${c.p.toFixed(2)}` : c.stage >= 3 && mode !== 2 ? `gold ${c.gold.toFixed(2)}` : c.stage >= 2 && mode === 1 ? `p ${c.p.toFixed(2)}` : null;
+      s += `<g opacity="${c.drop ? f2(Math.max(0, 1 - c.drop * 1.1)) : 1}">` + prog(c, c.x, c.y, lab) + `</g>`;
+    });
+    S.dots.forEach(d => {
+      const on = S.sel === d.id;
+      s += `<circle cx="${f2(px(d.p))}" cy="${f2(ROWS[d.kind] + d.jy * .7)}" r="${on ? 6 : 4}" class="${d.kind === 'trap' ? 'fa' : d.kind === 'vf' ? 'fi2' : 'fi'}" opacity="${d.kind === 'vf' ? .55 : .85}"></circle>`;
+      s += `<circle cx="${f2(px(d.p))}" cy="${f2(ROWS[d.kind] + d.jy * .7)}" r="8" fill="transparent" class="hit" data-d="${d.id}"></circle>`;
+    });
+    const pct = S.n ? Math.round(100 * S.gold / S.n) : 0;
+    s += T(30, 528, `MODE: ${MODES[mode]}`, 'ink big') + T(200, 528, `PROGRAMS SCORED ${S.n}`) + T(400, 528, `HIDDEN-TEST RUNS CHARGED ${S.gold} (${pct}%)`, 'ink') + T(700, 528, `TIMES A TRAP BECAME BEST: ${S.trapBest}`, S.trapBest ? 'acc' : '');
+    s += T(30, 548, 'PROGRAM KINDS, PROBABILITIES AND COUNTS HERE ARE MADE UP');
+    dyn.innerHTML = s;
+    const sd = S.sel != null && S.dots.find(d => d.id === S.sel);
+    readout.textContent = sd
+      ? `program #${sd.id + 1}: judge p = ${sd.p.toFixed(2)} · hidden-test score ${sd.gold.toFixed(2)} · ${sd.kind === 'trap' ? 'passes visible, fails hidden' : sd.kind === 'ok' ? 'passes all tests' : 'fails visible tests'}`
+      : `${MODES[mode].toLowerCase()} · ${S.n} programs · ${S.gold} hidden-test runs`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(30); render(); });
+  const mb = [0, 1, 2].map(i => document.getElementById('btnM' + i));
+  mb.forEach((b, i) => b.addEventListener('click', () => { mode = i; mb.forEach((o, k) => o.setAttribute('aria-pressed', String(k === i))); reset(); loop.warm(30); render(); }));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-d]'); if (!h) return; const id = +h.dataset.d; S.sel = S.sel === id ? null : id; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 30, speed: () => speed });
+})();
+</script>
+</body>
+</html>

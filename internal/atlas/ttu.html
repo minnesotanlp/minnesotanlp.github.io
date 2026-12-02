@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test-Time Utilitarian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Test-Time Utilitarian</h1>
+      <p class="lede">How should an agent spend a fixed token budget while it works?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="TTU emblem: three candidate plans of different length above a fixed budget bar; the chosen plan is marked and takes its share of the bar"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">An AI agent has a fixed budget. How should it decide, in the middle of a task, where to spend it?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/ttu.js"></script>
+<script>
+(() => {
+  'use strict';
+  Kit.bigStone(document.getElementById('bigstone'), 'ttu');
+})();
+</script>
+</body>
+</html>

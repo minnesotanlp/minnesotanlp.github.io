@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-12 Classroom Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI in learning and work</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>K-12 classroom video analysis</h1>
+      <p class="lede">What automated feedback changes in teaching, and what it leaves alone.</p>
+      <div class="facts">
+        <div><span class="label">Team</span><span class="v">Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Exploratory</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="K-12 emblem: a dashboard frame with one accent bar moving up, and three other bars outside the frame that stay where they are"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a dashboard shows teachers one number about their teaching, does the rest of their teaching change too?</h2>
+    <p>Automated feedback for teachers can only show a few things it can measure, like how much of the talk is the teacher's. Studies usually report that the shown number improves. The next question is what happens, in the same classrooms, to the behaviours the dashboard never showed, and where AI could step in.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 460" role="img" aria-label="Left: a teacher dashboard that shows one measure across six lessons. Right: four classroom behaviours, each with its fall value and its spring value; only the one on the dashboard moves much.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Show the next measure</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a behaviour on the right to put it on the dashboard. Watch which rows move between the fall lessons and the spring lessons.</span>
+      <span class="what">Three lessons are recorded in the fall, feedback and coaching follow, then three more in the spring. In this drawing the measure on the dashboard improves and the others barely move: one possible pattern, in which only what is measured changes. The values and the size of each change are invented for the drawing.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/k12-classroom.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, line, rect, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'k12-classroom');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  // behaviours: fall value, good direction, drift when not shown
+  const B = [
+    { name: 'Teacher share of words', fall: .68, dir: -1, drift: -.02 },
+    { name: 'Open questions', fall: .30, dir: 1, drift: .01 },
+    { name: 'Wait time after a question', fall: .36, dir: 1, drift: 0 },
+    { name: 'Uptake of student ideas', fall: .42, dir: 1, drift: -.01 },
+  ];
+  let shown = 0;
+  const spring = i => B[i].fall + (i === shown ? B[i].dir * .15 : B[i].drift);
+  const noise = B.map((_, i) => { const R = mulberry32(50 + i); return Array.from({ length: 6 }, () => (R() - .5) * .04); });
+  const valAt = (i, L) => { // L = lesson position 0..5 (continuous)
+    const k = Math.max(0, Math.min(1, (L - 2.5) / 1.5)), s = k * k * (3 - 2 * k);
+    const j = Math.min(5, Math.round(L));
+    return B[i].fall + (spring(i) - B[i].fall) * s + noise[i][j];
+  };
+
+  // geometry
+  const DX = L => 70 + L * 52, DY = v => 330 - v * 220;      // dashboard plot
+  const RX = v => 650 + v * 390, RY = i => 122 + i * 74;      // behaviour rows
+  let st = '';
+  st += T(40, 44, 'DASHBOARD · WHAT THE TEACHER IS SHOWN', 'ink big');
+  st += T(440, 44, 'CLASSROOM · FOUR BEHAVIOURS, FALL TO SPRING', 'ink big');
+  st += `<path d="${line(410, 30, 410, 440)}" class="stf"></path>`;
+  st += `<path d="${rect(40, 70, 340, 330)}" class="st"></path>`;
+  st += `<path d="${line(60, 340, 360, 340)}" class="st2"></path>`;
+  for (let L = 0; L < 6; L++) st += T(DX(L), 356, 'L' + (L + 1), 'mid');
+  st += `<path d="${line(DX(2.5), 120, DX(2.5), 340)}" class="stf" stroke-dasharray="3 4"></path>` + T(DX(1), 380, 'FALL', 'mid') + T(DX(4), 380, 'SPRING', 'mid') + T(DX(2.5), 396, 'FEEDBACK + COACHING', 'mid');
+  [0, .5, 1].forEach(v => { st += `<path d="${line(RX(v), 92, RX(v), 96)}" class="st2"></path>` + T(RX(v), 88, v.toFixed(1), 'mid'); });
+  st += T(440, 432, 'CLICK A ROW TO PUT IT ON THE DASHBOARD', '');
+  st += `<path d="${line(900, 424, 900, 434)}" class="st2" stroke-width="2"></path>` + T(910, 432, 'FALL') + `<circle cx="972" cy="428" r="4" class="fi2"></circle>` + T(982, 432, 'NOW');
+  document.getElementById('figStatic').innerHTML = st;
+
+  let S;
+  const PER = 12;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > PER + 3) S.t = 0; };
+  const lesson = () => Math.min(5, S.t / PER * 6);
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  const render = () => {
+    const L = lesson();
+    let h = '';
+    // dashboard content
+    h += T(60, 98, B[shown].name.toUpperCase(), 'acc big');
+    h += T(60, 114, B[shown].dir < 0 ? 'LOWER IS THE GOAL' : 'HIGHER IS THE GOAL', '');
+    const pts = []; for (let k = 0; k <= Math.floor(L); k++) pts.push([DX(k), DY(valAt(shown, k))]);
+    if (pts.length > 1) h += `<path d="${Kit.poly(pts)}" class="sta" stroke-width="1.8"></path>`;
+    pts.forEach(([x, y]) => { h += `<circle cx="${f2(x)}" cy="${f2(y)}" r="4" class="fa"></circle>`; });
+    // rows
+    B.forEach((b, i) => {
+      const y = RY(i), on = i === shown, v = valAt(i, L);
+      h += T(440, y + 4, b.name, on ? 'acc big' : 'ink');
+      if (on) h += T(440, y + 20, 'ON THE DASHBOARD', 'acc');
+      h += `<path d="${line(RX(0), y, RX(1), y)}" class="stf"></path>`;
+      h += `<path d="${line(RX(b.fall), y - 9, RX(b.fall), y + 9)}" class="st2" stroke-width="2"></path>`;
+      h += `<path d="${line(RX(b.fall), y, RX(v), y)}" class="${on ? 'sta' : 'st2'}" stroke-width="${on ? 2.4 : 1.4}"></path>`;
+      h += `<circle cx="${f2(RX(v))}" cy="${y}" r="${on ? 5 : 4}" class="${on ? 'fa' : 'fi2'}"></circle>`;
+      const d = v - b.fall;
+      if (L > 3) h += T(RX(Math.max(v, b.fall)) + 12, y + 4, (d >= 0 ? '+' : '') + d.toFixed(2), on ? 'acc halo' : 'halo');
+      h += `<rect x="430" y="${y - 22}" width="630" height="48" fill="var(--ink)" fill-opacity="0" class="hit" data-hit="${i}"></rect>`;
+    });
+    dyn.innerHTML = h;
+    readout.textContent = `lesson ${Math.floor(L) + 1} of 6 (${L < 2.6 ? 'fall' : 'spring'}) · dashboard shows: ${B[shown].name.toLowerCase()}`;
+  };
+
+  const pick = i => { shown = i; S.t = 0; if (loop.still) loop.warm(PER); render(); };
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; pick(+h.dataset.hit); });
+  document.getElementById('btnA').addEventListener('click', () => pick((shown + 1) % B.length));
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { shown = 0; reset(); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 10, presimReduced: 12, speed: () => speed });
+})();
+</script>
+</body>
+</html>
