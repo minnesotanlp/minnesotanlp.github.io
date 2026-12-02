@@ -40,8 +40,9 @@ main{flex:1;}
 
 /* portal */
 .tabs{background:#fff;border-bottom:1px solid var(--line);}
-.tabs .wrap{display:flex;gap:4px;}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px 11px;font-size:15px;color:var(--mute);cursor:pointer;}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.tabs .wrap::-webkit-scrollbar{display:none;}
+.tabs button{flex:none;white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px 11px;font-size:15px;color:var(--mute);cursor:pointer;}
 .tabs button.on{color:var(--maroon);border-bottom-color:var(--maroon);font-weight:600;}
 .tabs button:hover{color:var(--maroon);}
 .panel{padding:28px 0 48px;}
@@ -116,7 +117,9 @@ footer.site .wrap{padding:16px 24px;}
 
 <footer class="site"><div class="wrap">Minnesota NLP · Computer Science &amp; Engineering, University of Minnesota</div></footer>
 
+<script src="intern-api.js"></script>
 <script src="reviews.js"></script>
+<script src="compute.js"></script>
 <script>
 /*
  * The portal content is AES-GCM encrypted in content.enc.json.
@@ -176,12 +179,13 @@ footer.site .wrap{padding:16px 24px;}
       panels.appendChild(sec);
     });
     addAtlasTab(bar, panels);
+    addComputeTab(bar, panels);
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
     $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
     MNLP.enhance(panels);
     const want = location.hash.slice(1);
-    show(sections.some(s => s.dataset.tab === want) || want === "atlas" ? want : (sections[0] && sections[0].dataset.tab));
+    show(sections.some(s => s.dataset.tab === want) || want === "atlas" || want === "compute" ? want : (sections[0] && sections[0].dataset.tab));
   }
 
   // The lab atlas (internal/atlas/) is its own set of pages, not part of the encrypted content.
@@ -195,6 +199,17 @@ footer.site .wrap{padding:16px 24px;}
     const sec = document.createElement("section");
     sec.dataset.tab = "atlas"; sec.className = "panel atlas-panel"; sec.id = "tab-atlas";
     sec.innerHTML = '<iframe id="atlasframe" title="Lab atlas" style="width:min(1600px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%);border:0;display:block;min-height:70vh;background:var(--bg)"></iframe>';
+    panels.appendChild(sec);
+  }
+  // Compute: GPU servers and storage, Lab Ops and AI Credits (internal/compute.js), right after Atlas.
+  function addComputeTab(bar, panels){
+    const b = document.createElement("button");
+    b.type = "button"; b.role = "tab"; b.dataset.tab = "compute"; b.textContent = "Compute";
+    b.onclick = () => { location.hash = "compute"; show("compute"); };
+    const atlas = [...bar.children].find(x => x.dataset.tab === "atlas");
+    if (atlas) atlas.after(b); else bar.appendChild(b);
+    const sec = document.createElement("section");
+    sec.dataset.tab = "compute"; sec.className = "panel"; sec.id = "tab-compute";
     panels.appendChild(sec);
   }
   function fitAtlas(){
@@ -217,6 +232,7 @@ footer.site .wrap{padding:16px 24px;}
     document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
     document.querySelectorAll("#panels > section").forEach(s => s.hidden = s.dataset.tab !== id);
     if (id === "atlas") openAtlas();
+    if (id === "compute") MNLPCompute.start($("tab-compute"));
   }
 
   window.addEventListener("hashchange", () => { if (!$("portal").hidden) show(location.hash.slice(1)); });

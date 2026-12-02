@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twenty Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+.wanted { border: 1.5px dashed var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 16px 20px; }
+.wanted h2 { margin: 0 0 6px; font: 400 22px/1.2 var(--font-display); }
+.wanted ol { margin: 8px 0 10px; }
+.wanted p { margin: 6px 0; }
+.facts .v.want { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Twenty Questions</h1>
+      <p class="lede">Ask the fewest questions to decide well when the context is in pieces.</p>
+      <div class="people" aria-label="People"><span class="pp" title="PI"><img src="people/dongyeop-kang.jpg" alt="" loading="lazy"><span>Dongyeop Kang</span></span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v want">Wanted</span><span class="s">talk to DK</span></div>
+        <div><span class="label">Team</span><span class="v">Dongyeop Kang</span><span class="s">PI</span></div>
+        <div><span class="label">Status</span><span class="v">New idea</span><span class="s">reading list and a first plan below</span></div>
+        <div><span class="label">Try it on</span><span class="v">20 Questions with split clues</span><span class="s">also MediQ, RAMDocs, QuestBench</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Twenty Questions emblem: a grid of candidates being halved, with a question mark"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">A model holds scattered, partly conflicting pieces of information. Which questions should it ask, and in what order, to reach a good decision fast?</h2>
+    <p>Agents often decide from partial, scattered or conflicting evidence, and they tend to answer too early instead of asking. Methods based on expected information gain can pick one good question, but they assume a clean, single context. This project asks how a model should put together a set of questions, to the user, to its sources or to itself, when the evidence it starts from is fragmented, and how close it can get to the best possible number of questions.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 430" role="img" aria-label="Sixteen candidate answers in a grid. Three scattered clues sit on the left. A good question removes half of the candidates, a narrow one removes one, and a conflicting clue brings ruled-out candidates back. The readout compares questions asked with the best possible, four."></svg>
+      </div>
+      <div class="controls">
+        <button type="button" data-c="good" aria-pressed="false">Ask a good question</button>
+        <button type="button" data-c="narrow" aria-pressed="false">Ask a narrow question</button>
+        <button type="button" data-c="conflict" aria-pressed="false">Add a conflicting clue</button>
+        <button type="button" data-c="reset" aria-pressed="false">Start over</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Ask questions until one candidate is left. Try narrow questions, or add a clue that conflicts.</span>
+      <span class="what">Sixteen candidates need at least four yes/no questions (log₂ 16). Scattered or conflicting clues push a model further from that bound. The project asks how a model should compose its questions so it stays close to it.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How it works</p>
+    <ol>
+      <li>Turn the fragments into explicit hypotheses, each with the clues for and against it, weighted by how reliable each clue is.</li>
+      <li>Score questions by how much they would change the decision, not just the uncertainty; choose sets of questions, not only the next one.</li>
+      <li>One action space: ask the user, read another fragment, or commit. Stop when one more question is worth less than its cost.</li>
+      <li>Train the policy on question pairs ranked by information gain (preference optimization or RL).</li>
+      <li>Measure questions used against the bound (log₂ of the number of candidates) and whether the model&#x27;s beliefs are calibrated.</li>
+    </ol>
+    <p><b>What exists now.</b> A reading list and a first plan (below). No code yet.</p>
+  </section>
+
+  <section class="col" aria-labelledby="want">
+    <div class="wanted">
+      <p class="label acc" id="want">Lead wanted</p>
+      <h2>Want to take this on?</h2>
+      <p>Open questions a new lead could start from:</p>
+      <ol>
+        <li>How far are today&#x27;s models from the best possible number of questions, and does the gap grow as the context is split into more pieces or gets more conflicting?</li>
+        <li>When is a planned set of questions better than one at a time, and when is it better to ask a source than the user?</li>
+        <li>Can a model learn to aim its questions at the contradictions that matter for the decision?</li>
+      </ol>
+      <p>Send DK a one-page plan (which question first, and how you would test it), and a small demo if you have one.</p>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <details class="more"><summary class="label" id="src">Sources</summary>
+    <ul class="sources">
+      <li><span class="k">Paper</span> · <a href="https://aclanthology.org/P18-1255/" target="_blank" rel="noopener">Rao &amp; Daumé III, ACL 2018. Learning to Ask Good Questions (expected value of perfect information)</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2310.01468" target="_blank" rel="noopener">Zhang, Lu, Jaitly, 2023. Probing multi-turn planning via 20 Questions games</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2402.03271" target="_blank" rel="noopener">Hu et al., NeurIPS 2024. Uncertainty of Thoughts: information-seeking with planning</a></li>
+      <li><span class="k">Paper</span> · <a href="https://aclanthology.org/2024.findings-emnlp.291" target="_blank" rel="noopener">Mazzaccara, Testoni, Bernardi, EMNLP Findings 2024. Learning to ask informative questions with EIG and DPO</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2502.04485" target="_blank" rel="noopener">Kobalczyk et al., ICLR 2025. Active task disambiguation as Bayesian experimental design</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2508.21184" target="_blank" rel="noopener">Choudhury et al., 2025. BED-LLM: information gathering with Bayesian experimental design</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2503.22674" target="_blank" rel="noopener">Li, Kim, Wang, NeurIPS D&amp;B 2025. QuestBench: asking the right question in reasoning tasks</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2505.06120" target="_blank" rel="noopener">Laban et al., 2025. LLMs get lost in multi-turn conversation (sharded context)</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2603.05909" target="_blank" rel="noopener">Taranukhin et al., 2026. InfoGatherer: evidence retrieval plus strategic questions</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2406.00922" target="_blank" rel="noopener">MediQ, 2024. Clinical decisions from partial information</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2504.13079" target="_blank" rel="noopener">RAMDocs, 2025. Retrieval with conflicting evidence</a></li>
+    </ul>
+  </details></section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/twenty-questions.js"></script>
+<script>
+Kit.bigStone(document.getElementById('bigstone'), 'twenty-questions');
+
+(() => {
+  'use strict';
+  const { T } = Kit;
+  const N = 16, SECRET = 11;
+  const NAMES = ['KETTLE','SPOON','LAMP','FORK','CHAIR','PAN','CLOCK','MUG','KEY','BOWL','RADIO','WHISK','VASE','SCALE','TOASTER','JAR'];
+  const svg = document.getElementById('fig'), out = document.getElementById('readout');
+  let alive, asked, clues, doubt;
+  const reset = () => { alive = new Set([...Array(N).keys()]); asked = 0; doubt = new Set(); clues = ['SOMEONE SAID: KEPT IN A KITCHEN', 'A NOTE: MADE OF METAL', 'A PHOTO: SMALLER THAN A BREADBOX']; };
+  function draw() {
+    let h = T(40, 40, 'SCATTERED CLUES', 'ink big') + T(470, 40, 'CANDIDATES STILL POSSIBLE', 'ink big');
+    clues.forEach((c, i) => { h += `<rect x="40" y="${70 + i * 64}" width="370" height="44" class="${i > 2 ? 'sta' : 'st2'}" fill="var(--paper)"></rect>` + T(56, 97 + i * 64, c, i > 2 ? 'acc' : 'ink'); });
+    for (let i = 0; i < N; i++) {
+      const x = 470 + (i % 4) * 150, y = 70 + Math.floor(i / 4) * 80, on = alive.has(i), dz = doubt.has(i);
+      h += `<rect x="${x}" y="${y}" width="132" height="58" ${on ? (dz ? 'class="sta" fill="var(--accent-soft)"' : 'class="st" fill="var(--paper)"') : 'class="stf" fill="none" stroke-dasharray="3 3"'}></rect>`;
+      h += T(x + 66, y + 34, NAMES[i], 'mid ' + (on ? (dz ? 'acc' : 'ink') : ''));
+    }
+    svg.innerHTML = h;
+    const left = alive.size, done = left === 1;
+    out.textContent = `${left} of ${N} left · ${asked} question${asked === 1 ? '' : 's'} asked · best possible: 4${done ? (asked <= 4 ? ' · found it at the bound' : ` · found it, ${asked - 4} over the bound`) : ''}`;
+  }
+  function act(c) {
+    if (c === 'reset') reset();
+    else if (c === 'good' && alive.size > 1) { const a = [...alive].sort((x, y) => x - y), half = a.slice(0, Math.ceil(a.length / 2)); const keep = half.includes(SECRET) ? half : a.slice(half.length); alive = new Set(keep); asked++; }
+    else if (c === 'narrow' && alive.size > 1) { const g = [...alive].find(i => i !== SECRET); alive.delete(g); asked++; }
+    else if (c === 'conflict' && clues.length < 4) { clues.push('LATER: IT MAY BE ELECTRIC'); for (const i of [2, 10, 14, 6]) if (!alive.has(i)) { alive.add(i); doubt.add(i); } }
+    draw();
+  }
+  document.querySelectorAll('.controls button').forEach(b => b.addEventListener('click', () => act(b.dataset.c)));
+  reset(); draw();
+})();
+
+</script>
+</body>
+</html>

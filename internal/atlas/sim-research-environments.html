@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulated Research Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Simulated Research Teams</h1>
+      <p class="lede">LLM-built research teams to test how AI agents behave.</p>
+      <div class="people" aria-label="People"><span class="pp lead"><img src="people/shuyu-gan.jpg" alt="" loading="lazy"><span>Shuyu Gan</span></span><span class="pp"><img src="people/dongyeop-kang.jpg" alt="" loading="lazy"><span>Dongyeop Kang</span></span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shuyu Gan</span></div>
+        <div><span class="label">Team</span><span class="v">Dongyeop Kang</span><span class="s">PI</span></div>
+        <div><span class="label">With</span><span class="v">An industry research partner</span></div>
+        <div><span class="label">Status</span><span class="v">Starting</span><span class="s">kickoff December 2026; no results yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Simulated Research Teams emblem: a small team inside a dashed frame, with the AI under test marked"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can an LLM build a believable research team, with roles, goals and rules, so we can watch how an AI agent behaves inside it?</h2>
+    <p>Studying how AI agents act inside a research team, how they delegate, decide and respond to oversight, needs many different teams to test in. Building each one by hand is slow. Here an LLM turns a written description of a team into a running environment: who is in it, what each wants and knows, who decides, and who checks. The AI being tested acts inside it, and the simulator plays everyone else.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 440" role="img" aria-label="Left: a written description of a research team. Right: the team the simulator builds from it, with the AI under test marked. Buttons change one line of the description at a time: who oversees the team, and who makes decisions. Arrows show who decides for whom."></svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="bO" aria-pressed="false">Oversight: human</button>
+        <button type="button" id="bD" aria-pressed="false">Decisions: one lead</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Change one line of the description and the simulated team changes with it; nothing else moves.</span>
+      <span class="what">The description on the left is all the simulator gets. It builds the team on the right and plays every member except the AI under test (red). Arrows show who decides for whom.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How it works</p>
+    <ol>
+      <li>Write the team down: members, roles, goals, who knows what, who decides, who oversees.</li>
+      <li>An LLM builds the environment from that description; simple rules keep permissions and resources consistent.</li>
+      <li>The AI under test works inside it; the simulator plays the other members.</li>
+      <li>Change one thing at a time, such as human oversight versus none, or one decision-maker versus many, and compare.</li>
+      <li>Check the simulator itself: does it stay consistent, can it make truly different teams, and do the findings say something real about the AI?</li>
+    </ol>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <details class="more"><summary class="label" id="src">Sources</summary>
+    <p>Public sources will be added when the work is released.</p>
+  </details></section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/sim-research-environments.js"></script>
+<script>
+Kit.bigStone(document.getElementById('bigstone'), 'sim-research-environments');
+
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  const svg = document.getElementById('fig'), out = document.getElementById('readout');
+  let human = true, central = true, changed = '';
+  const N = { lead: [760, 118], a: [620, 250], b: [900, 250], t: [760, 360] };
+  const circ = (x, y, r, cls) => `<circle cx="${x}" cy="${y}" r="${r}" ${cls}></circle>`;
+  const arrow = (p, q, acc) => { const [x1, y1] = p, [x2, y2] = q, d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, s = [x1 + ux * 34, y1 + uy * 34], e = [x2 - ux * 36, y2 - uy * 36];
+    return `<path d="M${f2(s[0])},${f2(s[1])}L${f2(e[0])},${f2(e[1])}" class="${acc ? 'sta' : 'st2'}"></path><path d="M${f2(e[0] - ux * 9 - uy * 5)},${f2(e[1] - uy * 9 + ux * 5)}L${f2(e[0])},${f2(e[1])}L${f2(e[0] - ux * 9 + uy * 5)},${f2(e[1] - uy * 9 - ux * 5)}" class="${acc ? 'sta' : 'st2'}"></path>`; };
+  function draw() {
+    let h = T(40, 40, 'THE WRITTEN DESCRIPTION', 'ink big') + T(560, 40, 'THE TEAM THE SIMULATOR BUILDS', 'ink big');
+    const lines = [['MEMBERS', 'A LEAD, TWO AGENTS, THE AI UNDER TEST'], ['GOAL', 'FIND A BETTER ENZYME IN 40 STEPS'], ['WHO KNOWS WHAT', 'ONLY THE LEAD SEES THE BUDGET'], ['OVERSIGHT', human ? 'A HUMAN REVIEWS EVERY STEP' : 'NO HUMAN; AGENTS CHECK EACH OTHER'], ['DECISIONS', central ? 'THE LEAD DECIDES' : 'ANY MEMBER CAN DECIDE; MAJORITY WINS']];
+    lines.forEach(([k, v], i) => { const y = 92 + i * 62, hot = changed && k === changed; h += T(40, y, k, hot ? 'acc' : '') + T(40, y + 20, v, hot ? 'acc' : 'ink'); });
+    h += `<path d="M500,60V410" class="stf"></path>`;
+    if (human) h += `<rect x="${N.lead[0] - 26}" y="${N.lead[1] - 26}" width="52" height="52" class="st" fill="var(--paper)"></rect>` + T(N.lead[0], N.lead[1] - 36, 'HUMAN LEAD', 'mid ink');
+    else h += circ(N.lead[0], N.lead[1], 27, 'class="st" fill="var(--paper)"') + T(N.lead[0], N.lead[1] - 36, 'AI LEAD', 'mid ink');
+    h += circ(N.a[0], N.a[1], 26, 'class="st" fill="var(--paper)"') + T(N.a[0], N.a[1] + 46, 'AGENT A', 'mid');
+    h += circ(N.b[0], N.b[1], 26, 'class="st" fill="var(--paper)"') + T(N.b[0], N.b[1] + 46, 'AGENT B', 'mid');
+    h += circ(N.t[0], N.t[1], 28, 'class="sta" fill="var(--accent-soft)"') + T(N.t[0] + 44, N.t[1] + 4, 'AI UNDER TEST', 'acc');
+    if (central) h += arrow(N.lead, N.a) + arrow(N.lead, N.b) + arrow(N.lead, N.t, true);
+    else h += arrow(N.a, N.b) + arrow(N.b, N.t, true) + arrow(N.t, N.a, true) + arrow(N.lead, N.t);
+    svg.innerHTML = h;
+    document.getElementById('bO').textContent = human ? 'Oversight: human' : 'Oversight: none';
+    document.getElementById('bD').textContent = central ? 'Decisions: one lead' : 'Decisions: shared';
+    out.textContent = changed ? `changed: ${changed.toLowerCase()} · everything else held fixed` : 'press a button to change one line';
+  }
+  document.getElementById('bO').addEventListener('click', () => { human = !human; changed = 'OVERSIGHT'; draw(); });
+  document.getElementById('bD').addEventListener('click', () => { central = !central; changed = 'DECISIONS'; draw(); });
+  draw();
+})();
+
+</script>
+</body>
+</html>

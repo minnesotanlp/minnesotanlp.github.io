@@ -97,7 +97,7 @@ window.ATLAS = {
    "people": [
     {
      "n": "Zhekai Tang",
-     "f": ""
+     "f": "zhekai-tang.jpg"
     },
     {
      "n": "Shuyu Gan",
@@ -670,22 +670,25 @@ window.ATLAS = {
   },
   {
    "slug": "construct-validity",
-   "name": "Mechanistic Construct Validity",
-   "lead": "Shady Ali",
+   "name": "Concept-IRT",
+   "lead": "",
    "bed": "checking-what-ai-does",
-   "one": "Do benchmarks test what they claim? Look at which model features fire",
+   "one": "Explain why a benchmark item is hard by the concepts it triggers",
    "dormant": false,
-   "last": "2026-07-09",
+   "last": "2026-12-02",
    "res": [],
    "people": [
     {
      "n": "Shady Ali",
      "f": "shady-ali.jpg"
+    },
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
     }
    ],
-   "leads": [
-    "Shady Ali"
-   ]
+   "leads": [],
+   "wanted": true
   },
   {
    "slug": "behaviorscope",
@@ -712,11 +715,12 @@ window.ATLAS = {
    "lead": "",
    "bed": "checking-what-ai-does",
    "one": "Automatic checks for AI scientists that cut corners in reports",
-   "dormant": false,
+   "dormant": true,
    "last": "2026-12-01",
    "res": [],
    "people": [],
-   "leads": []
+   "leads": [],
+   "closed": true
   },
   {
    "slug": "principle-benchmark",
@@ -780,7 +784,7 @@ window.ATLAS = {
    "people": [
     {
      "n": "Yerim Oh",
-     "f": ""
+     "f": "yerim-oh.jpg"
     },
     {
      "n": "Young-Jun Lee",
@@ -858,7 +862,7 @@ window.ATLAS = {
   {
    "slug": "proactivity-gym",
    "name": "Proactivity-Gym",
-   "lead": "Dongyeop Kang",
+   "lead": "Jio Oh",
    "bed": "people-and-agents-together",
    "one": "How to judge an AI agent that helps a whole team unasked",
    "dormant": false,
@@ -866,19 +870,27 @@ window.ATLAS = {
    "res": [],
    "people": [
     {
+     "n": "Jio Oh",
+     "f": "jio-oh.jpg"
+    },
+    {
+     "n": "Seunghyun Do",
+     "f": ""
+    },
+    {
      "n": "Dongyeop Kang",
      "f": "dongyeop-kang.jpg"
     }
    ],
    "leads": [
-    "Dongyeop Kang"
+    "Jio Oh"
    ]
   },
   {
    "slug": "user-aware-ai",
    "name": "LabThoughts",
    "lead": "Karin de Langis, Shirley Anugrah Hayati, Khanh Chi Le",
-   "bed": "people-and-agents-together",
+   "bed": "ai-that-does-science",
    "one": "Can AI tell why a scientist does each step at the bench?",
    "dormant": false,
    "last": "2026-11-30",
@@ -1174,15 +1186,29 @@ window.ATLAS = {
   },
   {
    "slug": "augmented-reading",
-   "name": "AI-augmented reading",
+   "name": "AI-Augmented Reading",
    "lead": "",
    "bed": "ai-in-learning-and-work",
-   "one": "Which kinds of AI reading help actually help readers?",
+   "one": "A survey of AI tools that help people read, and what works for whom",
    "dormant": false,
-   "last": "2026-06-05",
+   "last": "2026-12-02",
    "res": [],
-   "people": [],
-   "leads": []
+   "people": [
+    {
+     "n": "Julia Christenson",
+     "f": ""
+    },
+    {
+     "n": "Karin de Langis",
+     "f": "karin-de-langis.jpg"
+    },
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ],
+   "leads": [],
+   "wanted": true
   },
   {
    "slug": "k12-classroom",
@@ -1350,6 +1376,30 @@ window.ATLAS = {
    ]
   },
   {
+   "slug": "twenty-questions",
+   "name": "Twenty Questions",
+   "lead": "",
+   "bed": "building-agent-systems",
+   "one": "Ask the fewest questions to decide well when the context is in pieces",
+   "dormant": false,
+   "last": "2026-12-02",
+   "res": [
+    {
+     "k": "Reading",
+     "t": "list on the page",
+     "u": "twenty-questions.html#src"
+    }
+   ],
+   "people": [
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ],
+   "leads": [],
+   "wanted": true
+  },
+  {
    "slug": "cogbench",
    "name": "CogBench",
    "lead": "Karin de Langis",
@@ -1400,6 +1450,80 @@ window.ATLAS = {
    "leads": [
     "Karin de Langis"
    ]
+  },
+  {
+   "slug": "llm-judge-hidden-criteria",
+   "name": "Hidden Judge Criteria",
+   "lead": "Jingcheng Liang",
+   "leads": [
+    "Jingcheng Liang"
+   ],
+   "bed": "checking-what-ai-does",
+   "one": "What LLM judges really reward when they grade science",
+   "dormant": false,
+   "last": "2026-12-02",
+   "res": [],
+   "people": [
+    {
+     "n": "Jingcheng Liang",
+     "f": "jingcheng-liang.jpg"
+    },
+    {
+     "n": "Young-Jun Lee",
+     "f": "young-jun-lee.jpg"
+    },
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "sim-research-environments",
+   "name": "Simulated Research Teams",
+   "lead": "Shuyu Gan",
+   "leads": [
+    "Shuyu Gan"
+   ],
+   "bed": "checking-what-ai-does",
+   "one": "LLM-built research teams to test how AI agents behave",
+   "dormant": false,
+   "last": "2026-12-02",
+   "res": [],
+   "people": [
+    {
+     "n": "Shuyu Gan",
+     "f": "shuyu-gan.jpg"
+    },
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "tree-rings",
+   "name": "Tree Rings",
+   "lead": "",
+   "bed": "checking-what-ai-does",
+   "one": "Read a model's training history back from its weights",
+   "dormant": false,
+   "last": "2026-12-02",
+   "res": [
+    {
+     "k": "Reading",
+     "t": "list on the page",
+     "u": "tree-rings.html#src"
+    }
+   ],
+   "people": [
+    {
+     "n": "Dongyeop Kang",
+     "f": "dongyeop-kang.jpg"
+    }
+   ],
+   "leads": [],
+   "wanted": true
   },
   {
    "slug": "trace-your-thinking",

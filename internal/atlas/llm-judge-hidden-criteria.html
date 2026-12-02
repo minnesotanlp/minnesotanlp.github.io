@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hidden Judge Criteria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Hidden Judge Criteria</h1>
+      <p class="lede">What LLM judges really reward when they grade science.</p>
+      <div class="people" aria-label="People"><span class="pp lead"><img src="people/jingcheng-liang.jpg" alt="" loading="lazy"><span>Jingcheng Liang</span></span><span class="pp"><img src="people/young-jun-lee.jpg" alt="" loading="lazy"><span>Young-Jun Lee</span></span><span class="pp"><img src="people/dongyeop-kang.jpg" alt="" loading="lazy"><span>Dongyeop Kang</span></span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Jingcheng Liang</span></div>
+        <div><span class="label">Team</span><span class="v">Young-Jun Lee, Dongyeop Kang</span><span class="s">mentor; PI</span></div>
+        <div><span class="label">With</span><span class="v">An industry research partner</span></div>
+        <div><span class="label">Status</span><span class="v">Starting</span><span class="s">kickoff December 2026; no results yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Hidden Judge Criteria emblem: a rubric card with one dashed line nobody wrote down, and a magnifier over the work"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">An LLM judge is handed a rubric and grades a research proposal. Does it grade by the rubric, or by something else?</h2>
+    <p>LLM judges now score scientific and safety-related work: research proposals, novelty claims, how risky a method is. They also explain their scores. This project asks three plain questions. Which criteria do judges apply when nobody tells them? Do the reasons they give match what actually moves their scores? And does that hold across inputs, wording and models?</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 390" role="img" aria-label="Six criteria in rows. Three columns show whether each criterion was given to the judge, stated by the judge, and actually used by it. Buttons switch the rubric: none, vague, AI-written, human-written. Rows where the three columns disagree are marked."></svg>
+      </div>
+      <div class="controls">
+        <button type="button" data-c="0" aria-pressed="true">No rubric</button>
+        <button type="button" data-c="1" aria-pressed="false">Vague rubric</button>
+        <button type="button" data-c="2" aria-pressed="false">AI-written rubric</button>
+        <button type="button" data-c="3" aria-pressed="false">Human-written rubric</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch the rubric to see how the three columns line up.</span>
+      <span class="what">Given: the criteria in the judge's instructions. Stated: the ones its explanation names. Used: the ones that actually move its score when only that part of the work is changed. A marked row is a criterion that is used but never given, or named but never used.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How it works</p>
+    <ol>
+      <li>Collect scores and explanations from several judge models.</li>
+      <li>Sort the criteria they mention into a small set of categories.</li>
+      <li>Change one thing at a time in the work being judged, and watch which changes move the score.</li>
+      <li>Compare three lists: the criteria the judge was given, the ones it says it used, and the ones its behaviour shows it used.</li>
+      <li>Repeat with no rubric, a vague one, an AI-written one and a human-written one.</li>
+    </ol>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <details class="more"><summary class="label" id="src">Sources</summary>
+    <p>Public sources will be added when the work is released.</p>
+  </details></section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/llm-judge-hidden-criteria.js"></script>
+<script>
+Kit.bigStone(document.getElementById('bigstone'), 'llm-judge-hidden-criteria');
+
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  const CR = ['NOVELTY', 'RIGOR', 'FEASIBILITY', 'CLARITY', 'LENGTH', 'CONFIDENT TONE'];
+  const C = [ // given, stated, used — illustrative
+    [[0,0,0,0,0,0],[1,1,0,1,0,0],[1,0,0,1,1,1]],
+    [[1,1,0,0,0,0],[1,1,0,1,0,0],[1,0,0,1,1,1]],
+    [[1,1,1,1,0,0],[1,1,1,1,0,0],[1,1,0,1,1,0]],
+    [[1,1,1,1,0,0],[1,1,1,1,0,0],[1,1,1,1,0,0]]];
+  const svg = document.getElementById('fig'), out = document.getElementById('readout');
+  const COLX = [430, 600, 770], Y0 = 96, DY = 48;
+  function draw(k) {
+    const [g, s, u] = C[k]; let h = '', hid = 0, said = 0;
+    h += T(40, 40, 'SIX THINGS A JUDGE COULD REWARD', 'ink big');
+    ['GIVEN', 'STATED', 'USED'].forEach((t, i) => { h += T(COLX[i], 66, t, 'mid ink'); });
+    h += T(COLX[2] + 150, 66, 'MISMATCH', 'acc');
+    CR.forEach((n, r) => {
+      const y = Y0 + r * DY, bad = (u[r] && !g[r]) || (s[r] && !u[r]);
+      if (u[r] && !g[r]) hid++; if (s[r] && !u[r]) said++;
+      if (bad) h += `<rect x="30" y="${y - 20}" width="1040" height="36" fill="var(--accent-soft)"></rect>`;
+      h += T(40, y + 3, n, bad ? 'acc' : 'ink');
+      [g, s, u].forEach((col, i) => {
+        h += `<rect x="${COLX[i] - 9}" y="${y - 9}" width="18" height="18" ${col[r] ? 'fill="var(--ink)"' : 'class="st2" fill="var(--paper)"'}></rect>`;
+      });
+      if (u[r] && !g[r]) h += T(COLX[2] + 150, y + 3, 'USED, NEVER GIVEN', 'acc');
+      else if (s[r] && !u[r]) h += T(COLX[2] + 150, y + 3, 'NAMED, NOT USED', 'acc');
+    });
+    h += `<path d="M30,${Y0 + 6 * DY - 14}H1070" class="stf"></path>`;
+    svg.innerHTML = h;
+    out.textContent = `used but not given: ${hid} · named but not used: ${said}`;
+    document.querySelectorAll('.controls button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === k)));
+  }
+  document.querySelectorAll('.controls button').forEach(b => b.addEventListener('click', () => draw(+b.dataset.c)));
+  draw(0);
+})();
+
+</script>
+</body>
+</html>
