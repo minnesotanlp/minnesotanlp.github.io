@@ -39,6 +39,9 @@
 .island2 { fill: none; stroke: var(--ink); stroke-opacity: .12; stroke-width: .8; }
 .bedg { transition: opacity .3s ease; } .bedg.dim { opacity: .4; }
 .bfring { fill: var(--paper); stroke: var(--paper); stroke-width: .5; } .bfi { fill: var(--paper-2); stroke: var(--line); stroke-width: .8; }
+.stage-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1480px, calc(100vw - 40px)); }
+.allp > summary { cursor: pointer; padding: 10px 0; border-top: 1px solid var(--line); }
+.allp[open] > summary { margin-bottom: 16px; }
 .older summary { cursor: pointer; padding: 10px 0; list-style: revert; }
 .older[open] summary { margin-bottom: 4px; }
 
@@ -61,7 +64,7 @@
     <div class="stage-cap" id="cap" aria-live="polite"><span class="what">Point at a stone.</span></div>
   </section>
 
-  <section class="col list" id="list" aria-label="All projects as a list" style="margin-left:0;max-width:820px"></section>
+  <details class="col allp" id="allp" style="margin-left:0;max-width:820px"><summary class="label">All projects as a list</summary><section class="list" id="list" aria-label="All projects as a list"></section></details>
 </div>
 
 <script src="kit.js"></script>
@@ -80,18 +83,19 @@
   const BEDS = A.beds.filter(b => PROJECTS.some(p => p.bed === b.id));
   const leadsOf = p => (p.leads && p.leads.length ? p.leads : p.lead ? [p.lead] : []).filter(n => n && !/not confirmed/i.test(n));
   const N = PROJECTS.length, W = 1100;
-  const cols = BEDS.length <= 3 ? BEDS.length : BEDS.length <= 6 ? 3 : 4, rows = Math.ceil(BEDS.length / cols);
+  const cols = BEDS.length <= 4 ? BEDS.length : Math.ceil(BEDS.length / 2), rows = Math.ceil(BEDS.length / cols);
   const R0 = N <= 10 ? 50 : N <= 20 ? 42 : 38;
   const perBed = Math.max(...BEDS.map(b => PROJECTS.filter(p => p.bed === b.id).length));
-  const rowH = Math.max(300, 140 + perBed * R0 * .95);
+  const rowH = Math.max(260, 100 + perBed * R0 * .72);
   let H = Math.round(40 + rows * rowH);
   document.getElementById('stage').style.aspectRatio = `${W} / ${H}`;
   document.getElementById('atlas').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  BEDS.forEach((b, i) => {
-    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, BEDS.length - r * cols);
-    b.x = (c + .5) * W / inRow + (r % 2 ? 24 : -24) * (inRow > 1 ? 1 : 0);
-    b.y = 40 + (r + .5) * rowH + (c % 2 ? 26 : -10);
-  });
+  // each row shares the width by area size, so big areas get more room and small ones sit close
+  for (let r = 0; r < rows; r++) {
+    const row = BEDS.slice(r * cols, r * cols + cols), wt = row.map(b => Math.sqrt(PROJECTS.filter(p => p.bed === b.id).length) + .5), tot = wt.reduce((a, v) => a + v, 0);
+    let acc = 0;
+    row.forEach((b, j) => { b.x = 40 + (W - 80) * (acc + wt[j] / 2) / tot; acc += wt[j]; b.y = 40 + (r + .5) * rowH + (j % 2 ? 22 : -8); });
+  }
   // lay stones around their area centre, then push apart: stones of one area stay close, areas keep a channel between them
   const golden = Math.PI * (3 - Math.sqrt(5)), count = {};
   const stones = PROJECTS.map(p => {
@@ -201,6 +205,10 @@
     return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => row(p)).join('') + `</ul></section>`;
   }).join('');
   if (OLDER.length) document.getElementById('list').insertAdjacentHTML('beforeend', `<details class="older"><summary class="label">Older and closed projects (${OLDER.length}) · closed, or no activity since ${esc(A.cutoffLabel || CUT)}</summary><ul>` + OLDER.slice().sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(p => row(p, `${p.lead ? ' · ' : ''}${p.closed ? 'closed' : 'last active ' + esc((p.last || '').slice(0, 7))}`)).join('') + `</ul></details>`);
+
+  const allp = document.getElementById('allp');
+  allp.querySelector('summary').textContent = `All projects as a list (${IN.length})`;
+  if (matchMedia('(max-width: 640px)').matches) allp.open = true;
 
   // river: steady current bent around each stone (flow past a cylinder)
   const canvas = document.getElementById('flow'), ctx = canvas.getContext('2d');
