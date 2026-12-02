@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lamarckian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Lamarckian</h1>
+      <p class="lede">A language model that redesigns its own architecture when more training stops helping, and keeps what it has already learned.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shuyu Gan</span><span class="s">PhD student</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Lamarckian emblem: a stack of trained blocks with one new block that loops"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When more training stops helping, can a model rebuild its own architecture without forgetting what it learned?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 600" role="img" aria-label="Two copies of the same pretrained model go through ten rounds of evaluate, failure report, critic and fine-tune. The weights-only copy stays stuck just past the problem sizes it was trained on. The Lamarckian copy gets a new looping block from the critic, carries its old weights across, and handles much longer problems.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Cut the weight map</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the weight map in the lower lane (or the button) to cut it. The same ten rounds replay, but every time the critic edits the network it now starts from random weights, and the lower lane falls behind. Click again to restore it.</span>
+      <span class="what">Both lanes start from the same pretrained model and are trained on problems of 1 to 5 digits, then tested on problems up to 16 digits. Each round has the same four steps. In the upper lane the critic may only change the training recipe, so accuracy stalls just past the training range. In the lower lane the critic may also rewrite the architecture: its first edit helps a little, its second adds a block that repeats once per digit, and the model then reaches much longer problems. The weight map copies the trained weights into the edited network, so nothing learned is thrown away.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/rsi.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, rect, arrow, curve } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'rsi');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- layout ----
+  const N = 16, TR = 5, ROUNDS = 10, EDIT1 = 2, EDIT2 = 5, HOLD = 4;
+  const PH = [0.8, 0.8, 1.0, 1.3];
+  const BX0 = 310, BSTEP = 27, BW = 17, BH = 118;
+  const GX = 72, CX = 185, BLW = 90;
+  const LANES = [
+    { key: 'w', y0: 118, title: 'WEIGHTS ONLY · THE CRITIC MAY CHANGE THE TRAINING RECIPE' },
+    { key: 'l', y0: 348, title: 'LAMARCKIAN · THE CRITIC MAY ALSO REWRITE THE ARCHITECTURE' },
+  ];
+  const STEPS = ['1 · EVALUATE ON SIZES 1–16', '2 · WRITE A FAILURE REPORT', '3 · THE CRITIC PROPOSES A CHANGE', '4 · FINE-TUNE ON FRESH PROBLEMS'];
+  const BOXX = [40, 300, 560, 820], BOXW = 230, BOXY = 44, BOXH = 30;
+  const NOTES_W = [['TRAIN LONGER', 'ON THE SAME SIZES'], ['LOWER THE', 'LEARNING RATE'], ['MORE 5-DIGIT', 'EXAMPLES']];
+  const bx = i => BX0 + i * BSTEP;
+  const baseY = y0 => y0 + 180;
+  const blockY = (y0, k) => y0 + 150 - k * 22;
+
+  // ---- static layer ----
+  (function buildStatic() {
+    let s = '';
+    s += T(40, 30, 'ONE ROUND · THE SAME FOR BOTH LANES', 'ink big');
+    BOXX.forEach((x, i) => { if (i < 3) s += `<path d="${arrow(x + BOXW + 4, BOXY + BOXH / 2, BOXX[i + 1] - 4, BOXY + BOXH / 2, 6)}" class="st2"></path>`; });
+    s += `<path d="M${BOXX[3] + BOXW},${BOXY + BOXH / 2}h20V96H700M390,96H20V${BOXY + BOXH / 2}h14" class="st2" stroke-dasharray="3 4"></path>`;
+    s += `<path d="${arrow(26, BOXY + BOXH / 2, 36, BOXY + BOXH / 2, 6)}" class="st2"></path>`;
+    s += T(545, 99, 'NEXT ROUND · THE CHANGED MODEL STARTS IT', 'mid');
+    s += `<path d="M20,110H1080M20,338H1080" class="stf"></path>`;
+    for (const L of LANES) {
+      const y0 = L.y0, by = baseY(y0);
+      s += T(40, y0 + 14, L.title, 'ink big');
+      s += T(BX0, y0 + 32, 'ACCURACY BY PROBLEM SIZE');
+      s += `<rect x="${BX0 - 5}" y="${y0 + 56}" width="${TR * BSTEP}" height="${by - y0 - 56}" fill="url(#hatch)" opacity=".28"></rect>`;
+      s += T(BX0, y0 + 50, 'TRAINED ON 1–5');
+      s += `<path d="M${BX0 - 8},${by}H${bx(N - 1) + BW + 6}" class="st2"></path>`;
+      s += `<path d="M${BX0 - 8},${by - BH * .5}H${bx(N - 1) + BW + 6}" class="stf" stroke-dasharray="2 4"></path>`;
+      s += T(bx(N - 1) + BW + 10, by - BH * .5 + 3, '50%');
+      [1, 5, 10, 16].forEach(d => { s += T(bx(d - 1) + BW / 2, y0 + 196, String(d), 'mid'); });
+      s += T(bx(N - 1) + BW + 10, y0 + 196, 'DIGITS');
+      s += T(790, y0 + 50, 'FAILURE REPORT');
+      s += T(905, y0 + 50, 'FAILS FROM');
+      s += T(905, y0 + 102, "CRITIC'S CHANGE");
+      s += T(905, y0 + 156, 'WORKS UP TO');
+      s += T(CX, y0 + 32, 'NOW', 'mid');
+    }
+    s += T(40, LANES[0].y0 + 212, 'SAME NETWORK EVERY ROUND');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation ----
+  const target = (s, R) => s <= TR ? .96 : .96 / (1 + Math.exp((s - R) * 1.4));
+  const startAcc = () => Array.from({ length: N }, (_, i) => .9 / (1 + Math.exp((i + 1 - 3.2) * 1.3)));
+  const baseBlocks = () => [0, 1, 2, 3].map(() => ({ kind: 'base', edit: 0 }));
+  const reachOf = acc => { let n = 0; while (n < N && acc[n] >= .5) n++; return n; };
+  let scratch = false, S, R;
+
+  function reset() {
+    R = mulberry32(2026);
+    const lane = () => ({ acc: startAcc(), Rch: 6, blocks: baseBlocks(), prev: null, map: null, edits: 0, lastEdit: -9,
+      note: ['—', ''], fails: 0, reach: 0, scratched: false, noise: Array(N).fill(0) });
+    S = { t: 0, round: 0, phase: 0, pt: 0, hold: 0, lanes: [lane(), lane()] };
+    S.lanes.forEach(l => { l.reach = reachOf(l.acc); l.fails = l.reach + 1; });
+  }
+
+  function edit(l, kind) {
+    l.prev = l.blocks.map(b => ({ ...b }));
+    if (kind === 'wide') { l.blocks[2] = { kind: 'wide', edit: 1 }; l.map = [[0, 0], [1, 1], [2, 2], [3, 3]]; l.Rch = 7; }
+    else { l.blocks.splice(3, 0, { kind: 'loop', edit: 2 }); l.map = [[0, 0], [1, 1], [2, 2], [2, 3], [3, 4]]; l.Rch = 14.5; }
+    l.edits++; l.lastEdit = S.round;
+    if (scratch) { l.acc = l.acc.map(() => 0); l.scratched = true; }
+  }
+
+  function endPhase(p) {
+    const [A, B] = S.lanes;
+    if (p === 0) S.lanes.forEach(l => { l.noise = l.acc.map(() => (R() - .5) * .05); l.reach = reachOf(l.acc); l.fails = l.reach + 1; });
+    if (p === 2) {
+      A.note = NOTES_W[S.round % NOTES_W.length];
+      if (S.round === EDIT1) { edit(B, 'wide'); B.note = ['WIDEN BLOCK 3', '+ WEIGHT MAP']; }
+      else if (S.round === EDIT2) { edit(B, 'loop'); B.note = ['ADD A BLOCK THAT', 'REPEATS PER DIGIT']; }
+      else B.note = ['KEEP THE STRUCTURE', 'TRAIN AS BEFORE'];
+    }
+  }
+
+  function step(dt) {
+    S.t += dt;
+    if (S.hold > 0) { S.hold -= dt; if (S.hold <= 0) reset(); return; }
+    if (S.phase === 3) {
+      const u = Math.min(dt, PH[3] - S.pt) / PH[3];
+      S.lanes.forEach((l, i) => {
+        const k = l.scratched ? .17 : .5, f = 1 - Math.pow(1 - k, u), Rr = i === 0 ? 6 : l.Rch;
+        l.acc = l.acc.map((a, j) => a + (target(j + 1, Rr) - a) * f);
+      });
+    }
+    S.pt += dt;
+    while (S.hold <= 0 && S.pt >= PH[S.phase]) {
+      S.pt -= PH[S.phase]; endPhase(S.phase); S.phase++;
+      if (S.phase === 4) { S.phase = 0; S.round++; if (S.round >= ROUNDS) { S.hold = HOLD; S.round = ROUNDS - 1; S.phase = 4; } }
+    }
+  }
+
+  // ---- drawing ----
+  function block(x, y, w, h, cls, dashed, extra = '') {
+    return `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" class="${cls}" fill="var(--paper)"${dashed ? ' stroke-dasharray="3 3"' : ''} ${extra}></rect>`;
+  }
+  function loopMark(x, y, cls) {
+    const c = [x + 12, y], r = 8, a0 = -2.5, a1 = 2.5, at = a => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    const e = at(a1), p = at(a1 - .5);
+    return `<path d="${curve(u => at(a0 + u * (a1 - a0)), 24)}${arrow(p[0], p[1], e[0], e[1], 5).replace(/^M[^L]*L[^M]*/, '')}" class="${cls}"></path>`;
+  }
+  function network(L, l, laneIdx) {
+    const y0 = L.y0; let s = '';
+    const trained = l.acc.slice(0, TR).reduce((a, b) => a + b, 0) / TR / .96;
+    const fresh = l.scratched && trained < .6;
+    l.blocks.forEach((b, k) => {
+      const w = b.kind === 'wide' ? 120 : BLW, y = blockY(y0, k);
+      const newest = laneIdx === 1 && b.edit && b.edit === l.edits;
+      const flash = newest && S.round === l.lastEdit && S.phase === 3;
+      if (newest) s += `<rect x="${CX - w / 2}" y="${y}" width="${w}" height="15" class="fsoft"></rect>`;
+      s += `<rect x="${f2(CX - w / 2)}" y="${y}" width="${w}" height="15" class="${newest ? 'sta' : 'st'}" fill="none"${fresh ? ' stroke-dasharray="3 3"' : ''}${flash ? ' stroke-width="2.2"' : ''}></rect>`;
+      if (b.kind === 'loop') s += loopMark(CX + w / 2, y + 7.5, newest ? 'sta' : 'st');
+    });
+    const top = blockY(y0, l.blocks.length - 1);
+    s += `<path d="M${CX},${y0 + 170}V${y0 + 165}M${CX},${top}V${y0 + 46}" class="st2"></path><path d="${arrow(CX, top - 2, CX, y0 + 44, 5)}" class="st2"></path>`;
+    for (let i = 0; i < 5; i++) s += `<rect x="${CX - 30 + i * 12}" y="${y0 + 170}" width="8" height="8" class="st2" fill="none"></rect>`;
+    if (laneIdx === 0) return s;
+    if (l.prev) {
+      s += T(GX, y0 + 32, 'BEFORE', 'mid');
+      l.map.forEach(([from, to]) => {
+        const yFrom = blockY(y0, l.map.find(m => m[0] === from)[1]) + 7.5, yTo = blockY(y0, to) + 7.5;
+        const x1 = GX + 26, x2 = CX - (l.blocks[to].kind === 'wide' ? 60 : BLW / 2) - 4;
+        if (scratch) {
+          const xm = (x1 + x2) / 2;
+          s += `<path d="M${x1},${f2(yFrom)}L${f2(xm - 6)},${f2(yFrom + (yTo - yFrom) * .4)}M${f2(xm + 6)},${f2(yFrom + (yTo - yFrom) * .6)}L${f2(x2)},${f2(yTo)}" class="stf" stroke-dasharray="2 3"></path>`;
+        } else s += `<path d="${arrow(x1, yFrom, x2, yTo, 5)}" class="st2" stroke-dasharray="${to === 3 && l.blocks[3].kind === 'loop' ? '2 3' : '4 3'}"></path>`;
+      });
+      const used = new Set();
+      l.map.forEach(([from, to]) => {
+        if (used.has(from)) return; used.add(from);
+        const pb = l.prev[from], w = pb.kind === 'wide' ? 60 : 45, y = blockY(y0, to) + 3.5;
+        s += `<rect x="${f2(GX - w / 2)}" y="${f2(y)}" width="${w}" height="8" class="st2" fill="none"></rect>`;
+      });
+      if (scratch) { const xm = (GX + 26 + CX - 49) / 2, ym = blockY(y0, 2) + 7.5; s += `<path d="M${xm - 5},${ym - 5}l10,10M${xm + 5},${ym - 5}l-10,10" class="st" stroke-width="1.4"></path>`; }
+      s += T(GX + 30, y0 + 192, scratch ? 'WEIGHT MAP CUT' : 'WEIGHT MAP', 'mid');
+      s += `<rect x="30" y="${y0 + 40}" width="95" height="160" fill="transparent" class="hit" data-hit="map"></rect>`;
+      s += T(40, y0 + 212, scratch ? 'CLICK TO RESTORE THE WEIGHT MAP' : 'CLICK THE WEIGHT MAP TO CUT IT', 'acc');
+    } else s += T(40, y0 + 212, scratch ? 'WEIGHT MAP CUT · NO EDIT YET' : 'NO EDIT YET · AS PRETRAINED', '');
+    return s;
+  }
+  function bars(L, l) {
+    const y0 = L.y0, by = baseY(y0); let s = '';
+    l.acc.forEach((a, i) => {
+      const v = Math.max(0, Math.min(1, a + (S.phase === 3 ? 0 : l.noise[i]))), h = v * BH, x = bx(i);
+      s += `<path d="M${x},${by}h${BW}" class="st2"></path>`;
+      if (h > .6) s += `<rect x="${x}" y="${f2(by - h)}" width="${BW}" height="${f2(h)}" class="${i < TR ? 'fi2' : 'fa'}" opacity="${i < TR ? .55 : .9}"></rect>`;
+    });
+    const r = reachOf(l.acc);
+    if (r > 0) { const x = bx(r - 1) + BW + 5; s += `<path d="M${x},${by + 4}V${y0 + 60}" class="sta" stroke-dasharray="3 3"></path>`; }
+    if (S.phase === 0 && S.hold <= 0) { const x = BX0 - 6 + (S.pt / PH[0]) * (N * BSTEP + 4); s += `<path d="M${f2(x)},${by + 2}V${y0 + 58}" class="sta" opacity=".5"></path>`; }
+    return s;
+  }
+  function report(L, l, laneIdx) {
+    const y0 = L.y0, x = 790, y = y0 + 58, w = 92, h = 112; let s = '';
+    s += `<path d="M${x},${y}h${w - 14}l14,14v${h - 14}h${-w}Z M${x + w - 14},${y}v14h14" class="st2" fill="var(--paper)"></path>`;
+    const failing = N - l.reach, rows = Math.min(6, Math.ceil(failing / 2));
+    const shown = S.phase === 1 && S.hold <= 0 ? Math.floor(rows * S.pt / PH[1] + .5) : rows;
+    for (let k = 0; k < shown; k++) {
+      const yy = y + 22 + k * 14, x0 = x + 22, len = 46 - (k % 3) * 9;
+      s += `<path d="M${x + 9},${yy - 3}l6,6M${x + 15},${yy - 3}l-6,6" class="st2"></path>`;
+      s += `<path d="${curve(u => [x0 + u * len, yy + Math.sin(u * 14 + k) * 1.6], 18)}" class="st2"></path>`;
+    }
+    s += T(905, y0 + 74, l.reach >= N ? 'NONE' : `${l.fails} DIGIT${l.fails === 1 ? '' : 'S'}`, 'ink', 'style="font-size:17px"');
+    const isEdit = laneIdx === 1 && S.round === l.lastEdit && S.phase >= 3;
+    const pending = S.hold <= 0 && S.phase <= 2;
+    const note = !pending ? l.note : S.phase < 2 ? ['WAITS FOR', 'THE NEW REPORT'] : ['READING', 'THE REPORT'];
+    s += T(905, y0 + 120, note[0], isEdit ? 'acc' : pending ? '' : 'ink'); s += T(905, y0 + 134, note[1], isEdit ? 'acc' : pending ? '' : 'ink');
+    const r = reachOf(l.acc);
+    s += T(905, y0 + 178, r ? `${r} DIGIT${r === 1 ? '' : 'S'}` : 'NOTHING YET', laneIdx === 1 && r > TR + 1 ? 'acc' : 'ink', 'style="font-size:17px"');
+    return s;
+  }
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    let s = '';
+    BOXX.forEach((x, i) => {
+      const on = S.hold <= 0 && S.phase === i;
+      if (on) s += `<rect x="${x}" y="${BOXY}" width="${BOXW}" height="${BOXH}" class="fsoft"></rect>`;
+      s += `<rect x="${x}" y="${BOXY}" width="${BOXW}" height="${BOXH}" class="${on ? 'sta' : 'st2'}" fill="none"></rect>`;
+      s += T(x + 10, BOXY + 19, STEPS[i], on ? 'acc' : 'ink');
+      if (on) s += `<circle cx="${f2(x + 8 + (BOXW - 16) * S.pt / PH[i])}" cy="${BOXY + BOXH}" r="3" class="fa"></circle>`;
+    });
+    s += T(1080, 30, S.hold > 0 ? 'RUN DONE · STARTING AGAIN' : `ROUND ${S.round + 1} OF ${ROUNDS}`, 'ink big end');
+    LANES.forEach((L, i) => { const l = S.lanes[i]; s += network(L, l, i) + bars(L, l) + report(L, l, i); });
+    dyn.innerHTML = s;
+    const a = reachOf(S.lanes[0].acc), b = reachOf(S.lanes[1].acc);
+    readout.textContent = `Round ${Math.min(S.round + 1, ROUNDS)} · weights only: ${a} digits · Lamarckian: ${b} digits${scratch ? ' (weight map cut)' : ''}`;
+  }
+
+  // ---- interaction ----
+  const btnA = document.getElementById('btnA');
+  function setScratch(v) {
+    scratch = v; btnA.setAttribute('aria-pressed', String(v));
+    btnA.textContent = v ? 'Restore the weight map' : 'Cut the weight map';
+    const t = S.t; reset(); loop.warm(t); render();
+  }
+  btnA.addEventListener('click', () => setScratch(!scratch));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; e.preventDefault(); setScratch(!scratch); });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(.3); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 23, presimReduced: 34.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

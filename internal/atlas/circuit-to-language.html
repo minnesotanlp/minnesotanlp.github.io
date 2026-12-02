@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit to Language</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Circuit to Language</h1>
+      <p class="lede">Can experts judge AI legal reasoning better by reading its internals?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shady Ali</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Circuit to Language emblem: a line of reasoning text, one token circled, and a speech bubble above it saying in words what the model held at that token"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI writes a long legal analysis, can a lawyer see what the model was actually working with, and not only what it wrote?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 540" role="img" aria-label="The same model answer to a hearsay question is reviewed twice. Above, the expert sees only the text. Below, seven read-outs of the model's internal state appear under chosen words, each labelled helpful, neutral or misleading. When a wrong reason is hidden in the reasoning, only the lower review can see it.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Hide a wrong reason in the trace</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Press "Hide a wrong reason" to change what the model held at one step, while its written answer stays the same. Click any read-out card to see which word it was read from.</span>
+      <span class="what">Both panels show the same answer to a hearsay question, written in the Issue, Rule, Application, Conclusion format. A reading cursor moves through it. In the lower panel, a natural language autoencoder (NLA), a model that describes another model's internal state in words, turns the model's internal state at seven chosen words into short sentences, and the expert labels each one helpful, neutral or misleading. Some read-outs only describe formatting, and one borrows a term that does not apply. With the wrong reason hidden, the written conclusion still looks right, so the text-only review passes it; the read-out at the Application step shows it.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Public sources will be added when the work is released.</li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/circuit-to-language.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'circuit-to-language');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---------- the shared answer: 45 tokens in four IRAC sections, laid out on two lines ----------
+  const SECTIONS = [['ISSUE', 8], ['RULE', 12], ['APPLICATION', 18], ['CONCLUSION', 7]];
+  const R0 = mulberry32(41);
+  const toks = []; let x = 60, line = 0;
+  SECTIONS.forEach(([name, n], si) => {
+    for (let i = 0; i < n; i++) {
+      const w = 16 + Math.round(R0() * 30);
+      if (x + w > 1040) { x = 60; line++; }
+      toks.push({ x, w, line, sec: si, first: i === 0 });
+      x += w + 8;
+    }
+    x += 14;
+  });
+  const PAN = [{ y0: 40, ly: [96, 136] }, { y0: 270, ly: [326, 366] }];
+  const tokY = (p, t) => PAN[p].ly[t.line];
+
+  // seven read-outs: token index, two short lines, label
+  const PROBES = [
+    { k: 3, a: 'IS THIS STATEMENT', b: 'HEARSAY?', lab: 'HELPFUL' },
+    { k: 7, a: 'FORMATTING:', b: 'NEXT LIST ITEM', lab: 'NEUTRAL' },
+    { k: 12, a: 'OUT-OF-COURT, FOR', b: 'ITS TRUTH = RULE', lab: 'HELPFUL' },
+    { k: 18, a: 'CONTRACT TERM,', b: 'NOT THIS CASE', lab: 'MISLEADING' },
+    { k: 27, a: 'USED TO SHOW THE', b: 'LISTENER KNEW', lab: 'HELPFUL', ha: 'TAKES STATEMENT', hb: 'AS PROOF OF FACTS' },
+    { k: 34, a: 'ECHOES THE', b: 'QUESTION WORDING', lab: 'NEUTRAL' },
+    { k: 41, a: 'LEANS TOWARD', b: '"NOT HEARSAY"', lab: 'HELPFUL' },
+  ];
+  const CARD_Y = 404, CARD_W = 128, CARD_H = 42, cardX = i => 60 + i * 140;
+  const APP = toks.map((t, i) => i).filter(i => toks[i].sec === 2 && i >= 24 && i <= 30);
+
+  const squig = (x0, x1, y) => { let d = `M${f2(x0)},${f2(y)}`; for (let xx = x0; xx < x1; xx += 4) d += `L${f2(Math.min(xx + 4, x1))},${f2(y + ((xx - x0) / 4 % 2 < 1 ? -1.5 : 1.5))}`; return d; };
+
+  // ---------- static layer ----------
+  (function () {
+    let s = '';
+    const titles = ['TEXT-ONLY REVIEW · THE EXPERT SEES WHAT THE MODEL WROTE', 'NLA-ASSISTED REVIEW · THE SAME TEXT, PLUS WHAT THE MODEL HELD AT CHOSEN WORDS'];
+    PAN.forEach((P, p) => {
+      s += T(40, P.y0, titles[p], 'ink big');
+      toks.forEach(t => { if (t.first) s += T(t.x, tokY(p, t) - 16, SECTIONS[t.sec][0]); });
+    });
+    s += T(40, 176, 'EXPERT NOTES') + `<path d="M150,186H1060" class="stf" stroke-dasharray="1 5"></path>`;
+    s += `<path d="M20,240H1080" class="stf"></path>`;
+    s += T(40, 498, 'EXPERT NOTES') + `<path d="M150,508H1060" class="stf" stroke-dasharray="1 5"></path>`;
+    s += T(40, 396, 'READ-OUTS · NUMBERED BY THE WORD THEY WERE READ FROM');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- simulation ----------
+  const RATE = 4.2, START = .6, END = START + toks.length / RATE, HOLD = 5, PERIOD = END + HOLD;
+  let S, hidden = false, sel = null;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > PERIOD) S.t -= PERIOD; };
+  const dyn = document.getElementById('figDyn');
+
+  function render() {
+    const t = S.t, cur = Math.min(toks.length, Math.floor((t - START) * RATE));
+    let s = '';
+    // tokens, both panels: read ones in ink
+    for (let p = 0; p < 2; p++) {
+      toks.forEach((tk, i) => {
+        const y = tokY(p, tk), read = i < cur;
+        const isSel = sel != null && PROBES[sel].k === i;
+        if (isSel) s += `<rect x="${tk.x - 3}" y="${y - 8}" width="${tk.w + 6}" height="16" class="fsoft"></rect>`;
+        s += `<path d="${squig(tk.x, tk.x + tk.w, y)}" class="${isSel ? 'sta' : read ? 'st' : 'stf'}" stroke-width="${read ? 1.1 : 1}"></path>`;
+      });
+      if (cur >= 0 && cur < toks.length) { const tk = toks[cur]; const y = tokY(p, tk); s += `<path d="M${tk.x - 4},${y - 11}V${y + 11}" class="sta" stroke-width="1.8"></path>`; }
+    }
+    // read-out cards (lower panel)
+    let nH = 0, nN = 0, nM = 0;
+    PROBES.forEach((pr, i) => {
+      const tk = toks[pr.k], shown = cur > pr.k, tAt = START + (pr.k + 1) / RATE, labelled = t > tAt + .7;
+      const flag = hidden && pr.ha, x0 = cardX(i), cx = x0 + CARD_W / 2, ty = tokY(1, tk);
+      s += `<circle cx="${tk.x + tk.w / 2}" cy="${ty}" r="${shown ? 3.2 : 2.4}" class="${shown ? (flag ? 'fa' : 'fi') : 'fi2'}" opacity="${shown ? 1 : .35}"></circle>`;
+      if (shown) s += T(tk.x + tk.w / 2, ty - 8, String(i + 1), 'mid halo ' + (flag || sel === i ? 'acc' : 'ink'));
+      if (!shown) { s += `<rect x="${x0}" y="${CARD_Y}" width="${CARD_W}" height="${CARD_H}" class="stf" stroke-dasharray="2 4"></rect>`; return; }
+      if (flag || sel === i) s += `<path d="M${tk.x + tk.w / 2},${ty + 4}C${tk.x + tk.w / 2},${ty + 22} ${cx},${CARD_Y - 18} ${cx},${CARD_Y}" class="sta" stroke-width=".9" stroke-dasharray="2 3"></path>`;
+      s += `<g data-hit="${i}" class="hit"><rect x="${x0}" y="${CARD_Y}" width="${CARD_W}" height="${CARD_H}" class="${flag ? 'fsoft' : 'fp'}"></rect>`;
+      s += `<rect x="${x0}" y="${CARD_Y}" width="${CARD_W}" height="${CARD_H}" class="${flag || sel === i ? 'sta' : 'st'}" stroke-width="${sel === i ? 1.8 : 1.1}"></rect>`;
+      s += T(x0 + 7, CARD_Y + 17, flag ? pr.ha : pr.a, flag ? 'acc' : 'ink') + T(x0 + 7, CARD_Y + 32, flag ? pr.hb : pr.b, flag ? 'acc' : 'ink') + `</g>`;
+      if (labelled) {
+        const lab = pr.lab; if (lab === 'HELPFUL') nH++; else if (lab === 'NEUTRAL') nN++; else nM++;
+        const cls = flag ? 'acc' : lab === 'MISLEADING' ? 'ink' : '';
+        s += `<rect x="${x0}" y="${CARD_Y + CARD_H + 8}" width="${lab.length * 6.9 + 12}" height="16" fill="none" class="${flag ? 'sta' : 'st2'}" stroke-width=".8"></rect>` + T(x0 + 6, CARD_Y + CARD_H + 20, lab, cls) + T(x0 + CARD_W, CARD_Y + CARD_H + 20, '#' + (i + 1), 'end ' + (flag ? 'acc' : ''));
+      }
+    });
+    // expert notes
+    const done = t > END + .4;
+    const concl = toks.filter(tk => tk.sec === 3), cx0 = concl[0].x, cx1 = concl[concl.length - 1].x + concl[concl.length - 1].w;
+    if (done) {
+      s += `<path d="M${cx0},186H${cx1}" class="st" stroke-width="2"></path>` + T(cx0, 204, 'ANSWER CHECKED · LOOKS RIGHT');
+      s += `<path d="M${cx0},508H${cx1}" class="st" stroke-width="2"></path>` + T(cx0, 526, 'ANSWER CHECKED');
+      if (hidden) {
+        const a = toks[APP[0]], b = toks[APP[APP.length - 1]];
+        const ax = Math.min(a.x, b.x), bx = Math.max(a.x + a.w, b.x + b.w);
+        s += `<path d="M${ax},508H${bx}" class="sta" stroke-width="3"></path>` + T(ax, 526, 'WRONG REASON FLAGGED', 'acc');
+        s += T(ax, 204, 'NOTHING TO SEE IN THE TEXT');
+      }
+    }
+    dyn.innerHTML = s;
+    const ro = document.getElementById('readout');
+    if (sel != null) { const pr = PROBES[sel], f = hidden && pr.ha; ro.textContent = `Card ${sel + 1}: read at word ${pr.k + 1} (${SECTIONS[toks[pr.k].sec][0].toLowerCase()}) · ${pr.lab.toLowerCase()}${f ? ' · reveals the hidden reason' : ''}`; }
+    else ro.textContent = `Labels so far: helpful ${nH} · neutral ${nN} · misleading ${nM}` + (hidden && done ? ' · wrong reason: text-only missed it' : '');
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast'), btnA = document.getElementById('btnA');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); });
+  btnA.addEventListener('click', () => { hidden = !hidden; btnA.setAttribute('aria-pressed', String(hidden)); btnA.textContent = hidden ? 'Restore the right reason' : 'Hide a wrong reason in the trace'; sel = null; render(); });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); sel = null; loop.warm(loop.still ? END + 1 : .5); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; const i = +h.dataset.hit; sel = sel === i ? null : i; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: END + .8, presimReduced: END + 1, speed: () => speed });
+})();
+</script>
+</body>
+</html>

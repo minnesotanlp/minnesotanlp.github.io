@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nunchi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Nunchi</h1>
+      <p class="lede">A meeting assistant that listens live and decides when, and how, to help.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">project lead</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Nunchi emblem: three speakers' turns on a timeline, a shared pause, and the assistant's short line placed inside the pause"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">How does an AI sitting in a meeting know when to speak up, and when to stay quiet?</h2>
+    <p><i>Nunchi</i> (눈치) is the Korean word for reading the room: sensing what a group needs and choosing the moment to act. An assistant that answers every cue at once talks over people and repeats what they already said. One that waits for a direct question misses the wrong number that nobody caught. Nunchi tries to do what a good colleague does: notice, get ready, and then wait for its moment.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 590" role="img" aria-label="The same simulated three-person meeting, twice. Above, an assistant that speaks as soon as it has something cuts into people mid-sentence and repeats the room. Below, Nunchi drafts quietly, holds its line until a real pause, falls back to a card on the shared screen, or drops the draft when a participant says it first. A diagram at the bottom shows Nunchi's current decision.">
+          <defs>
+            <clipPath id="tlClip"><rect x="128" y="40" width="914" height="360"></rect></clipPath>
+          </defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Slip in a wrong number</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the meeting (or the button) to slip a wrong number into what someone is saying right now. Watch the usual assistant blurt the correction over the speaker, while Nunchi drafts it, waits for a pause, and sometimes lets a participant say it first.</span>
+      <span class="what">Both panels play the same three-person meeting with the same script. Accent marks are the moments where help is needed (? someone asks for a number, ! someone says a wrong one) and what each assistant does about them. The usual assistant speaks as soon as it has something and fills every quiet gap with a recap. Nunchi keeps deciding: it drafts silently, holds a ready line until the floor is free, puts it on the shared screen as a card if no pause comes, and drops it if a participant (✓) makes the point first. The room-air line is a stand-in for the group's mood: it dips when someone is talked over or hears a repeat.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/nunchi.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'nunchi');
+  document.querySelector('#fig defs').insertAdjacentHTML('beforeend', Kit.HATCH);
+
+  // ---------- geometry ----------
+  const NOWX = 1040, X0 = 130, PX = 31;                 // timeline: NOW at the right, about 29 s of past
+  const NAMES = ['MINA', 'JONAH', 'ELENA'];
+  const PANELS = [
+    { key: 'eager', title: 'THE USUAL WAY · SPEAKS AS SOON AS IT HAS SOMETHING', who: 'ASSISTANT', top: 34, lanes: [64, 86, 108], ay: 136, air: 174 },
+    { key: 'nunchi', title: 'NUNCHI · READS THE ROOM, PICKS ITS MOMENT', who: 'NUNCHI', top: 232, lanes: [262, 284, 306], ay: 334, air: 372 },
+  ];
+  const tx = (t, now) => NOWX - (now - t) * PX;
+
+  // ---------- static layer ----------
+  (function buildStatic() {
+    let s = '';
+    for (const P of PANELS) {
+      s += T(40, P.top, P.title, 'ink big');
+      P.lanes.forEach((y, k) => { s += T(40, y + 4, NAMES[k]); s += `<path d="M${X0},${y}H${NOWX}" class="stf" stroke-dasharray="1 5"></path>`; });
+      s += T(40, P.ay + 4, P.who, 'ink');
+      s += `<path d="M${X0},${P.ay}H${NOWX}" class="stf" stroke-dasharray="1 5"></path>`;
+      s += T(40, P.air + 4, 'ROOM AIR');
+      s += T(118, P.air - 6, '+', 'end') + T(118, P.air + 12, '−', 'end');
+      s += `<path d="M${X0},${P.air}H${NOWX}" class="stf" stroke-dasharray="2 4"></path>`;
+      s += `<path d="M${NOWX},${P.top + 14}V${P.air + 16}" class="st2" stroke-dasharray="3 3"></path>`;
+      s += T(NOWX + 8, P.lanes[0] + 4, 'NOW');
+    }
+    s += `<path d="M20,206H1080M20,410H1080" class="stf"></path>`;
+    // decision diagram (boxes are drawn live; arrows and their meanings are fixed)
+    s += T(40, 434, "NUNCHI'S DECISION, LIVE · FOR THE LATEST NEED", 'ink big');
+    s += `<path d="${arrow(222, 494, 336, 494, 6)}" class="st2"></path>` + T(279, 486, 'NEED HEARD', 'mid');
+    s += `<path d="${arrow(432, 494, 546, 494, 6)}" class="st2"></path>` + T(489, 486, 'DRAFT READY', 'mid');
+    s += `<path d="M642,494C720,494 740,458 816,458" class="st2"></path><path d="${arrow(806, 458, 816, 458, 6)}" class="st2"></path>`;
+    s += `<path d="${arrow(642, 494, 816, 494, 6)}" class="st2"></path>`;
+    s += `<path d="M642,494C720,494 740,530 816,530" class="st2"></path><path d="${arrow(806, 530, 816, 530, 6)}" class="st2"></path>`;
+    s += T(916, 462, 'THE FLOOR OPENS') + T(916, 498, 'NO PAUSE COMES') + T(916, 534, 'SOMEONE SAID IT');
+    s += T(130, 528, 'CHECKS THE ROOM') + T(130, 542, 'AGAIN AND AGAIN');
+    s += T(340, 528, 'A LANGUAGE MODEL') + T(340, 542, 'WRITES IT, UNHEARD');
+    s += T(550, 528, 'READY, WAITING');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- the shared meeting script ----------
+  let S, R, RP;
+  const script = [];
+  function gen(i) {
+    while (script.length <= i) {
+      const j = script.length, prev = script[j - 1];
+      const spk = j === 0 ? 0 : (prev.spk + 1 + Math.floor(R() * 2)) % 3;
+      const dur = 1.8 + R() * 3;
+      const gap = R() < .62 ? .12 + R() * .28 : .9 + R() * 1.1;
+      const turn = { i: j, spk, dur, gap, need: null, covers: S.pendingCover[j] || null };
+      if (j >= S.nextNeedAt) {
+        const n = { id: S.needs.length, i: j, type: R() < .5 ? 'ask' : 'wrong', planted: false };
+        S.needs.push(n); turn.need = n.id;
+        S.nextNeedAt = j + 4 + Math.floor(R() * 3);
+        if (R() < .45) S.pendingCover[j + 1 + (R() < .5 ? 0 : 1)] = n.id;
+      }
+      script.push(turn);
+    }
+    return script[i];
+  }
+
+  function makePanel(cfg) {
+    return { cfg, idx: -1, cur: null, turns: [], nextStart: .4, lastEnd: 0, floorUntil: 0,
+      speaking: null, lines: [], marks: [], lastLineEnd: -99, air: 0, hist: [], lastSample: -1,
+      pn: new Map(), st: { lines: 0, over: 0, repeats: 0, cards: 0, dropped: 0 } };
+  }
+
+  function reset() {
+    R = mulberry32(2026); RP = mulberry32(77);
+    script.length = 0;
+    S = { t: 0, needs: [], nextNeedAt: 2, pendingCover: {}, planted: 0, panels: [] };
+    S.panels = PANELS.map(makePanel);
+  }
+
+  const bump = (p, d) => { p.air = Math.max(-1, Math.min(1, p.air + d)); };
+  const floorOpen = p => !p.cur && !p.speaking && S.t - p.lastEnd >= .45 && S.t >= p.floorUntil;
+  const draftTime = id => 1.6 + ((id * 37) % 9) / 10;
+
+  function raise(p, id) {
+    if (p.pn.has(id)) return;
+    const n = S.needs[id];
+    p.pn.set(id, { id, type: n.type, t0: S.t, tReady: S.t + (p.cfg.key === 'eager' ? .8 : draftTime(id)), state: 'draft', tEnd: null, by: null });
+  }
+  function cover(p, id, spk) {
+    const q = p.pn.get(id); if (!q) return;
+    q.coveredBy = spk;
+    if (p.cfg.key === 'nunchi' && (q.state === 'draft' || q.state === 'hold')) {
+      q.state = 'drop'; q.tEnd = S.t; q.by = spk; p.st.dropped++; bump(p, .06);
+      p.marks.push({ kind: 'drop', t: S.t, id });
+    }
+  }
+  function speak(p, kind, id) {
+    const dur = kind === 'repeat' ? 2.2 : 2.6;
+    const over = !!p.cur;
+    const line = { kind, t0: S.t, t1: S.t + dur, over, overSpk: over ? p.cur.spk : null, id };
+    p.lines.push(line); p.speaking = line; p.st.lines++;
+    p.floorUntil = line.t1 + .3;
+    if (over) { p.st.over++; bump(p, -.3); }
+    if (kind === 'repeat') { p.st.repeats++; bump(p, -.12); }
+    if (kind === 'answer') { bump(p, over ? .05 : .2); }
+    if (id != null) { const q = p.pn.get(id); q.state = 'spoke'; q.tEnd = S.t; }
+  }
+
+  function stepPanel(p, dt) {
+    const t = S.t;
+    if (p.speaking && t >= p.speaking.t1) { p.lastLineEnd = t; p.speaking = null; if (!p.cur) p.lastEnd = t; }
+    if (p.cur && t >= p.cur.t1) { p.lastEnd = t; p.nextStart = t + script[p.cur.i].gap; p.cur = null; }
+    if (!p.cur && t >= p.nextStart && t >= p.floorUntil) {
+      p.idx++;
+      const sc = gen(p.idx);
+      p.cur = { i: sc.i, spk: sc.spk, t0: t, t1: t + sc.dur };
+      p.turns.push(p.cur);
+      if (sc.need != null) raise(p, sc.need);
+      if (sc.covers != null) cover(p, sc.covers, sc.spk);
+    }
+    // assistant policy
+    const pending = [...p.pn.values()].filter(q => q.state === 'draft' || q.state === 'hold').sort((a, b) => a.t0 - b.t0);
+    if (p.cfg.key === 'eager') {
+      for (const q of pending) if (t >= q.tReady) { if (q.state === 'draft') q.state = 'hold'; }
+      const ready = pending.find(q => q.state === 'hold');
+      if (!p.speaking && ready) speak(p, 'answer', ready.id);
+      else if (!p.speaking && !pending.length && floorOpen(p) && t - p.lastLineEnd >= 4.5) speak(p, 'repeat', null);
+    } else {
+      for (const q of pending) if (q.state === 'draft' && t >= q.tReady) { q.state = 'hold'; q.tHold = t; }
+      const ready = pending.find(q => q.state === 'hold');
+      if (ready && !p.speaking) {
+        if (floorOpen(p)) speak(p, 'answer', ready.id);
+        else if (t - ready.tHold >= 4) {
+          ready.state = 'card'; ready.tEnd = t; p.st.cards++; bump(p, .14);
+          p.marks.push({ kind: 'card', t, id: ready.id });
+        }
+      }
+    }
+    p.air += (0 - p.air) * Math.min(1, dt * .1);
+    if (t - p.lastSample >= .2) { p.hist.push([t, p.air]); p.lastSample = t; }
+    // forget what has scrolled out of view
+    const old = t - 32;
+    p.turns = p.turns.filter(u => u.t1 > old);
+    p.lines = p.lines.filter(l => l.t1 > old);
+    p.marks = p.marks.filter(m => m.t > old);
+    p.hist = p.hist.filter(h => h[0] > old);
+    for (const [id, q] of p.pn) if (q.tEnd != null && q.tEnd < old && q.t0 < old) p.pn.delete(id);
+  }
+
+  function step(dt) { S.t += dt; for (const p of S.panels) stepPanel(p, dt); }
+
+  // The reader slips a wrong number into the turn being spoken now (or the next one).
+  function plant(pk) {
+    const p = S.panels[pk];
+    let i = p.cur ? p.cur.i : p.idx + 1;
+    while (gen(i).need != null) i++;
+    const n = { id: S.needs.length, i, type: 'wrong', planted: true };
+    S.needs.push(n); script[i].need = n.id; S.planted++;
+    for (const q of S.panels) if (q.idx >= i) raise(q, n.id);
+    if (RP() < .45) {
+      const j = i + 1 + (RP() < .5 ? 0 : 1);
+      if (S.panels.every(q => q.idx < j)) { if (script[j]) { if (script[j].covers == null) script[j].covers = n.id; } else if (!S.pendingCover[j]) S.pendingCover[j] = n.id; }
+    }
+  }
+
+  // ---------- drawing ----------
+  const squiggle = (x0, x1, y) => {
+    let d = `M${f2(x0 + 3)},${f2(y)}`;
+    for (let x = x0 + 3; x < x1 - 3; x += 4) d += `L${f2(Math.min(x + 4, x1 - 3))},${f2(y + ((x - x0) / 4 % 2 < 1 ? -1.6 : 1.6))}`;
+    return d;
+  };
+  const clampX = x => Math.max(X0 - 20, Math.min(NOWX, x));
+  const labelFits = (taken, x, w) => { if (taken.some(([a, b]) => x < b + 6 && x + w > a - 6)) return false; taken.push([x, x + w]); return true; };
+
+  function drawPanel(p) {
+    const c = p.cfg, now = S.t; let s = '';
+    // participants' turns
+    for (const u of p.turns) {
+      const x0 = clampX(tx(u.t0, now)), x1 = clampX(tx(Math.min(u.t1, now), now)); if (x1 - x0 < 1) continue;
+      const y = c.lanes[u.spk], sc = script[u.i], live = u === p.cur;
+      const need = sc.need != null ? S.needs[sc.need] : null;
+      s += `<rect x="${f2(x0)}" y="${y - 5}" width="${f2(x1 - x0)}" height="10" style="fill:var(--paper)" class="${need ? 'sta' : live ? 'st' : 'st2'}"${need ? ' stroke-width="1.2"' : ''}></rect>`;
+      if (x1 - x0 > 10) s += `<path d="${squiggle(x0, x1, y)}" class="${live ? 'st' : 'st2'}" stroke-width=".8" opacity=".8"></path>`;
+      const sx = tx(u.t0, now);
+      if (need && sx > X0 - 4) s += T(sx + 1, y - 8, need.type === 'ask' ? '?' : '!', 'acc big');
+      if (sc.covers != null && sx > X0 - 4) s += `<path d="M${f2(sx + (need ? 11 : 2))},${y - 11}l2.5,3l5,-6" class="st" stroke-width="1.2"></path>`;
+    }
+    // decision ticks (Nunchi only): it decides again and again
+    if (c.key === 'nunchi') {
+      let d = '';
+      for (let k = Math.ceil((now - 29.5) / .3); k * .3 <= now; k++) { const x = tx(k * .3, now); if (x >= X0) d += `M${f2(x)},${c.ay + 9}v3`; }
+      s += `<path d="${d}" class="stf"></path>`;
+    }
+    const taken = [];
+    // need → response connectors, drafts, holds
+    for (const q of p.pn.values()) {
+      const x0 = tx(q.t0, now); if (x0 < X0 - 2) continue;
+      const ly = c.lanes[(p.turns.find(u => script[u.i].need === q.id) || { spk: 0 }).spk];
+      s += `<path d="M${f2(x0)},${ly + 6}V${c.ay - 8}" class="sta" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"></path>`;
+      if (c.key === 'nunchi') {
+        const tEndDraft = Math.min(q.tReady, q.tEnd ?? now, now);
+        const xa = clampX(x0), xb = clampX(tx(tEndDraft, now));
+        if (xb > xa) s += `<rect x="${f2(xa)}" y="${c.ay - 4}" width="${f2(xb - xa)}" height="8" fill="url(#hatch)" class="st2" stroke-width=".6"></rect>`;
+        if (q.tHold != null) {
+          const xh = clampX(tx(q.tHold, now)), xe = clampX(tx(q.tEnd ?? now, now));
+          if (xe > xh) s += `<rect x="${f2(xh)}" y="${c.ay - 4}" width="${f2(xe - xh)}" height="8" fill="none" class="sta" stroke-width="1" stroke-dasharray="3 2"></rect>`;
+        }
+      }
+    }
+    // spoken lines
+    for (const l of p.lines) {
+      const x0 = clampX(tx(l.t0, now)), x1 = clampX(tx(Math.min(l.t1, now), now)); if (x1 - x0 < 1) continue;
+      if (l.kind === 'repeat') {
+        s += `<rect x="${f2(x0)}" y="${c.ay - 7}" width="${f2(x1 - x0)}" height="14" style="fill:var(--paper)" class="st2"></rect>`;
+        if (x1 - x0 > 10) s += `<path d="${squiggle(x0, x1, c.ay)}" class="st2" stroke-width=".8"></path>`;
+        if (labelFits(taken, x0, 46)) s += T(x0, c.ay + 19, 'REPEAT');
+      } else {
+        s += `<rect x="${f2(x0)}" y="${c.ay - 7}" width="${f2(x1 - x0)}" height="14" ${l.over ? 'fill="url(#hatch)"' : 'class="fsoft"'}></rect>`;
+        s += `<rect x="${f2(x0)}" y="${c.ay - 7}" width="${f2(x1 - x0)}" height="14" class="sta" stroke-width="1.3"></rect>`;
+        const lab = l.over ? `OVER ${NAMES[l.overSpk]}` : 'IN A PAUSE';
+        if (labelFits(taken, x0, lab.length * 6.3)) s += T(x0, c.ay + 19, lab, 'acc');
+        if (l.over) { const y = c.lanes[l.overSpk]; s += `<path d="M${f2(x0 - 3)},${y - 3}l6,6M${f2(x0 + 3)},${y - 3}l-6,6" class="sta" stroke-width="1.6"></path>`; }
+      }
+    }
+    // cards and drops
+    for (const m of p.marks) {
+      const x = tx(m.t, now); if (x < X0 - 2) continue;
+      if (m.kind === 'card') {
+        s += `<rect x="${f2(x - 1)}" y="${c.ay - 8}" width="20" height="15" class="fsoft"></rect><rect x="${f2(x - 1)}" y="${c.ay - 8}" width="20" height="15" class="sta" stroke-width="1.3"></rect><path d="M${f2(x + 3)},${c.ay - 3}h12M${f2(x + 3)},${c.ay + 2}h8" class="sta" stroke-width="1"></path>`;
+        if (labelFits(taken, x, 30)) s += T(x, c.ay + 19, 'CARD', 'acc');
+      } else {
+        s += `<path d="M${f2(x - 4)},${c.ay - 4}l8,8M${f2(x + 4)},${c.ay - 4}l-8,8" class="st" stroke-width="1.4"></path>`;
+        if (labelFits(taken, x - 4, 52)) s += T(x - 4, c.ay + 19, 'DROPPED');
+      }
+    }
+    // room air
+    if (p.hist.length > 1) {
+      const ay = a => c.air - Math.max(-13, Math.min(13, a * 30));
+      const d = p.hist.map(([t, a], k) => `${k ? 'L' : 'M'}${f2(Math.max(X0, tx(t, now)))},${f2(ay(a))}`).join('');
+      s += `<path d="${d}" class="st" stroke-width="1.2"></path>`;
+      s += `<circle cx="${NOWX}" cy="${f2(ay(p.air))}" r="2.8" class="fi"></circle>`;
+    }
+    // tallies
+    const st = p.st;
+    const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 'S'}`;
+    const tl = c.key === 'eager'
+      ? `${pl(st.lines, 'LINE')} · ${st.over} OVER A SPEAKER · ${pl(st.repeats, 'REPEAT')}`
+      : `${pl(st.lines, 'LINE')} · ${st.over} OVER A SPEAKER · ${pl(st.cards, 'CARD')} · ${st.dropped} DROPPED`;
+    p.tally = T(NOWX, c.top, tl, 'end ink');
+    // click target
+    s += `<rect x="${X0}" y="${c.lanes[0] - 14}" width="${NOWX - X0}" height="${c.ay - c.lanes[0] + 22}" fill="transparent" class="hit" data-hit="${S.panels.indexOf(p)}"></rect>`;
+    return s;
+  }
+
+  function focus() {
+    const p = S.panels[1];
+    let best = null;
+    for (const q of p.pn.values()) {
+      const live = q.state === 'draft' || q.state === 'hold';
+      if (live) { if (!best || !best.live || q.t0 > best.q.t0) best = { q, live }; }
+      else if (S.t - q.tEnd < 3 && (!best || (!best.live && q.tEnd > best.q.tEnd))) best = { q, live };
+    }
+    return best ? best.q : null;
+  }
+
+  function drawDiagram() {
+    const p = S.panels[1], q = focus();
+    const state = q ? q.state : 'listen';
+    const boxes = [['listen', 'LISTEN', 130, 482], ['draft', 'DRAFT', 340, 482], ['hold', 'HOLD', 550, 482], ['spoke', 'SPEAK', 820, 446], ['card', 'CARD', 820, 482], ['drop', 'DROP', 820, 518]];
+    let s = '';
+    for (const [k, name, x, y] of boxes) {
+      const on = k === state;
+      s += `<rect x="${x}" y="${y}" width="${k === 'listen' || k === 'draft' || k === 'hold' ? 90 : 86}" height="24" ${on ? 'class="fsoft"' : 'fill="var(--paper)"'}></rect>`;
+      s += `<rect x="${x}" y="${y}" width="${k === 'listen' || k === 'draft' || k === 'hold' ? 90 : 86}" height="24" class="${on ? 'sta' : 'st2'}"></rect>`;
+      s += T(x + 10, y + 16, name, on ? 'acc big' : 'ink');
+    }
+    let msg;
+    const who = q && q.type === 'wrong' ? 'A CORRECTION' : 'THE NUMBER THEY ASKED FOR';
+    if (!q) msg = 'LISTENING · NOTHING IS NEEDED, SO IT STAYS QUIET';
+    else if (state === 'draft') msg = `DRAFTING ${who} · NOBODY HEARS IT YET`;
+    else if (state === 'hold') msg = p.cur ? `READY · ${NAMES[p.cur.spk]} STILL HAS THE FLOOR, SO IT WAITS` : 'READY · WAITING FOR A REAL PAUSE, NOT A BREATH';
+    else if (state === 'spoke') msg = 'A PAUSE OPENED · IT SAYS IT ONCE, BRIEFLY';
+    else if (state === 'card') msg = 'NO PAUSE CAME · IT PUTS A CARD ON THE SHARED SCREEN INSTEAD';
+    else msg = `${NAMES[q.by]} SAID IT FIRST · IT DROPS ITS DRAFT`;
+    s += T(40, 578, 'NOW · ' + msg, 'ink big');
+    return s;
+  }
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    let s = `<g clip-path="url(#tlClip)">` + S.panels.map(drawPanel).join('') + `</g>` + S.panels.map(p => p.tally).join('');
+    s += T(NOWX, 200, 'CLICK THE MEETING · SLIP A WRONG NUMBER INTO WHAT IS BEING SAID', 'acc end');
+    s += drawDiagram();
+    dyn.innerHTML = s;
+    const [A, B] = S.panels;
+    readout.textContent = `${S.planted ? `you planted ${S.planted} · ` : ''}cut in over a speaker: usual ${A.st.over}×, Nunchi ${B.st.over}×`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(6); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(32); render(); });
+  const act = pk => { plant(pk); if (loop.still) loop.warm(8); render(); };
+  document.getElementById('btnA').addEventListener('click', () => act(1));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; act(+h.dataset.hit); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 32, presimReduced: 40, speed: () => speed });
+})();
+</script>
+</body>
+</html>

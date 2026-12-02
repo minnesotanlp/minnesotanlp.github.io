@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evolution Fine-Tuning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Evolution Fine-Tuning</h1>
+      <p class="lede">A practice phase that teaches small open models how to evolve a solution, using the logs of past searches as training data. The models are called Finch.</p>
+      <p><span class="tag acc">Published · NeurIPS 2026</span></p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Seungone Kim, Minki Kang, Alistair Cheong, Zerui Chen, Seungho Han, Taehee Jung</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">NeurIPS 2026</span><span class="s">also an oral at the CAIS 2026 AID-Wild workshop</span></div>
+        <div><span class="label">Released</span><span class="v">June 2026</span><span class="s">paper, data, models</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/Open-Galapagos/evolution-fine-tuning">evolution-fine-tuning</a> · <a href="https://arxiv.org/abs/2606.29082">Paper</a> · <a href="https://huggingface.co/datasets/minnesotanlp/Finch-Collection">Dataset</a> · <a href="https://open-galapagos.github.io/evolution_finetuning/">Project page</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="EFT emblem: three rising staircases, the logs of past searches, feed an arrow into a circle that holds its own accent staircase"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can a small model learn the knack of improving solutions, so it does not start from zero on every new problem?</h2>
+    <p>Discovery systems put a language model inside an evolutionary search: the model edits a program, an evaluator scores it, the best edits survive. The know-how (what to change, what to keep, when to back off) lives in the search scaffold, and each new task starts from scratch. EFT moves that know-how into the model. It treats every parent-to-child step of past searches, with its score change, as a training example.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 400" role="img" aria-label="Bar chart drawn to scale. On six NP-hard FrontierCS contest problems, the average score of each Finch model against its own base model: 2B 6.12 vs 0.00, 4B 31.97 vs 14.52, 8B 24.56 vs 24.21, 9B 46.01 vs 32.46. A second view shows the average relative gain on 11 held-out metrics: plus 1.56, 3.40, 3.17 and 10.24 percent.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnV0" aria-pressed="true">Hard contest problems</button>
+        <button type="button" id="btnV1" aria-pressed="false">11 held-out metrics</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch between the two result tables, and click a model size for its exact numbers. The accent bar is Finch; the hatched bar is the same base model without EFT.</span>
+      <span class="what">Each Finch model is used as the mutation step inside the same OpenEvolve search as its base model, on tasks it never trained on. Left view: average score over six NP-hard FrontierCS contest problems (0 to 100). At 8B the gain is close to zero; at 4B and 9B it is large. Right view: the paper's average relative gain over 11 held-out metrics (math discovery, algorithm engineering, system performance), signed so that positive is better; one task with a near-zero base score is left out of that average. The paper's headline +10.22% is a different average, over 22 held-out tasks.</span>
+      <span class="note">Data: EFT project page, Results tables (paper arXiv 2606.29082), Jun 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How EFT works</p>
+    <h3 id="how">Harvest the search, filter it, train on it</h3>
+    <div class="steps">
+      <div><p class="label">1 · Collect tasks</p><p>371 optimization tasks from 10 domains: competitive programming (172), numerical algorithms, symbolic regression, heuristics, math discovery, GPU kernels, constructive search and single-cell denoising. Each has a deterministic scorer and no known optimum.</p></div>
+      <div><p class="label">2 · Run the search with a strong teacher</p><p>OpenEvolve with Qwen3.5-397B-A17B as the mutation model, in two modes: small diff edits (exploit) and full rewrites (explore). That gives 172,997 raw parent-to-child steps.</p></div>
+      <div><p class="label">3 · Filter and label</p><p>Broken runs, systematic errors and overlong inputs are removed; 90.6% remain, 156,731 steps. Each step is labelled by its score change: 39.4% improve the parent, 19.2% leave it unchanged, 41.3% make it worse.</p></div>
+      <div><p class="label">4 · Fine-tune</p><p>Full supervised fine-tuning on the improving steps from 355 tasks (16 held out) turns Qwen3.5 2B/4B/9B and Qwen3-8B into Finch-2B to Finch-9B. A further preference step (KTO) also learns from the steps that made things worse.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">What it showed</p>
+    <h3 id="stand">Small models that search better, and a dataset others can use</h3>
+    <div class="status">
+      <div><span class="k">+10.22%</span><span class="d">average gain of Finch over its same-size base across 22 held-out tasks.</span><span class="w">paper abstract, Jun 2026</span></div>
+      <div><span class="k">+14.1%</span><span class="d">average held-out gain as training grows from 15 to 355 tasks, so the gain comes from task variety.</span><span class="w">project page, scaling ablation</span></div>
+      <div><span class="k">1.5089</span><span class="d">Finch-8B with KTO on the AC1 metric, past the best human score (1.5097, lower is better).</span><span class="w">project page, KTO table</span></div>
+      <div><span class="k">217,780</span><span class="d">search steps in the public Finch Collection dataset.</span><span class="w">Hugging Face, minnesotanlp/Finch-Collection</span></div>
+    </div>
+    <p>Used as the policy for test-time reinforcement learning, Finch-8B matched the best published circle-packing results (n = 26 and n = 32).</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>MUTATION OPERATOR</dt><dd>The model that proposes the next version of a solution inside the search.</dd></div>
+      <div><dt>TRAJECTORY</dt><dd>One parent-to-child step of a search run, with the score before and after.</dd></div>
+      <div><dt>MID-TRAINING</dt><dd>Training between general pre-training and use on a specific task; here, a practice phase.</dd></div>
+      <div><dt>HELD-OUT</dt><dd>Tasks kept out of training and used only for testing.</dd></div>
+      <div><dt>KTO</dt><dd>A preference-training method that learns from examples marked good or bad.</dd></div>
+      <div><dt>TEST-TIME RL</dt><dd>Updating the model's weights while it works on one target task.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://open-galapagos.github.io/evolution_finetuning/">EFT project page</a>: abstract, collection statistics, results tables, KTO, test-time RL, scaling. <span class="k">project page, read 2 Dec 2026</span></li>
+      <li><a href="https://arxiv.org/abs/2606.29082">Evolution Fine-Tuning: Learning to Discover Across 371 Optimization Tasks</a>. <span class="k">arXiv 2606.29082</span></li>
+      <li><a href="https://huggingface.co/datasets/minnesotanlp/Finch-Collection">Finch Collection</a>, the released training data. <span class="k">Hugging Face dataset</span></li>
+      <li>Venues (NeurIPS 2026; CAIS 2026 AID-Wild, oral). <span class="k"><a href="https://dykang.github.io/">Dongyeop Kang's publication list</a></span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/eft.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'eft');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // EFT project page, Results: FrontierCS table (Avg. of P263–P305) and test-time search table (Avg. Δ over 11 metrics).
+  const SIZES = ['2B', '4B', '8B', '9B'];
+  const BASES = ['Qwen3.5-2B', 'Qwen3.5-4B', 'Qwen3-8B', 'Qwen3.5-9B'];
+  const V = [
+    { title: 'FRONTIERCS · AVERAGE SCORE ON 6 NP-HARD CONTEST PROBLEMS', max: 50, ticks: [0, 10, 20, 30, 40, 50], unit: '',
+      base: [0.00, 14.52, 24.21, 32.46], finch: [6.12, 31.97, 24.56, 46.01] },
+    { title: 'TEST-TIME SEARCH · AVERAGE RELATIVE GAIN OVER BASE, 11 HELD-OUT METRICS', max: 12, ticks: [0, 3, 6, 9, 12], unit: '%',
+      base: null, finch: [1.56, 3.40, 3.17, 10.24] },
+  ];
+  const AX0 = 110, AX1 = 1040, Y0 = 320, Y1 = 90, GW = (AX1 - AX0) / 4;
+  const yv = (v, m) => Y0 - (Y0 - Y1) * v / m;
+  let view = 0, sel = 3;
+  const st = document.getElementById('figStatic'), dyn = document.getElementById('figDyn');
+  const render = () => {
+    const D = V[view];
+    let s = T(40, 40, D.title, 'ink big');
+    s += `<rect x="40" y="58" width="12" height="12" class="fa"></rect>` + T(58, 68, 'FINCH (AFTER EFT)');
+    if (D.base) s += `<rect x="210" y="58" width="12" height="12" fill="url(#hatch)" stroke="var(--ink-2)"></rect>` + T(228, 68, 'SAME BASE MODEL, NO EFT');
+    for (const t of D.ticks) { s += `<path d="M${AX0},${f2(yv(t, D.max))}H${AX1}" class="stf" stroke-dasharray="${t ? '1 4' : ''}"></path>` + T(AX0 - 10, yv(t, D.max) + 4, t + D.unit, 'end'); }
+    s += `<path d="M${AX0},${Y0}H${AX1}" class="st2"></path>`;
+    st.innerHTML = s;
+    let d = '';
+    SIZES.forEach((z, k) => {
+      const cx = AX0 + GW * (k + .5), on = k === sel;
+      d += `<rect x="${f2(cx - GW / 2 + 6)}" y="${Y1 - 20}" width="${f2(GW - 12)}" height="${Y0 - Y1 + 66}" fill="${on ? 'var(--accent-soft)' : 'transparent'}" opacity="${on ? .5 : 1}" class="hit" data-k="${k}"></rect>`;
+      const bw = 54;
+      if (D.base) {
+        const hb = Y0 - yv(D.base[k], D.max), hf = Y0 - yv(D.finch[k], D.max);
+        d += `<rect x="${f2(cx - bw - 4)}" y="${f2(Y0 - hb)}" width="${bw}" height="${f2(Math.max(hb, .01))}" fill="url(#hatch)" stroke="var(--ink-2)"></rect>`;
+        d += T(cx - bw / 2 - 4, Y0 - hb - 8, D.base[k].toFixed(2), 'mid');
+        d += `<rect x="${f2(cx + 4)}" y="${f2(Y0 - hf)}" width="${bw}" height="${f2(hf)}" class="fa"></rect>`;
+        d += T(cx + bw / 2 + 4, Y0 - hf - 8, D.finch[k].toFixed(2), 'mid acc big');
+      } else {
+        const hf = Y0 - yv(D.finch[k], D.max);
+        d += `<rect x="${f2(cx - bw / 2)}" y="${f2(Y0 - hf)}" width="${bw}" height="${f2(hf)}" class="fa"></rect>`;
+        d += T(cx, Y0 - hf - 8, '+' + D.finch[k].toFixed(2) + '%', 'mid acc big');
+      }
+      d += T(cx, Y0 + 22, 'FINCH-' + z, `mid ${on ? 'ink' : ''} big`);
+      d += T(cx, Y0 + 38, 'vs ' + BASES[k], 'mid');
+    });
+    dyn.innerHTML = d;
+    const k = sel;
+    document.getElementById('readout').textContent = D.base
+      ? `Finch-${SIZES[k]} ${D.finch[k].toFixed(2)} vs ${BASES[k]} ${D.base[k].toFixed(2)}`
+      : `Finch-${SIZES[k]} vs ${BASES[k]}: +${D.finch[k].toFixed(2)}% average`;
+  };
+  const setView = v => { view = v; ['btnV0', 'btnV1'].forEach((id, i) => document.getElementById(id).setAttribute('aria-pressed', String(i === v))); render(); };
+  document.getElementById('btnV0').addEventListener('click', () => setView(0));
+  document.getElementById('btnV1').addEventListener('click', () => setView(1));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-k]'); if (!h) return; sel = +h.dataset.k; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

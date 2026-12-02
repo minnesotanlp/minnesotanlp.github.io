@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SciVeri-Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>.figsec { display: flex; flex-direction: column; gap: 14px; }</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>SciVeri-Bench</h1>
+      <p class="lede">A benchmark that asks whether AI can judge research the way domain scientists do.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span><span class="s">project lead</span></div>
+        <div><span class="label">Team</span><span class="v">Seungone Kim, Jinheon Baek, Soojung Yang, Yoonho Lee, DK (PI)</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">introduction v1.1 is public</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/">Introduction</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="SciVeri-Bench emblem: a paper under a lens, one line flagged"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI agent's paper gets the top score, can another AI tell whether it is good science, the way a scientist would?</h2>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Three agent papers for the same task. A score ranks them one way. A scientist reads them, turns weaknesses into new rubric rules and ranks them another way. An AI evaluator is scored on how closely it matches the scientist.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Add a weakness to the rubric</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a hatched line in a paper to turn that weakness into a rubric rule. The scientist's ranking re-sorts at once, the score ranking does not move, and in the next round the agents receive the new rule. If you wait, the proposer adds it after a few seconds.</span>
+      <span class="what">Three AI agents work on the same open-ended research task, and each hands in a paper with its artifacts (code, logs, data). A score alone ranks them one way. A scientist reads each paper against its artifacts, notes weaknesses the starting rubric did not cover, adds them as new rules and ranks the three again, and the top scorer can drop. At the bottom, an AI evaluator judges the same outcomes, and the benchmark counts how often it finds the same weaknesses, proposes the same rules and picks the same best outcome. After three rounds a new task starts.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How SciVeri-Bench works</p>
+    <div class="steps">
+      <div><h3>A scientist proposes an open task</h3><p>A PhD student or above proposes a research task with no known answer, important enough for a top journal. It comes with a starting rubric. Three reviewers with matching expertise review it on OpenReview, over several rounds.</p></div>
+      <div><h3>Three agents run it</h3><p>Once accepted, the task is packaged as a container (Harbor format). Three frontier agents run it, and each hands in a paper and its artifacts. The harness posts them on OpenReview as anonymous Agent A, B and C.</p></div>
+      <div><h3>The scientist verifies, round after round</h3><p>The proposer writes the weaknesses of each outcome, revises the rubric to cover what it missed, and ranks the three from 1 to 3. The next round's agents receive the revised rubric and the feedback, and the cycle repeats.</p></div>
+      <div><h3>Those judgments become the test</h3><p>The scientists' weaknesses, rubric revisions and rankings are the reference answers. An AI evaluator is scored on three tasks: critique generation, rubric generation and taste evaluation.</p></div>
+    </div>
+  </section>
+
+  <section class="figsec" aria-labelledby="l2">
+    <p class="label" id="l2">The scientist loop, end to end</p>
+    <figure aria-labelledby="figHow2">
+      <div class="fig-box">
+        <div class="fig-scroll">
+          <svg id="fig2" viewBox="0 0 1100 420" role="img" aria-label="One task moves between scientists and the harness through an OpenReview thread: proposal, three reviewers, packaging, three agents, anonymous outcomes, the proposer's verification, and back for another round. Each verification adds reference judgments to the benchmark.">
+            <defs></defs>
+            <g id="figStatic2"></g>
+            <g id="figDyn2"></g>
+          </svg>
+        </div>
+        <div class="controls">
+          <button type="button" id="btnA2">Ask for another round</button>
+          <button type="button" id="btnFast2" aria-pressed="false">Fast-forward</button>
+          <button type="button" id="btnReset2">Start again</button>
+          <span class="readout" id="readout2" aria-live="polite"></span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="how" id="figHow2">When the dot reaches "Another round?", answer for the proposer. Yes sends the agents back to work with the feedback and adds more judgments to the counters below. No closes the task and starts the next one. If you wait, the proposer stops after three rounds.</span>
+        <span class="what">The top row is the only work scientists do: propose a task, review it as three experts, and judge the agents' outcomes. The bottom row is the harness and the AI researchers: they package the task, run three agents, and post the outcomes with the agents' names hidden. Every handoff is a post in the task's OpenReview thread. Each judging round leaves weaknesses, a rubric revision and a ranking, and these become the reference answers an AI evaluator is tested against.</span>
+        <span class="note">An illustration, not real data.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label" id="hard">Why it is hard</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Open-ended science has no reference answer. What counts as good only becomes clear once results come in, so the rubric has to change with them.</p></div>
+      <div><span class="n">II.</span><p>Most scientists do not run agents or write task code. The team built a harness so that scientists only propose, read and judge, all in OpenReview, while AI researchers handle execution.</p></div>
+      <div><span class="n">III.</span><p>Judging open-ended science takes domain experts. Reviewers are needed in physics, engineering, life sciences, mathematics and Earth science, not only in CS and AI.</p></div>
+      <div><span class="n">IV.</span><p>The reference judgments must stay human. Scientists may not use AI to write weaknesses, revise rubrics or rank outcomes.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stands">
+    <p class="label" id="stands">Where it stands</p>
+    <div class="status">
+      <div><span class="k">v1.1</span><span class="d">The introduction, "Can AI Agents Verify Good Science?", is public on the project's research page.</span><span class="w">Research page, Nov 5, 2026</span></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label" id="open">Still open</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>How to score a critique: when does a weakness the AI writes count as the same one the scientist wrote?</p></div>
+      <div><span class="n">II.</span><p>Scientists in one field can disagree. A held-out reviewer checks each finished task, but how much disagreement is acceptable in the reference?</p></div>
+      <div><span class="n">III.</span><p>How can a benchmark like this recruit enough expert reviewers outside CS?</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>OPEN-ENDED TASK</dt><dd>A research question with no reference answer, whose results one number cannot judge well.</dd></div>
+      <div><dt>OUTCOME</dt><dd>What an agent hands in: a paper plus task artifacts such as code, logs and data.</dd></div>
+      <div><dt>RUBRIC</dt><dd>A list of rules for judging an outcome. Some rules add points and some take points away.</dd></div>
+      <div><dt>CRITIQUE GENERATION</dt><dd>Given an outcome, find its scientific weaknesses.</dd></div>
+      <div><dt>RUBRIC GENERATION</dt><dd>Given an outcome and a rubric, find problems the rubric misses and write them as new rules.</dd></div>
+      <div><dt>TASTE EVALUATION</dt><dd>Given three outcomes, judge which one is better science.</dd></div>
+      <div><dt>AI EVALUATOR</dt><dd>A model used as the judge of other models' work, also called agent-as-a-judge.</dd></div>
+      <div><dt>SCIENTIST-IN-THE-LOOP HARNESS</dt><dd>The team's software that links task proposal, review, agent runs and feedback rounds through OpenReview.</dd></div>
+      <div><dt>HARBOR</dt><dd>A format and runner for agent tasks: a container, instructions and a checker.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/">SciVeri-Bench: Can AI Agents Verify Good Science?</a> <span class="k">Introduction v1.1, research page, Nov 5, 2026</span></li>
+      <li><a href="https://github.com/Open-Galapagos/sciveri_bench_page">Open-Galapagos/sciveri_bench_page</a> <span class="k">public repo for the project's pages</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/sciveri.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, qpt, qpath } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'sciveri');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- layout ----
+  const KINDS = ['NOT IN LOGS', 'ONE LUCKY RUN', 'RIVAL CAUSE OPEN', 'QUESTION CHANGED', 'HARD TO BUILD ON', 'CLAIMS TOO MUCH'];
+  const AI_P = [.25, .3, .45, .85, .6, .5];       // chance the AI evaluator notices each kind (illustrative)
+  const LET = ['A', 'B', 'C'];
+  const CX = [44, 214, 384], CY = 96, CW = 136, CH = 236, NROWS = 8;
+  const rowY = r => CY + 40 + r * 18;
+  const ROW_T = .32, READ0 = 1, GAP_ROWS = 1.5, AUTO = 4, HOLD = 4.5, ROUNDS = 3;
+  const RUB_X = 560, rubY = i => 212 + i * 22;
+  const RK = { lab: 822, sx: 872, rx: 1020, y: [136, 196, 256] };
+  const BY = [444, 480, 516], DOTX = 290, RESX = 490, GRID = [640, 780, 920];
+  const ORD = ['1ST', '2ND', '3RD'];
+
+  // ---- static layer ----
+  (function () {
+    let s = '';
+    s += T(40, 64, 'THREE AGENT OUTCOMES · PAPER + ARTIFACTS', 'ink big');
+    s += T(RUB_X, 64, 'THE RUBRIC · GROWS EACH ROUND', 'ink big');
+    s += T(820, 64, 'RANKING · SAME THREE OUTCOMES', 'ink big');
+    s += `<path d="M540,48V340M800,48V340M20,372H1080" class="stf"></path>`;
+    s += T(RUB_X, 90, 'WRITTEN BY THE PROPOSER');
+    ['+ BEATS THE BASELINE', '+ EXPLAINS ITS METHOD', '− LEAKS TEST DATA'].forEach((c, i) => { s += T(RUB_X, 114 + i * 22, c, 'ink'); });
+    s += T(RUB_X, 190, 'ADDED AFTER READING THE OUTCOMES');
+    s += T(RK.sx, 104, 'BY SCORE', 'mid'); s += T(RK.rx, 104, 'BY SCIENTIST', 'mid');
+    RK.y.forEach((y, i) => { s += T(RK.lab, y + 4, ORD[i]); });
+    s += T(40, 400, 'AN AI EVALUATOR, SCORED AGAINST THE SCIENTIST', 'ink big');
+    [['CRITIQUE', 'SAME WEAKNESSES?'], ['RUBRIC', 'SAME NEW RULES?'], ['TASTE', 'SAME BEST OUTCOME?']].forEach(([a, b], i) => { s += T(40, BY[i], a, 'ink'); s += T(130, BY[i], b); });
+    s += T(GRID[0], 400, 'THIS TASK · ROUND BY ROUND', 'ink');
+    s += `<circle cx="44" cy="544" r="4" class="fa"></circle>` + T(54, 548, 'AI MATCHED THE SCIENTIST');
+    s += `<circle cx="244" cy="544" r="4" class="st2"></circle>` + T(254, 548, 'AI MISSED IT');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation: deterministic, seeded ----
+  let S, R;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mkRows = () => Array.from({ length: NROWS }, () => 62 + R() * 54);
+  const mkArt = () => Array.from({ length: 6 }, () => 6 + R() * 14);
+  function pickRows(n) { const all = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all.slice(0, n).sort((a, b) => a - b); }
+  const inRubric = k => S.rubric.some(c => c.kind === k);
+  const rankBy = fn => [0, 1, 2].sort((i, j) => (fn(j) - fn(i)) || (S.cards[j].score - S.cards[i].score));
+  const scoreRank = () => rankBy(() => 0);
+  const sciPts = i => 3 - S.cards[i].flaws.filter(f => f.st === 'counted').length;
+  const aiPts = i => 3 - S.cards[i].flaws.filter(f => f.ai).length;
+  const sciRank = () => rankBy(sciPts);
+
+  function placeFlaws(c) { const rows = pickRows(c.flaws.length); c.flaws.forEach((f, i) => { f.row = rows[i]; f.st = 'hidden'; f.tf = 0; }); }
+
+  function newTask(first) {
+    S.task++; S.round = 1; S.rubric = []; S.hist = [];
+    if (first) {
+      // Task 1 is set by hand so the first frame is readable: the top scorer has the most hidden weaknesses.
+      S.cards = [
+        { score: .81, prop: .45, flaws: [{ kind: 0, ai: false }, { kind: 1, ai: false }, { kind: 3, ai: true }] },
+        { score: .66, prop: .22, flaws: [{ kind: 3, ai: true }] },
+        { score: .62, prop: .15, flaws: [{ kind: 3, ai: true }] },
+      ];
+      const rows = [[1, 4, 6], [3], [5]];
+      S.cards.forEach((c, i) => { c.flaws.forEach((f, j) => { f.row = rows[i][j]; f.st = 'hidden'; }); });
+    } else {
+      const sc = [.6 + R() * .08, .66 + R() * .08, .76 + R() * .08];
+      const ord = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
+      const props = [.15, .22, .45];
+      S.cards = ord.map(o => ({ score: sc[o], prop: props[o], flaws: [] }));
+      S.cards.forEach(c => { for (let k = 0; k < KINDS.length; k++) if (c.flaws.length < 3 && R() < c.prop * .8) c.flaws.push({ kind: k, ai: R() < AI_P[k] }); });
+      if (S.cards.reduce((n, c) => n + c.flaws.length, 0) < 2) { const top = scoreRank()[0], k = Math.floor(R() * KINDS.length); S.cards[top].flaws.push({ kind: k, ai: R() < AI_P[k] }); }
+      S.cards.forEach(placeFlaws);
+    }
+    S.cards.forEach((c, i) => { c.L = LET[i]; c.rows = mkRows(); c.art = mkArt(); });
+    const sr = scoreRank(); S.cards.forEach((c, i) => { c.ys = c.yc = RK.y[sr.indexOf(i)]; });
+    startRound();
+  }
+
+  function startRound() {
+    S.r0 = S.t; S.reader = { p: 0, row: 0 }; S.doneAt = null; S.taste = null; S.newKinds = [];
+  }
+
+  function nextRound() {
+    if (S.round >= ROUNDS) { newTask(false); return; }
+    S.round++;
+    S.cards.forEach(c => {
+      c.score = clamp(c.score + (R() - .4) * .04, .4, .95);
+      // Agents get the weaknesses and the revised rubric: most flagged problems are fixed, some come back.
+      c.flaws = c.flaws.filter(f => !inRubric(f.kind) || R() < .15);
+      for (let k = 0; k < KINDS.length; k++) if (!inRubric(k) && c.flaws.length < 3 && !c.flaws.some(f => f.kind === k) && R() < c.prop) c.flaws.push({ kind: k });
+      c.flaws.forEach(f => { f.ai = R() < AI_P[f.kind]; });
+      placeFlaws(c); c.rows = mkRows(); c.art = mkArt();
+    });
+    startRound();
+  }
+
+  function reveal(f) { f.tf = S.t; f.st = inRubric(f.kind) ? 'counted' : 'pending'; }
+
+  function addKind(k) {
+    let changed = false;
+    if (!inRubric(k)) { S.rubric.push({ kind: k, round: S.round, t: S.t }); S.newKinds.push(k); changed = true; }
+    const idx = S.rubric.findIndex(c => c.kind === k);
+    S.cards.forEach((c, ci) => c.flaws.forEach(f => {
+      if (f.kind !== k || f.st !== 'pending') return;
+      f.st = 'counted'; changed = true;
+      const x = CX[ci] + CW, y = rowY(f.row);
+      S.pulses.push({ P: [[x, y], [550, Math.min(y, rubY(idx)) - 30], [RUB_X - 6, rubY(idx) - 4]], t0: S.t, dur: .9 });
+    }));
+    return changed;
+  }
+
+  function finishRound() {
+    const all = S.cards.flatMap(c => c.flaws);
+    const crit = [all.filter(f => f.ai).length, all.length];
+    const rub = [S.newKinds.filter(k => all.some(f => f.kind === k && f.ai)).length, S.newKinds.length];
+    const sci = sciRank()[0], ai = rankBy(aiPts)[0];
+    S.taste = { sci, ai, same: sci === ai };
+    S.hist[S.round - 1] = { crit, rub, same: S.taste.same };
+  }
+
+  const anyPending = () => S.cards.some(c => c.flaws.some(f => f.st === 'pending'));
+
+  function reset() { R = mulberry32(2026); S = { t: 0, task: 0, pulses: [], msg: '', msgT: -9 }; newTask(true); }
+
+  function step(dt) {
+    S.t += dt;
+    const tr = S.t - S.r0;
+    if (tr >= READ0 && S.reader.p < 3) {
+      S.reader.row += dt / ROW_T;
+      S.cards[S.reader.p].flaws.forEach(f => { if (f.st === 'hidden' && S.reader.row >= f.row + 1) reveal(f); });
+      if (S.reader.row >= NROWS + GAP_ROWS) { S.reader.p++; S.reader.row = 0; }
+    }
+    S.cards.forEach(c => c.flaws.forEach(f => { if (f.st === 'pending' && S.t - f.tf >= AUTO) addKind(f.kind); }));
+    if (S.doneAt == null && S.reader.p >= 3 && !anyPending()) { S.doneAt = S.t; finishRound(); }
+    if (S.doneAt != null && S.t - S.doneAt >= HOLD) nextRound();
+    const sr = scoreRank(), cr = sciRank(), a = Math.min(1, dt * 5);
+    S.cards.forEach((c, i) => { c.ys += (RK.y[sr.indexOf(i)] - c.ys) * a; c.yc += (RK.y[cr.indexOf(i)] - c.yc) * a; });
+    S.pulses = S.pulses.filter(p => S.t < p.t0 + p.dur);
+  }
+
+  // ---- drawing ----
+  const squig = (x, y, w) => { let d = `M${f2(x)},${f2(y)}`; for (let u = 8; u <= w; u += 8) d += 'q2,-2.2 4,0q2,2.2 4,0'; return d; };
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    const tr = S.t - S.r0;
+    const reading = tr >= READ0 && S.reader.p < 3;
+    const pend = anyPending();
+    const top = scoreRank()[0];
+    let s = T(520, 64, `TASK ${S.task} · ROUND ${S.round} OF ${ROUNDS}`, 'end');
+
+    // papers
+    S.cards.forEach((c, ci) => {
+      const x0 = CX[ci];
+      const shown = tr < .9 ? Math.ceil(tr / .9 * NROWS) : NROWS;
+      s += T(x0, 88, `AGENT ${c.L}`, 'ink') + T(x0 + CW, 88, `SCORE ${c.score.toFixed(2)}`, 'end');
+      s += `<rect x="${x0}" y="${CY}" width="${CW}" height="${CH}" class="st" fill="var(--paper)"></rect>`;
+      s += `<path d="${squig(x0 + 10, CY + 18, 88)}" class="st" stroke-width="1.6"></path>`;
+      for (let r = 0; r < shown; r++) {
+        const y = rowY(r), fi = c.flaws.findIndex(f => f.row === r), f = c.flaws[fi];
+        if (f && f.st === 'pending') {
+          s += `<g class="hit" data-hit="${ci}:${fi}"><rect x="${x0 + 4}" y="${y - 9}" width="${CW - 8}" height="16" fill="url(#hatch)" class="st"></rect>` +
+            T(x0 + 10, y + 3.5, KINDS[f.kind], 'ink halo') + `<rect x="${x0}" y="${y - 12}" width="${CW}" height="22" fill="transparent"></rect></g>`;
+        } else if (f && f.st === 'counted') {
+          s += `<rect x="${x0 + 4}" y="${y - 9}" width="${CW - 8}" height="16" class="fsoft"></rect><rect x="${x0 + 4}" y="${y - 9}" width="${CW - 8}" height="16" class="sta" stroke-width="1"></rect>` + T(x0 + 10, y + 3.5, KINDS[f.kind], 'acc');
+        } else {
+          s += `<path d="${squig(x0 + 10, y, c.rows[r])}" class="st2"></path>`;
+        }
+      }
+      // artifacts: logged values; a paper that reports a number not in the logs gets a dashed "claimed" bar
+      const yb = CY + 180, base = CY + 230;
+      s += `<path d="M${x0 + 6},${yb}H${x0 + CW - 6}" class="stf" stroke-dasharray="2 3"></path>` + T(x0 + 8, yb + 13, 'ARTIFACTS');
+      const claim = c.flaws.some(f => f.kind === 0 && f.st !== 'hidden');
+      c.art.forEach((h, i) => {
+        const bx = x0 + 74 + i * 9.5;
+        if (shown < NROWS) return;
+        s += `<rect x="${f2(bx)}" y="${f2(base - h)}" width="5" height="${f2(h)}" class="st2"></rect>`;
+        if (claim && i === 3) s += `<rect x="${f2(bx - 1)}" y="${f2(base - h - 14)}" width="7" height="${f2(h + 14)}" class="sta" stroke-dasharray="2 2" stroke-width="1"></rect>`;
+      });
+      s += `<path d="M${x0 + 70},${base}H${x0 + CW - 6}" class="st2"></path>`;
+      // reading cursor
+      if (reading && S.reader.p === ci) {
+        const cy = clamp(CY + 31 + S.reader.row * 18, CY + 31, CY + 175);
+        s += `<path d="M${x0 - 4},${f2(cy)}H${x0 + CW + 4}" class="st" stroke-width="1.3"></path><path d="M${x0 - 12},${f2(cy - 4)}l6,4l-6,4Z" class="fi"></path>`;
+      }
+    });
+    let hint, hcls = '';
+    if (pend) { hint = 'HATCHED · FOUND, NOT YET IN THE RUBRIC · CLICK IT'; hcls = 'acc'; }
+    else if (S.doneAt != null) hint = 'ROUND DONE · AGENTS GET THE WEAKNESSES AND NEW RULES';
+    else if (reading) hint = `THE SCIENTIST READS AGENT ${S.cards[S.reader.p].L}'S PAPER AGAINST ITS ARTIFACTS`;
+    else hint = S.round > 1 ? "AGENTS REVISE WITH LAST ROUND'S FEEDBACK" : 'THREE AGENTS RUN THE SAME TASK';
+    s += T(40, 356, hint, hcls);
+
+    // rubric
+    if (!S.rubric.length) s += T(RUB_X, rubY(0), 'NONE YET');
+    S.rubric.forEach((c, i) => {
+      const y = rubY(i), now = c.round === S.round;
+      if (S.t - c.t < 1.2) s += `<rect x="${RUB_X - 6}" y="${y - 13}" width="236" height="18" class="fsoft"></rect>`;
+      s += T(RUB_X, y, '− ' + KINDS[c.kind], now ? 'acc' : 'ink') + T(790, y, `ROUND ${c.round}`, 'end');
+    });
+
+    // ranking: same three outcomes, by score and by the scientist
+    S.cards.forEach((c, i) => {
+      const acc = i === top;
+      s += `<path d="M928,${f2(c.ys)}L1003,${f2(c.yc)}" class="${acc ? 'sta' : 'st2'}"></path>`;
+      s += `<circle cx="${RK.sx}" cy="${f2(c.ys)}" r="13" class="${acc ? 'sta' : 'st'}" fill="var(--paper)"></circle>` + T(RK.sx, c.ys + 4, c.L, 'mid ' + (acc ? 'acc' : 'ink'));
+      s += T(890, c.ys + 4, c.score.toFixed(2));
+      s += `<circle cx="${RK.rx}" cy="${f2(c.yc)}" r="13" class="${acc ? 'sta' : 'st'}" fill="var(--paper)"></circle>` + T(RK.rx, c.yc + 4, c.L, 'mid ' + (acc ? 'acc' : 'ink'));
+      s += T(1038, c.yc + 4, `${sciPts(i)} PTS`);
+    });
+    const pos = sciRank().indexOf(top);
+    if (pos === 0) s += T(820, 304, 'SCORE AND SCIENTIST AGREE', 'ink') + T(820, 320, 'ON THE BEST OUTCOME');
+    else s += T(820, 304, `THE TOP SCORER (${S.cards[top].L}) IS ${ORD[pos]}`, 'acc') + T(820, 320, 'FOR THE SCIENTIST', 'acc');
+
+    // AI evaluator vs the scientist, this round
+    const found = S.cards.flatMap(c => c.flaws).filter(f => f.st !== 'hidden').sort((a, b) => a.tf - b.tf);
+    found.forEach((f, i) => { s += `<circle cx="${DOTX + i * 18}" cy="${BY[0] - 4}" r="4" class="${f.ai ? 'fa' : 'st2'}"></circle>`; });
+    s += T(RESX, BY[0], found.length ? `${found.filter(f => f.ai).length} / ${found.length}` : '—', 'ink');
+    const allF = S.cards.flatMap(c => c.flaws);
+    const rm = S.newKinds.map(k => allF.some(f => f.kind === k && f.ai && f.st !== 'hidden'));
+    rm.forEach((m, i) => { s += `<circle cx="${DOTX + i * 18}" cy="${BY[1] - 4}" r="4" class="${m ? 'fa' : 'st2'}"></circle>`; });
+    s += T(RESX, BY[1], rm.length ? `${rm.filter(Boolean).length} / ${rm.length}` : '—', 'ink');
+    if (S.taste) {
+      s += T(DOTX, BY[2], `SCIENTIST → ${S.cards[S.taste.sci].L}   AI → ${S.cards[S.taste.ai].L}`, 'ink');
+      s += T(RESX, BY[2], S.taste.same ? '✓ SAME' : '✗ DIFFERENT', S.taste.same ? 'ink' : 'acc');
+    } else s += T(DOTX, BY[2], 'AFTER ALL THREE ARE READ');
+
+    // round by round
+    for (let r = 0; r < ROUNDS; r++) {
+      const x = GRID[r], h = S.hist[r];
+      s += T(x, 420, `ROUND ${r + 1}`, r + 1 === S.round ? 'ink' : '');
+      if (!h) { BY.forEach(y => { s += `<path d="M${x},${y - 4}h20" class="stf"></path>`; }); continue; }
+      [h.crit, h.rub].forEach(([n, d], j) => {
+        const y = BY[j];
+        s += `<rect x="${x}" y="${y - 8}" width="70" height="6" class="stf"></rect>`;
+        if (d) s += `<rect x="${x}" y="${y - 8}" width="${f2(70 * n / d)}" height="6" class="fa"></rect>`;
+        s += T(x + 78, y, d ? `${n}/${d}` : '—');
+      });
+      s += T(x, BY[2], h.same ? '✓ SAME' : '✗ DIFFERENT', h.same ? 'ink' : 'acc');
+    }
+
+    for (const p of S.pulses) { const u = (S.t - p.t0) / p.dur; if (u < 0 || u > 1) continue; const [x, y] = qpt(p.P, u); s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="3.6" class="fa"></circle>`; }
+    dyn.innerHTML = s;
+
+    let msg;
+    if (S.t - S.msgT < 2) msg = S.msg;
+    else if (S.taste) msg = `Round ${S.round}: score picks ${S.cards[top].L}, scientist picks ${S.cards[S.taste.sci].L}, AI evaluator picks ${S.cards[S.taste.ai].L}`;
+    else if (pend) msg = `Round ${S.round}: a weakness is waiting for the rubric`;
+    else if (reading) msg = `Round ${S.round}: scientist reading Agent ${S.cards[S.reader.p].L}`;
+    else msg = S.round > 1 ? `Round ${S.round}: agents revise` : `Task ${S.task}: agents run`;
+    readout.textContent = msg;
+  }
+
+  function addOne() {
+    let best = null;
+    S.cards.forEach(c => c.flaws.forEach(f => { if (f.st === 'pending' && (!best || f.tf < best.tf)) best = f; }));
+    if (best) { addKind(best.kind); S.msgT = -9; }
+    else { S.msg = 'No weakness is waiting. The scientist is still reading.'; S.msgT = S.t; }
+    render();
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(loop.still ? 11.5 : 6.2); render(); });
+  document.getElementById('btnA').addEventListener('click', addOne);
+  dyn.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-hit]'); if (!h) return;
+    const [ci, fi] = h.dataset.hit.split(':').map(Number);
+    const f = S.cards[ci] && S.cards[ci].flaws[fi];
+    if (f && f.st === 'pending') { addKind(f.kind); render(); }
+  });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 6.2, presimReduced: 11.5, speed: () => speed });
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+  const ST = { P: [110, 100], REV: [290, 100], PKG: [440, 262], RUN: [600, 262], OUT: [760, 262], VER: [880, 100], DEC: [1030, 100] };
+  const AT = { propose: 'P', review: 'REV', revise: 'P', package: 'PKG', run: 'RUN', out: 'OUT', verify: 'VER', decide: 'DEC', done: 'DEC' };
+  const DUR = { propose: 1.4, review: 2.2, revise: 1.2, package: 1.8, run: 2.4, out: 1.2, verify: 2.6, decide: 3.4, done: 1.4 };
+  const BAND = 185, POST0 = 200, POSTW = 22, MAXPOSTS = 39;
+  const TX = [40, 300, 560, 820];
+  // where the moving dot waits at each station, so it never covers a label
+  const OFF = { P: [-56, -22], REV: [-56, -22], PKG: [-58, 0], RUN: [-58, 0], OUT: [-58, 0], VER: [-58, -22], DEC: [0, 0] };
+
+  // ---- static layer ----
+  (function () {
+    let s = '';
+    s += T(40, 56, 'SCIENTISTS · PROPOSE, REVIEW, VERIFY', 'ink big');
+    s += `<path d="M20,172H1080M20,198H1080" class="stf"></path>` + T(40, 189, 'OPENREVIEW THREAD', 'ink');
+    s += T(40, 236, 'HARNESS + AI RESEARCHERS · PACKAGE, RUN, POST', 'ink big');
+    s += `<path d="M20,330H1080" class="stf"></path>` + T(40, 354, 'WHAT THE BENCHMARK KEEPS · REFERENCE JUDGMENTS FOR AN AI EVALUATOR', 'ink big');
+    const lab = (k, a, b) => { const [x, y] = ST[k]; return T(x, y + 36, a, 'mid ink') + T(x, y + 50, b, 'mid'); };
+    s += lab('P', 'PROPOSAL', 'PHD-LEVEL SCIENTIST');
+    s += lab('REV', '3 EXPERT REVIEWERS', 'ACCEPT OR ASK TO REVISE');
+    s += lab('PKG', 'HARBOR PACKAGE', 'TASK MANAGER VALIDATES');
+    s += lab('RUN', 'THREE AGENTS RUN', 'SAME TASK, SAME RUBRIC');
+    s += lab('OUT', 'OUTCOMES A, B, C', 'AGENT NAMES HIDDEN');
+    s += lab('VER', 'PROPOSER VERIFIES', 'OWN JUDGMENT, NO AI');
+    // glyphs that never change
+    const [px, py] = ST.P; s += `<path d="M${px - 14},${py - 20}h20l8,8v32h-28Z M${px + 6},${py - 20}v8h8" class="st"></path>`;
+    for (let i = 0; i < 3; i++) s += `<path d="M${px - 8},${py - 6 + i * 8}h${i === 2 ? 10 : 16}" class="st2"></path>`;
+    const [kx, ky] = ST.PKG; s += `<path d="M${kx - 26},${ky - 14}h52v30h-52Z M${kx - 26},${ky - 6}h52 M${kx - 18},${ky - 14}v-6h36v6" class="st"></path>`;
+    const [vx, vy] = ST.VER; s += `<path d="M${vx - 44},${vy - 24}h88v48h-88Z" class="st"></path>`;
+    const [dx, dy] = ST.DEC; s += `<path d="M${dx},${dy - 14}l14,14l-14,14l-14,-14Z" class="st"></path>` + T(dx, dy - 24, 'ANOTHER ROUND?', 'mid ink');
+    s += `<path d="M${vx + 44},${vy}H${dx - 18}" class="st2"></path>`;
+    document.getElementById('figStatic2').innerHTML = s;
+  })();
+
+  // ---- simulation ----
+  let S, R;
+  function post(txt) { S.posts.push(txt); if (S.posts.length > MAXPOSTS) S.posts.shift(); S.postT = S.t; }
+  function enter(ph) {
+    S.ph = ph; S.pt = S.t;
+    if (ph === 'review') post(S.didRevise ? 'REVISED PROPOSAL' : 'PROPOSAL');
+    if (ph === 'package') post('TASK SUBMITTED');
+    if (ph === 'run') { post(S.round > 1 ? `AGENTS RUN · ROUND ${S.round}` : 'AGENTS RUN'); S.speeds = [0, 1, 2].map(() => .75 + R() * .5); }
+    if (ph === 'out') post('AI OUTCOME · A, B, C');
+    if (ph === 'verify') S.vstep = 0;
+    if (ph === 'decide') S.asked = false;
+  }
+  function newTask() {
+    S.task++; S.round = 1; S.posts = []; S.didRevise = false;
+    S.needRevise = S.task === 1 ? true : R() < .5;
+    enter('propose');
+  }
+  function choose(yes) {
+    if (S.ph !== 'decide') return false;
+    if (yes) { S.round++; S.tally.rounds++; enter('run'); }
+    else { S.tally.tasks++; post('TASK CLOSED'); enter('done'); }
+    return true;
+  }
+  function reset() {
+    R = mulberry32(7);
+    S = { t: 0, task: 0, posts: [], postT: -9, tally: { w: 0, r: 0, k: 0, tasks: 0, rounds: 0 }, tok: [ST.P[0] - 56, ST.P[1] - 22], msg: '', msgT: -9 };
+    newTask();
+  }
+  function step(dt) {
+    S.t += dt;
+    const u = S.t - S.pt;
+    if (S.ph === 'verify') {
+      const marks = [.6, 1.2, 1.8];
+      while (S.vstep < 3 && u >= marks[S.vstep]) {
+        if (S.vstep === 0) { post('WEAKNESSES × 3'); S.tally.w += 3; }
+        if (S.vstep === 1) { post('RUBRIC REVISION'); S.tally.r += 1; }
+        if (S.vstep === 2) { post('RANKING 1–2–3'); S.tally.k += 1; }
+        S.vstep++;
+      }
+    }
+    if (u >= DUR[S.ph]) {
+      switch (S.ph) {
+        case 'propose': enter('review'); break;
+        case 'review':
+          if (S.needRevise && !S.didRevise) { post('REVIEWS · PLEASE REVISE'); S.didRevise = true; enter('revise'); }
+          else { post('REVIEWS · ACCEPT'); enter('package'); }
+          break;
+        case 'revise': enter('review'); break;
+        case 'package': post('VALIDATED · PASSED'); enter('run'); break;
+        case 'run': enter('out'); break;
+        case 'out': enter('verify'); break;
+        case 'verify': enter('decide'); break;
+        case 'decide': choose(S.round < 3); break;
+        case 'done': newTask(); break;
+      }
+    }
+    const k = AT[S.ph], [tx, ty] = [ST[k][0] + OFF[k][0], ST[k][1] + OFF[k][1]], a = Math.min(1, dt * 4);
+    S.tok[0] += (tx - S.tok[0]) * a; S.tok[1] += (ty - S.tok[1]) * a;
+  }
+
+  // ---- drawing ----
+  const person = (x, y, cls) => `<circle cx="${x}" cy="${y - 7}" r="4" class="${cls}"></circle><path d="M${x - 8},${y + 8}q8,-13 16,0" class="${cls}"></path>`;
+  const dyn = document.getElementById('figDyn2');
+  const readout = document.getElementById('readout2');
+  function render() {
+    const u = S.t - S.pt, ph = S.ph;
+    let s = '';
+    // reviewers
+    const [rx, ry] = ST.REV;
+    for (let i = 0; i < 3; i++) {
+      const x = rx - 32 + i * 32, on = ph === 'review' && u > (i + 1) * DUR.review / 4;
+      const passed = ['package', 'run', 'out', 'verify', 'decide', 'done'].includes(ph);
+      s += person(x, ry, on || passed ? 'st' : 'st2');
+      if (on || passed) {
+        const revise = !passed && S.needRevise && !S.didRevise;
+        s += revise ? T(x, ry - 16, '↺', 'mid acc') : `<path d="M${x - 4},${ry - 20}l3,3l6,-7" class="${passed ? 'st2' : 'sta'}"></path>`;
+      }
+    }
+    if (ph === 'revise') { const [px, py] = ST.P; s += `<path d="M${px + 30},${py - 26}Q${(px + rx) / 2},${py - 54} ${rx - 44},${py - 26}" class="sta" stroke-dasharray="3 3"></path>` + T((px + rx) / 2, py - 46, 'REVISE AND RESUBMIT', 'mid acc'); }
+    // agents running
+    const [ax, ay] = ST.RUN;
+    for (let i = 0; i < 3; i++) {
+      const x = ax - 40 + i * 28, prog = ph === 'run' ? Math.min(1, u / DUR.run * S.speeds[i] * 1.25) : (['out', 'verify', 'decide'].includes(ph) ? 1 : 0);
+      s += `<rect x="${x}" y="${ay - 16}" width="22" height="22" class="st" fill="var(--paper)"></rect>`;
+      s += `<rect x="${x}" y="${ay + 10}" width="22" height="4" class="stf"></rect>`;
+      if (prog > 0) s += `<rect x="${x}" y="${ay + 10}" width="${f2(22 * prog)}" height="4" class="${ph === 'run' ? 'fa' : 'fi2'}"></rect>`;
+      s += `<path d="M${x + 6},${ay - 8}h10M${x + 6},${ay - 2}h7" class="st2"></path>`;
+    }
+    // anonymous outcomes
+    const [ox, oy] = ST.OUT, shownOut = ['out', 'verify', 'decide'].includes(ph);
+    for (let i = 0; i < 3; i++) {
+      const x = ox - 40 + i * 28;
+      s += `<path d="M${x},${oy - 18}h16l6,6v26h-22Z" class="${shownOut ? 'st' : 'stf'}" fill="var(--paper)"></path>`;
+      if (shownOut) s += T(x + 11, oy + 4, 'ABC'[i], 'mid ink');
+    }
+    // verification
+    const [vx, vy] = ST.VER, items = ['WEAKNESS', 'RUBRIC', 'RANK'];
+    items.forEach((w, i) => {
+      const y = vy - 10 + i * 13, done = (ph === 'verify' && S.vstep > i) || ph === 'decide';
+      s += T(vx - 36, y + 3, w, done ? 'acc' : '');
+      if (done) s += `<path d="M${vx + 28},${y}l3,3l6,-7" class="sta"></path>`;
+    });
+    s += T(vx, vy - 32, `ROUND ${S.round}`, 'mid ink');
+    // feedback arc: next round's agents get the weaknesses and revised rubric
+    s += `<path d="M${vx - 10},${vy + 56}Q${vx - 40},${ay - 30} ${ax + 52},${ay - 20}" class="${ph === 'run' && S.round > 1 && u < 1.2 ? 'sta' : 'stf'}" stroke-dasharray="3 3"></path>`;
+    s += T(vx - 4, 230, 'NEXT ROUND GETS FEEDBACK', S.round > 1 && ph === 'run' && u < 1.2 ? 'acc' : '');
+    // decision
+    const [dx, dy] = ST.DEC;
+    if (ph === 'decide') {
+      s += `<path d="M${dx},${dy - 14}l14,14l-14,14l-14,-14Z" class="fsoft"></path><path d="M${dx},${dy - 14}l14,14l-14,14l-14,-14Z" class="sta"></path>`;
+      [['yes', 'YES, AGAIN', 32], ['no', 'NO, CLOSE', 52]].forEach(([k, txt, off]) => {
+        s += `<g class="hit" data-hit="${k}"><rect x="${dx - 44}" y="${dy + off - 13}" width="88" height="18" fill="var(--paper)" class="sta" stroke-width="1"></rect>` + T(dx, dy + off, txt, 'mid acc') + `</g>`;
+      });
+    } else if (ph === 'done') s += T(dx, dy + 36, 'TASK CLOSED', 'mid ink');
+    // thread posts
+    S.posts.forEach((p, i) => {
+      const x = POST0 + i * POSTW, last = i === S.posts.length - 1;
+      s += `<circle cx="${x}" cy="${BAND}" r="${last ? 4.5 : 3}" class="${last ? 'fa' : 'fi2'}"></circle>`;
+      if (last) s += T(x > 880 ? x + 6 : x - 6, 214, p, (x > 880 ? 'end' : '') + ' acc');
+    });
+    // token
+    s += `<circle cx="${f2(S.tok[0])}" cy="${f2(S.tok[1])}" r="6" class="fa" opacity=".85"></circle>`;
+    // tally
+    const T4 = [[S.tally.w, 'WEAKNESS NOTES', 'FOR CRITIQUE GENERATION'], [S.tally.r, 'RUBRIC REVISIONS', 'FOR RUBRIC GENERATION'], [S.tally.k, 'RANKINGS', 'FOR TASTE EVALUATION'], [S.tally.tasks, 'TASKS CLOSED', 'EACH ONE A BENCHMARK ENTRY']];
+    T4.forEach(([n, a, b], i) => {
+      const x = TX[i];
+      s += T(x, 380, `${a}: ${n}`, 'ink') + T(x, 396, b);
+      for (let j = 0; j < Math.min(n, 36); j++) s += `<path d="M${x + j * 6},${414}v-8" class="${i === 3 ? 'sta' : 'st2'}"></path>`;
+    });
+    dyn.innerHTML = s;
+    const say = { propose: 'a scientist writes a proposal', review: 'three reviewers read it', revise: 'the proposer revises', package: 'packaged and validated', run: 'three agents run', out: 'outcomes posted as A, B, C', verify: 'the proposer verifies', decide: 'another round?', done: 'task closed' }[ph];
+    readout.textContent = S.t - S.msgT < 2 ? S.msg : `Task ${S.task} · round ${S.round}: ${say}`;
+  }
+
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; if (choose(h.dataset.hit === 'yes')) render(); });
+  document.getElementById('btnA2').addEventListener('click', () => {
+    if (!choose(true)) { S.msg = 'Wait until the proposer has verified this round.'; S.msgT = S.t; }
+    render();
+  });
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast2');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset2').addEventListener('click', () => { reset(); loop.warm(loop.still ? 16 : 9); render(); });
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig2'), { presim: 9, presimReduced: 16, speed: () => speed });
+})();
+</script>
+</body>
+</html>

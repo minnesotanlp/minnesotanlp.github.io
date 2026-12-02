@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SciSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>SciSense</h1>
+      <p class="lede">Teaching language models to plan research the way researchers make sense of prior work: in eight structured steps, grounded in the papers they cite.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">James Mooney</span><span class="s">project lead</span></div>
+        <div><span class="label">Team</span><span class="v">Zae Myung Kim, Young-Jun Lee</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint, arXiv May 2026</span><span class="s">"Structure Liberates"</span></div>
+        <div><span class="label">Started</span><span class="v">2025</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/SciSense">SciSense</a> · <a href="https://arxiv.org/abs/2605.00557">Paper</a> · <a href="https://huggingface.co/collections/minnesotanlp/scisense">Models &amp; data</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="SciSense emblem: two cited papers on the left; three paths with stage ticks fan out from them to three distinct new ideas, one path highlighted"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If you teach an AI to plan research by retracing how real papers came about, does it become less creative, or more?</h2>
+    <p>Research agents usually spend a paragraph on the idea and the rest of their effort on code. Human researchers do the opposite: they read, sort, frame, doubt and reframe long before they build. SciSense makes that early phase explicit and trainable. It then asks a pointed question: is a model trained to <i>reconstruct</i> known papers stuck copying the past, or does it learn to move somewhere new?</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Two ways to train a planning model from the same cited papers. Left, Infer: the teacher sees only the citations, and its training paths all drift toward one usual template, so the trained model's five plans for a new set of citations bunch together. Right, Target: each training path ends at the real paper those citations led to, which lies in a different direction each time, so the trained model's five plans spread out.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">New set of citations</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a lower panel (or the button) to hand both trained models a new set of cited papers. Watch where their five plans land and how far apart they are.</span>
+      <span class="what">Each map is a space of research ideas. A training path starts at a set of cited papers and passes through the eight sensemaking stages (the small ticks) to a destination. Both columns use the same citation sets. In Infer the teacher sees only the citations, so its destinations drift toward its own favourite kind of idea. In Target the teacher also sees the paper those citations really led to, and real papers land in a different direction each time. The paper's explanation of its main result is this difference: Target training teaches "move to a distinct contribution", Infer training teaches the teacher's template.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How SciSense works</p>
+    <h3 id="how">From a paper's reference list to a trained planning model</h3>
+    <div class="steps">
+      <div><p class="label">1 · Collect citation neighbourhoods</p><p>From S2ORC, a large open corpus of papers, take each paper and the set of papers it cites. The cited set is all the model will see: the evidence a researcher had <i>before</i> writing the paper.</p></div>
+      <div><p class="label">2 · Write research trajectories</p><p>A large teacher model (Qwen3-235B) summarises the cited papers and writes a plan in eight stages: Foraging, Shoebox, Schema, Hypothesis, Elaboration, Questioning, Reframe, Presentation. In <b>Target</b> mode it also sees a summary of the real paper and reconstructs a path to it. In <b>Infer</b> mode it proposes new directions from the citations alone.</p></div>
+      <div><p class="label">3 · Distil into small models</p><p>The result, SciSense-Traj, holds 120,000 trajectories (60,000 per mode). Eight open models from 3B to 70B parameters (Qwen3, Gemma-3, Llama-3) are fine-tuned on Target, Infer or Both, giving the SciSense-LM family.</p></div>
+      <div><p class="label">4 · Judge the plans, then build from them</p><p>Plans are scored by a language-model judge on an eight-part rubric and measured for diversity. Then a coding agent turns plans into a repository and a short paper, so the team can see whether better plans give better research artifacts.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label">Why it is hard</p>
+    <h3 id="hard">Nobody can grade a research idea quickly</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>There is no answer key for a good idea. The team checked its judge against three human annotators on 100 plans: agreement (Krippendorff's alpha) was 0.70 among humans and 0.69 with the judge added.</p></div>
+      <div><span class="n">II.</span><p>Quality and variety usually trade off. A model that writes safe, high-scoring plans tends to write the same plan again. The surprise here is that Target gets both.</p></div>
+      <div><span class="n">III.</span><p>The real test is downstream and slow. Running a coding agent per plan is expensive, so that check covers 5 hand-picked citation sets whose plans can be run by computer alone.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">Released in May 2026; the result holds across eight models</h3>
+    <div class="status">
+      <div><span class="k">120K</span><span class="d">citation-conditioned trajectories in SciSense-Traj, half Target and half Infer (100K for training).</span><span class="w">paper, Table "SciSense-Traj statistics"</span></div>
+      <div><span class="k">8 of 8</span><span class="d">model families where Target-trained models write the most varied plans, on all four diversity measures.</span><span class="w">paper, appendix "Diversity comparisons"</span></div>
+      <div><span class="k">+2.0%</span><span class="d">aggregate plan quality of Target over Infer, by the language-model judge.</span><span class="w">arXiv 2605.00557, abstract</span></div>
+      <div><span class="k">8 May 2026</span><span class="d">paper on arXiv, models and dataset on Hugging Face, and a website with a live demo went public.</span><span class="w">arXiv 2605.00557; Hugging Face collection</span></div>
+    </div>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">What the results show · real numbers from the paper</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 470" role="img" aria-label="Scatter plot drawn to scale: plan diversity against judged quality for eight model families, each trained four ways (none, Infer, Both, Target). Target points sit furthest right in every family and at or near the top for overall quality and novelty; on grounding, Infer is highest.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnM0" aria-pressed="true">Quality: overall</button>
+        <button type="button" id="btnM1" aria-pressed="false">Novelty</button>
+        <button type="button" id="btnM2" aria-pressed="false">Grounding</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Click a model family on the right to trace its four training choices. Switch the score to see where Target wins (overall, novelty) and where Infer wins (grounding in the cited work).</span>
+      <span class="what">Each point is one fine-tuned model. Across: diversity, taken as one minus the average embedding similarity between 5 plans the model writes for the same citations (100 held-out citation sets; further right is more varied). Up: the judge's mean score on a 1–5 rubric. "None" is the same model without trajectory training. Note the vertical scale: differences in quality are small, at most 0.07 points between Target and Infer. Target is the most varied in every family; on overall quality it beats Infer in all eight but is tied or 0.01 behind Both in four.</span>
+      <span class="note">Data: Mooney, Kim, Lee and Kang, arXiv 2605.00557, appendix tables "Diversity metrics grouped by model family" and "Rubric evaluation scores"; judge Qwen3.5-35B-A3B.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="down">
+    <p class="label">Downstream</p>
+    <h3 id="down">Better plans, better code and papers</h3>
+    <p>For the downstream check, a coding agent (gpt-5.3-codex) received one plan plus the cited papers and had to produce a runnable repository and a workshop-style paper. A judge from another model family (Claude Sonnet 4.6) scored executability, scientific grounding and downstream usefulness. All four trained variants of the 32B model beat both baselines (no plan; a hand-written prompt), and Target plans gave the best artifacts of the four. The check covers 5 citation sets, so it is a careful case study, not a large statistical test.</p>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Three questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Judges all the way down. Plan quality, novelty and artifact quality are all scored by language models. The human check covers 100 plans; a stronger human or execution-based measure would make the claim firmer.</p></div>
+      <div><span class="n">II.</span><p>Why does Infer stay better grounded? Open-ended plans cite and use the given papers more. A model that is varied, high quality and well grounded is not there yet.</p></div>
+      <div><span class="n">III.</span><p>Beyond computing. Downstream plans had to be runnable by computer. Whether structured planning helps in wet-lab or field sciences is untested.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>SENSEMAKING</dt><dd>How people turn scattered information into a framework that explains it (Pirolli and Card, 2005). Here: eight ordered stages of research planning.</dd></div>
+      <div><dt>CITATION NEIGHBOURHOOD</dt><dd>The set of papers a given paper cites. SciSense plans only from these.</dd></div>
+      <div><dt>TRAJECTORY</dt><dd>A written research plan that walks through the eight stages, from gathering prior work to presenting the idea.</dd></div>
+      <div><dt>TARGET / INFER / BOTH</dt><dd>Training data that reconstructs the path to a known paper, proposes new directions without one, or mixes the two.</dd></div>
+      <div><dt>DISTILLATION</dt><dd>Training a smaller model on text written by a larger one so it learns the same behaviour more cheaply.</dd></div>
+      <div><dt>LLM-AS-JUDGE</dt><dd>Using a language model with a written rubric to score outputs in place of human graders.</dd></div>
+      <div><dt>EMBEDDING SIMILARITY</dt><dd>How close two texts are as vectors. Low similarity between a model's repeated plans means the plans differ.</dd></div>
+      <div><dt>KRIPPENDORFF'S ALPHA</dt><dd>A measure of how much graders agree beyond chance; 1 is perfect, 0 is chance.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Mooney, Kim, Lee, Kang. <a href="https://arxiv.org/abs/2605.00557">Structure Liberates: How Constrained Sensemaking Produces More Novel Research Output</a>. <span class="k">arXiv 2605.00557: method, experiments, appendix tables (dataset statistics, diversity by family, rubric scores, downstream protocol)</span></li>
+      <li>and <a href="https://huggingface.co/collections/minnesotanlp/scisense">Hugging Face collection</a>. <span class="k">public release, 8 May 2026</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/scisense.js"></script>
+<script>
+(() => {
+  'use strict';
+  // ---------- Figure 1: the mechanism (illustrative) ----------
+  const { T, f2, mulberry32, qpt } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'scisense');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH + [0, 550].map((ox, i) => `<clipPath id="loClip${i}"><rect x="${ox + 54}" y="348" width="452" height="178"></rect></clipPath>`).join('');
+
+  const MX = 70, MW = 420;                         // map x and width inside a column
+  const UP = { y: 92, h: 190 }, LO = { y: 362, h: 150 };
+  const COLS = [{ key: 'infer', ox: 0 }, { key: 'target', ox: 550 }];
+  const TPL = [0.84, 0.3];                         // where Infer's teacher template sits (unit coords)
+  const cl = v => Math.max(0.04, Math.min(0.96, v));
+  const P = (col, box, u, v) => [col.ox + MX + u * MW, box.y + v * box.h];
+
+  // training example k: same citations for both columns
+  const ex = k => {
+    const r = mulberry32(5003 + k * 7919);
+    const s = [0.06 + 0.3 * r(), 0.12 + 0.76 * r()];
+    const ei = [cl(s[0] + 0.86 * (TPL[0] - s[0]) + 0.07 * (r() - .5)), cl(s[1] + 0.86 * (TPL[1] - s[1]) + 0.16 * (r() - .5))];
+    const a = -1.2 + 2.4 * r(), d = 0.3 + 0.3 * r();
+    const et = [cl(s[0] + d * Math.cos(a)), cl(s[1] + d * Math.sin(a) * 1.7)];
+    return { s, ei, et, bend: (r() - .5) * .5 };
+  };
+  // a round of the trained models: one new citation set, five plans each
+  const round = j => {
+    const r = mulberry32(9001 + j * 104729);
+    const c = [0.14 + 0.22 * r(), 0.22 + 0.56 * r()];
+    const inf = [], tar = [];
+    for (let i = 0; i < 5; i++) {
+      inf.push({ e: [cl(c[0] + 0.8 * (TPL[0] - c[0]) + 0.08 * (r() - .5)), cl(c[1] + 0.8 * (TPL[1] - c[1]) + 0.2 * (r() - .5))], bend: (r() - .5) * .5 });
+      const a = -1.2 + i * 0.6 + (r() - .5) * .3, d = 0.26 + 0.16 * r();
+      tar.push({ e: [cl(c[0] + d * Math.cos(a)), Math.max(.1, Math.min(.9, c[1] + d * Math.sin(a) * 1.5))], bend: (r() - .5) * .5 });
+    }
+    return { c, inf, tar };
+  };
+
+  const pathTo = (a, b, bend, prog, cls, extra = '') => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const m = [(a[0] + b[0]) / 2 - (b[1] - a[1]) / len * bend * len, (a[1] + b[1]) / 2 + (b[0] - a[0]) / len * bend * len];
+    const Q = [a, m, b]; const n = Math.max(1, Math.round(24 * prog));
+    let d = '';
+    for (let i = 0; i <= n; i++) { const p = qpt(Q, prog * i / n); d += `${i ? 'L' : 'M'}${f2(p[0])},${f2(p[1])}`; }
+    let s = `<path d="${d}" class="${cls}"${extra}></path>`;
+    for (let k = 0; k < 8; k++) { const u = k / 7; if (u > prog + 1e-6) break; const p = qpt(Q, u); s += `<circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="2" class="fi2"${extra}></circle>`; }
+    return { s, end: qpt(Q, prog) };
+  };
+  const docs = (x, y, n = 3) => { let s = ''; for (let i = 0; i < n; i++) s += `<rect x="${f2(x - 9 + i * 3)}" y="${f2(y - 6 - i * 2.5)}" width="9" height="11" class="st" fill="var(--paper)"></rect>`; return s; };
+
+  // ---------- static layer ----------
+  (function () {
+    let s = '';
+    COLS.forEach(col => {
+      const x = col.ox + 40;
+      s += col.key === 'infer'
+        ? T(x, 32, 'INFER · TEACHER SEES ONLY THE CITED PAPERS', 'ink big')
+        : T(x, 32, 'TARGET · TEACHER ALSO SEES THE PAPER THEY LED TO', 'ink big');
+      s += T(x, 66, 'TRAINING DATA · ONE PATH PER CITATION SET, 8 STAGE TICKS EACH');
+      s += T(x, 336, 'AFTER TRAINING · 5 PLANS FOR ONE NEW CITATION SET', 'acc');
+      s += `<rect x="${col.ox + MX - 16}" y="${UP.y - 14}" width="${MW + 32}" height="${UP.h + 28}" class="stf"></rect>`;
+      s += `<rect x="${col.ox + MX - 16}" y="${LO.y - 14}" width="${MW + 32}" height="${LO.h + 28}" class="stf"></rect>`;
+      if (col.key === 'infer') {
+        [UP, LO].forEach(b => { const [tx, ty] = P(col, b, TPL[0], TPL[1]); s += `<ellipse cx="${f2(tx)}" cy="${f2(ty)}" rx="44" ry="${b === UP ? 30 : 26}" fill="url(#hatch)" opacity=".45"></ellipse><ellipse cx="${f2(tx)}" cy="${f2(ty)}" rx="44" ry="${b === UP ? 30 : 26}" class="st2" stroke-dasharray="3 3"></ellipse>`; });
+        const [tx, ty] = P(col, UP, TPL[0], TPL[1]); s += T(tx, ty - 38, "TEACHER'S USUAL TEMPLATE", 'mid halo');
+      } else {
+        s += T(col.ox + MX + MW + 8, UP.y + UP.h + 8, '□ = THE REAL PAPER EACH SET LED TO', 'end halo');
+      }
+    });
+    s += `<path d="M550,20V528" class="stf"></path>`;
+    s += T(40, 548, 'STACKED BOXES = CITED PAPERS · TICKS = THE 8 SENSEMAKING STAGES, FORAGING → PRESENTATION · DASHED RING = HOW FAR APART THE 5 PLANS LAND');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- simulation ----------
+  const BORN = 0.55, KEEP = 12, ROUND = 6;
+  let S;
+  const reset = () => { S = { t: 0, rt: 0, j: 0, R: round(0) }; };
+  const nextRound = () => { S.j++; S.rt = 0; S.R = round(S.j); };
+  const step = dt => { S.t += dt; S.rt += dt; if (S.rt > ROUND) nextRound(); };
+  const spread = (pts) => { let a = 0, n = 0; for (let i = 0; i < pts.length; i++) for (let k = i + 1; k < pts.length; k++) { a += Math.hypot(pts[i][0] - pts[k][0], pts[i][1] - pts[k][1]); n++; } return a / n / 100; };
+
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  const render = () => {
+    let s = '';
+    const K = Math.floor(S.t / BORN);
+    for (let k = Math.max(0, K - KEEP + 1); k <= K; k++) {
+      const e = ex(k), prog = Math.min(1, (S.t - k * BORN) / 0.9), age = K - k, op = age > KEEP - 4 ? (KEEP - age) / 4 : 1;
+      COLS.forEach(col => {
+        const a = P(col, UP, e.s[0], e.s[1]), b = P(col, UP, ...(col.key === 'infer' ? e.ei : e.et));
+        s += docs(a[0], a[1], 2).replace(/<rect /g, `<rect opacity="${f2(op * .8)}" `);
+        const p = pathTo(a, b, e.bend, prog, 'st2', ` opacity="${f2(op * .85)}"`); s += p.s;
+        if (prog >= 1) s += col.key === 'infer'
+          ? `<circle cx="${f2(b[0])}" cy="${f2(b[1])}" r="3.2" class="fi" opacity="${f2(op)}"></circle>`
+          : `<rect x="${f2(b[0] - 4)}" y="${f2(b[1] - 5)}" width="8" height="10" class="st" fill="var(--paper)" opacity="${f2(op)}"></rect>`;
+      });
+    }
+    const R = S.R, ends = { infer: [], target: [] };
+    COLS.forEach(col => {
+      const c = P(col, LO, R.c[0], R.c[1]); s += docs(c[0], c[1], 4);
+      (col.key === 'infer' ? R.inf : R.tar).forEach((pl, i) => {
+        const prog = Math.max(0, Math.min(1, (S.rt - 0.25 * i) / 0.9)); if (prog <= 0) return;
+        const b = P(col, LO, pl.e[0], pl.e[1]); const p = pathTo(c, b, pl.bend, prog, 'sta'); s += p.s;
+        s += `<circle cx="${f2(p.end[0])}" cy="${f2(p.end[1])}" r="${prog >= 1 ? 4.5 : 3}" class="fa"></circle>`;
+        if (prog >= 1) ends[col.key].push(b);
+      });
+      const E = ends[col.key];
+      if (E.length === 5) {
+        const cx = E.reduce((a, p) => a + p[0], 0) / 5, cy = E.reduce((a, p) => a + p[1], 0) / 5;
+        const rr = Math.max(...E.map(p => Math.hypot(p[0] - cx, p[1] - cy))) + 10;
+        s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(rr)}" class="sta" stroke-dasharray="3 4" stroke-width="1" clip-path="url(#loClip${col.ox ? 1 : 0})"></circle>`;
+        s += T(col.ox + MX + MW + 6, LO.y + LO.h + 8, `SPREAD ${spread(E).toFixed(2)}`, 'end acc halo');
+      }
+    });
+    s += `<rect x="0" y="${LO.y - 30}" width="1100" height="${LO.h + 52}" fill="transparent" class="hit" data-hit="1"></rect>`;
+    dyn.innerHTML = s;
+    readout.textContent = ends.infer.length === 5 && ends.target.length === 5
+      ? `citation set ${S.j + 1} · spread of 5 plans: Infer ${spread(ends.infer).toFixed(2)}, Target ${spread(ends.target).toFixed(2)} (drawing units)`
+      : `citation set ${S.j + 1} · both models are writing their plans…`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(8); render(); });
+  const fresh = () => { nextRound(); if (loop.still) loop.warm(3); render(); };
+  document.getElementById('btnA').addEventListener('click', fresh);
+  dyn.addEventListener('pointerdown', e => { if (e.target.closest('[data-hit]')) fresh(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 8, presimReduced: 8, speed: () => speed });
+})();
+
+(() => {
+  'use strict';
+  // ---------- Figure 2: real results, drawn to scale ----------
+  const { T, f2 } = Kit;
+  // Per family: [embedding similarity (lower = more varied), overall, novelty, grounding] for None, Infer, Both, Target.
+  // Source: paper/tex/appendix.tex, tab:grouped_diversity_metrics and tab:rubric_scores_models_extended.
+  const FAM = [
+    { id: 'Q32', name: 'Qwen3-32B', d: [[.932, 2.42, 1.66, 1.22], [.872, 2.48, 1.70, 1.38], [.842, 2.51, 1.72, 1.31], [.778, 2.53, 1.79, 1.29]] },
+    { id: 'Q303', name: 'Qwen3-30B-A3B', d: [[.912, 2.36, 1.67, 1.28], [.846, 2.44, 1.72, 1.46], [.813, 2.48, 1.77, 1.39], [.741, 2.47, 1.81, 1.34]] },
+    { id: 'Q4I', name: 'Qwen3-4B-Instruct', d: [[.926, 2.33, 1.71, 1.39], [.862, 2.40, 1.76, 1.56], [.828, 2.40, 1.78, 1.48], [.762, 2.41, 1.82, 1.44]] },
+    { id: 'Q4', name: 'Qwen3-4B', d: [[.938, 2.22, 1.60, 1.18], [.884, 2.28, 1.64, 1.34], [.854, 2.32, 1.68, 1.26], [.796, 2.31, 1.70, 1.23]] },
+    { id: 'L70', name: 'Llama-3.1-70B', d: [[.912, 2.41, 1.68, 1.30], [.838, 2.48, 1.73, 1.47], [.804, 2.51, 1.78, 1.40], [.736, 2.50, 1.82, 1.36]] },
+    { id: 'L3', name: 'Llama-3.2-3B', d: [[.939, 2.24, 1.61, 1.21], [.886, 2.31, 1.66, 1.37], [.857, 2.34, 1.69, 1.29], [.799, 2.34, 1.72, 1.26]] },
+    { id: 'G27', name: 'Gemma-3-27B', d: [[.918, 2.41, 1.67, 1.27], [.848, 2.48, 1.72, 1.45], [.816, 2.51, 1.76, 1.38], [.748, 2.50, 1.81, 1.34]] },
+    { id: 'G4', name: 'Gemma-3-4B', d: [[.937, 2.26, 1.62, 1.23], [.882, 2.33, 1.67, 1.40], [.853, 2.36, 1.70, 1.31], [.794, 2.36, 1.74, 1.28]] },
+  ];
+  const COND = ['NONE', 'INFER', 'BOTH', 'TARGET'];
+  const MET = [
+    { name: 'OVERALL', lo: 2.15, hi: 2.6, ticks: [2.2, 2.3, 2.4, 2.5, 2.6] },
+    { name: 'NOVELTY', lo: 1.55, hi: 1.85, ticks: [1.6, 1.7, 1.8] },
+    { name: 'GROUNDING', lo: 1.1, hi: 1.6, ticks: [1.2, 1.3, 1.4, 1.5, 1.6] },
+  ];
+  const X0 = 100, X1 = 680, Y0 = 70, Y1 = 380, XLO = 0.04, XHI = 0.28;
+  const sx = v => X0 + (v - XLO) / (XHI - XLO) * (X1 - X0);
+  let met = 0, sel = 0;
+  const sy = v => Y1 - (v - MET[met].lo) / (MET[met].hi - MET[met].lo) * (Y1 - Y0);
+  const mark = (c, x, y, op) => {
+    const o = ` opacity="${op}"`;
+    if (c === 0) return `<circle cx="${f2(x)}" cy="${f2(y)}" r="4" class="st2" fill="var(--paper)"${o}></circle>`;
+    if (c === 1) return `<rect x="${f2(x - 4)}" y="${f2(y - 4)}" width="8" height="8" class="st" fill="var(--paper)"${o}></rect>`;
+    if (c === 2) return `<path d="M${f2(x)},${f2(y - 5.5)}L${f2(x + 5.5)},${f2(y)}L${f2(x)},${f2(y + 5.5)}L${f2(x - 5.5)},${f2(y)}Z" class="st" fill="var(--paper)"${o}></path>`;
+    return `<circle cx="${f2(x)}" cy="${f2(y)}" r="5" class="fa"${o}></circle>`;
+  };
+  (function () {
+    let s = '';
+    s += `<path d="M${X0},${Y1}H${X1}" class="st2"></path><path d="M${X0},${Y0 - 6}V${Y1}" class="st2"></path>`;
+    for (let v = 0.05; v < 0.281; v += 0.05) { const x = sx(v); s += `<path d="M${f2(x)},${Y1}v5" class="st2"></path>` + T(x, Y1 + 18, v.toFixed(2), 'mid'); }
+    s += T((X0 + X1) / 2, Y1 + 40, 'DIVERSITY = 1 − AVG. EMBEDDING SIMILARITY OF 5 PLANS · FURTHER RIGHT = MORE VARIED', 'mid');
+    s += T(730, 46, 'MODEL FAMILY · CLICK TO TRACE', 'ink big');
+    s += T(730, 380, 'TARGET MOST VARIED: 8 OF 8 FAMILIES', 'acc') + T(730, 398, 'TARGET ABOVE INFER, OVERALL: 8 OF 8') + T(730, 416, 'TARGET BEST ON NOVELTY: 8 OF 8') + T(730, 434, 'INFER BEST ON GROUNDING: 8 OF 8');
+    let lx = X0; COND.forEach((c, i) => { s += mark(i, lx + 6, 452, 1) + T(lx + 16, 456, c, i === 3 ? 'acc' : ''); lx += 90; });
+    s += `<path d="M710,30V440" class="stf"></path>`;
+    document.getElementById('figStatic2').innerHTML = s;
+  })();
+  const dyn = document.getElementById('figDyn2'), readout = document.getElementById('readout2');
+  const val = (f, c) => [1 - FAM[f].d[c][0], FAM[f].d[c][1 + met]];
+  function render() {
+    const M = MET[met];
+    let s = T(X0 - 4, Y0 - 22, `JUDGE SCORE, 1–5 RUBRIC · ${M.name} (AXIS CUT, NOT FROM 0)`, 'ink');
+    M.ticks.forEach(v => { const y = sy(v); s += `<path d="M${X0 - 5},${f2(y)}H${X1}" class="stf" stroke-dasharray="2 4"></path>` + T(X0 - 9, y + 4, v.toFixed(1), 'end'); });
+    FAM.forEach((F, f) => {
+      if (f === sel) return;
+      for (let c = 0; c < 4; c++) { const [x, y] = val(f, c); s += mark(c, sx(x), sy(y), sel < 0 ? .8 : .22); }
+    });
+    if (sel >= 0) {
+      const pts = [0, 1, 2, 3].map(c => val(sel, c));
+      s += `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${f2(sx(p[0]))},${f2(sy(p[1]))}`).join('')}" class="st2" stroke-dasharray="3 3"></path>`;
+      pts.forEach((p, c) => { s += mark(c, sx(p[0]), sy(p[1]), 1) + T(sx(p[0]) + 8, sy(p[1]) - 9, COND[c], 'halo' + (c === 3 ? ' acc' : '')); });
+    }
+    FAM.forEach((F, f) => {
+      const y = 76 + f * 30, on = f === sel;
+      s += (on ? `<circle cx="738" cy="${y - 4}" r="4.5" class="fa"></circle>` : `<circle cx="738" cy="${y - 4}" r="4" class="st2" fill="var(--paper)"></circle>`) + T(752, y, F.name.toUpperCase(), on ? 'ink' : '');
+      s += `<rect x="726" y="${y - 18}" width="350" height="26" fill="transparent" class="hit" data-f="${f}"></rect>`;
+    });
+    const y = 76 + 8 * 30;
+    s += (sel < 0 ? `<circle cx="738" cy="${y - 4}" r="4.5" class="fa"></circle>` : `<circle cx="738" cy="${y - 4}" r="4" class="st2" fill="var(--paper)"></circle>`) + T(752, y, 'ALL FAMILIES AT ONCE', sel < 0 ? 'ink' : '');
+    s += `<rect x="726" y="${y - 18}" width="350" height="26" fill="transparent" class="hit" data-f="-1"></rect>`;
+    dyn.innerHTML = s;
+    if (sel < 0) readout.textContent = `all 8 families · score: ${M.name.toLowerCase()}`;
+    else { const F = FAM[sel], d = c => `${(1 - F.d[c][0]).toFixed(3)} / ${F.d[c][1 + met].toFixed(2)}`; readout.textContent = `${F.name} · diversity / ${M.name.toLowerCase()}: None ${d(0)} · Infer ${d(1)} · Both ${d(2)} · Target ${d(3)}`; }
+  }
+  const btns = [0, 1, 2].map(i => document.getElementById('btnM' + i));
+  btns.forEach((b, i) => b.addEventListener('click', () => { met = i; btns.forEach((o, k) => o.setAttribute('aria-pressed', String(k === i))); render(); }));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-f]'); if (!h) return; sel = +h.dataset.f; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

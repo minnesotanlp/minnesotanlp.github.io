@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EvoDuet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>EvoDuet</h1>
+      <p class="lede">An AI that improves a program and searches the web at the same time, each loop steering the other.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Jinheon Baek, Soyeong Jeong, Minki Kang (KAIST MLAI); Seungyeon Jwa; Jonghyun Choi; Seungho Han</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint</span><span class="s">arXiv 2609.40340</span></div>
+        <div><span class="label">Released</span><span class="v">Sep 2026</span><span class="s">arXiv preprint and project page</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/Open-Galapagos/EvoDuet">EvoDuet</a> · <a href="https://arxiv.org/abs/2609.40340">Paper</a> · <a href="https://open-galapagos.github.io/evoduet_project_page/">Project page</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="EvoDuet emblem: a large loop for solutions with a small accent loop for web search attached at one point, the gate"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI gets stuck improving a solution, how does it know what to look up, and whether the reading helped?</h2>
+    <p>Systems such as OpenEvolve put a language model inside an <b>evolutionary search</b>: the model edits a program, an evaluator scores it, and the best programs become parents for the next round. The model can only use what it already knows. EvoDuet adds web search, but not as a fixed step. A search loop runs inside the solution loop: the current solution decides what to search for, and the scores of later solutions decide which documents were worth keeping. The model weights never change.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Two runs on the same made-up task with the same random draws. Above, program evolution alone climbs and then stalls. Below, EvoDuet's gate notices the stall and opens a search: an inner loop refines three queries, keeps the three documents with the best predicted score, and stores them in an evidence memory. Later solutions use them and the best score climbs past the stall.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Open a knowledge gap now</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the EvoDuet lane (or the button) to force a search at the next step. The inner loop on the right plays out, three documents go to memory, and the accent line can climb past the point where the upper run stalls.</span>
+      <span class="what">Both lanes draw from the same sequence of random candidate programs. Grey dots are candidates; the line is the best score so far. In the lower lane a gate decides at every step: no-op (grey dot below the plot), look-up of a saved document (square), or a new web search (accent diamond). It searches when the score has not improved for three steps. A search refines its query three times, scores each result by how good a solution it predicts, without running any program, and keeps the top three. Some evidence leads the next candidate astray; the best-so-far line never drops, but those dips are real in the paper too.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How EvoDuet works</p>
+    <h3 id="how">Two loops, two kinds of signal</h3>
+    <div class="steps">
+      <div><p class="label">1 · Decide what knowledge is needed</p><p>A <b>retrieval gate</b> looks at the current solution, the search history and the stored evidence. It picks one of three moves: <b>retrieve</b> new web evidence, <b>look up</b> evidence it saved earlier, or <b>no-op</b>, continue without documents.</p></div>
+      <div><p class="label">2 · Evolve the queries (inner loop)</p><p>With the parent solution held fixed, the system writes a query, reads the results, and rewrites the query toward what is still missing. Defaults: 3 rounds, 1 query per round, 5 results per query, 3 documents kept. Documents are ranked by the <b>predicted</b> quality of a solution that would use them. No program is generated or run here, which keeps it cheap. Sources include arXiv papers, GitHub code and web docs.</p></div>
+      <div><p class="label">3 · Evolve the solutions (outer loop)</p><p>The model writes new candidate programs using the kept evidence. The task's evaluator gives each one a real score. EvoDuet stores the measured outcome next to the evidence used, so later gate decisions know which documents paid off.</p></div>
+      <div><p class="label">4 · Optionally, in parallel</p><p>Parallel EvoDuet writes 8 candidates after a retrieve or look-up and 1 after a no-op, so extra compute goes where new knowledge arrived.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label">Why it is hard</p>
+    <h3 id="hard">Finding the right page is only half of it</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>The scores have no ceiling. On open optimization tasks there is no document that simply holds the answer: the model also has to turn what it read into a better program.</p></div>
+      <div><span class="n">II.</span><p>Searching costs time and money at every step. The gate has to search only when there is a real gap. In the paper's ablation a gate driven by the knowledge gap beat random and rule-based gates.</p></div>
+      <div><span class="n">III.</span><p>Evidence can mislead. In 29 of 82 analysed runs, a promising document led to a score drop larger than 10% of that run's total gain.</p></div>
+      <div><span class="n">IV.</span><p>It depends on the model. Two strong API models gained; the small open model Qwen3.5-9B did worse with EvoDuet than without it.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">Gains on 21 tasks with two of three models, and new best scores</h3>
+    <div class="status">
+      <div><span class="k">+21.0 pp</span><span class="d">mean best NDG for Gemini-3.8-Flash with EvoDuet (61.3% → 82.3%, one candidate per step). GPT-5.6-Luna: +3.9 pp. Qwen3.5-9B: −14.4 pp.</span><span class="w">project page, results.json · paper, Sep 2026</span></div>
+      <div><span class="k">8 + 3</span><span class="d">selected best runs beat 8 previously reported scores and match 3. Example: qubit routing (Q20) from 15,186 to 14,835 SWAP gates.</span><span class="w">project page, best programs · paper, Sep 2026</span></div>
+      <div><span class="k">84.5 vs 60.6</span><span class="d">NDG on Denoising with the knowledge-gap gate versus a heuristic gate (random gate: 58.5).</span><span class="w">project page, gate ablation (GPT-5.6-Luna)</span></div>
+      <div><span class="k">6.9×</span><span class="d">lower cost on Denoising: 100.27% NDG, against SimpleTES at 100% for an estimated cost 6.9 times higher.</span><span class="w">project page, cost chart · SimpleTES cost is estimated</span></div>
+    </div>
+    <p>The paper went to arXiv on 30 September 2026, with a public project page that holds the results, the gate ablation and the best programs.</p>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">What the results show · real numbers from the paper's project page</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 330" role="img" aria-label="Dumbbell chart drawn to scale from 0 to 100 percent. For each of three models, a hollow dot shows OpenEvolve alone and a filled dot shows OpenEvolve with EvoDuet, as mean best Normalized Discovery Gain over 21 tasks. With one candidate per step EvoDuet adds 3.9 points for GPT-5.6-Luna and 21.0 for Gemini-3.8-Flash and loses 14.4 for Qwen3.5-9B. With eight candidates the changes are plus 4.5, plus 1.5 and minus 4.7.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnN1" aria-pressed="true">1 candidate per step</button>
+        <button type="button" id="btnN8" aria-pressed="false">8 candidates per step</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Switch between one and eight candidates per step to see how the gain changes with more compute. Click a row for the exact numbers.</span>
+      <span class="what">Normalized Discovery Gain (NDG) puts each task on one scale: 0% is the starting program and 100% is the reference score. For each model, method and task the best of up to four runs is taken, then the 21 task values are averaged with equal weight. Hollow dot: OpenEvolve alone. Filled dot: OpenEvolve with EvoDuet. The gain is largest for Gemini with one candidate; with eight candidates the plain baseline already does much better, so the gap shrinks. For the small open model the change is negative in both settings.</span>
+      <span class="note">Data: EvoDuet project page, static/data/results.json (paper arXiv 2609.40340), Sep 2026.</span>
+    </figcaption>
+  </figure>
+
+  <figure aria-labelledby="figHow3">
+    <p class="label" id="figLabel3">What the runs did with what they found · real counts, 82 runs</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig3" viewBox="0 0 1100 380" role="img" aria-label="Bar chart drawn to scale. Out of 82 EvoDuet runs with GPT-5.6-Luna, 55 transferred a method from a retrieved document, 40 used a published target to guide the program, 27 looked up live documentation, 13 adapted an idea from another domain, 29 were led into a score drop by a promising document, and 6 reused a published solution.">
+          <defs></defs>
+          <g id="figStatic3"></g>
+          <g id="figDyn3"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <span class="readout" id="readout3" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow3">Click a bar to read how that behaviour was defined. The highlighted bar and the note change.</span>
+      <span class="what">The team read 82 EvoDuet runs with GPT-5.6-Luna and tagged what each run did with its documents. A run can show several behaviours, so the bars do not add up to 82. The upper four bars are productive uses of evidence. The lower two are the risks: a document that sends the search backwards, and reuse of a solution someone already published.</span>
+      <span class="note">Data: EvoDuet project page, static/data/home-charts.json (document_use), Sep 2026.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Three questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Why does the small open model lose? Qwen3.5-9B drops 14.4 points with one candidate and 4.7 with eight. Whether it reads poorly, searches poorly or over-reaches more is not yet shown on this page's sources.</p></div>
+      <div><span class="n">II.</span><p>How much of the gain is new knowledge and how much is reuse? 40 of 82 runs used a published target score and 6 reused a published solution. Separating discovery from lookup matters for claims about science.</p></div>
+      <div><span class="n">III.</span><p>Does the gain hold with more compute? With eight candidates per step Gemini's gain falls from 21.0 to 1.5 points, while GPT-5.6-Luna's grows slightly. This is our reading of the numbers, not a claim from the paper.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>EVOLUTIONARY SEARCH</dt><dd>Repeat: pick a good program, ask a model to change it, score the change, keep the best. Here the model is the "mutation".</dd></div>
+      <div><dt>OUTER LOOP</dt><dd>The solution loop: candidate programs, scored by the task's real evaluator.</dd></div>
+      <div><dt>INNER LOOP</dt><dd>The search loop: queries rewritten over a few rounds, results ranked by a predicted score.</dd></div>
+      <div><dt>RETRIEVAL GATE</dt><dd>The step that chooses retrieve, look-up or no-op before each new solution.</dd></div>
+      <div><dt>NDG</dt><dd>Normalized Discovery Gain: 0% = the starting program, 100% = the reference score for that task.</dd></div>
+      <div><dt>PP</dt><dd>Percentage points: the plain difference between two percentages.</dd></div>
+      <div><dt>OVER-REACH</dt><dd>A retrieved idea that looks promising but makes the next solution clearly worse.</dd></div>
+      <div><dt>OPENEVOLVE</dt><dd>An open-source evolutionary search scaffold; the baseline EvoDuet is added to.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li><a href="https://open-galapagos.github.io/evoduet_project_page/">EvoDuet project page</a>: abstract, results, gate ablation, best programs, cost. <span class="k">project page, read 2 Dec 2026</span></li>
+      <li>Results data behind figures 2 and 3. <span class="k">evoduet_project_page, static/data/results.json and home-charts.json</span></li>
+      <li><a href="https://arxiv.org/abs/2609.40340">EvoDuet: Bilevel Co-Evolution of Web Searching and Task Solving for Scientific Discovery</a>. <span class="k">arXiv 2609.40340, 30 Sep 2026</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/evoduet.js"></script>
+<script>
+/* ---------- Figure 1: the two loops (illustrative) ---------- */
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'evoduet');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const N = 40, X0 = 96, X1 = 660;
+  const LA = { top: 70, bot: 220 }, LB = { top: 318, bot: 468 }, GATEY = 500;
+  const xi = i => X0 + (X1 - X0) * i / (N - 1);
+  const ys = (L, v) => L.bot - (L.bot - L.top) * v;
+  const MEM = { x: 724, y: 40 }, INN = { x: 724, y: 292 };
+  const SRC = ['ARXIV', 'GITHUB', 'DOCS'];
+
+  // ---- static ----
+  (function () {
+    let s = '';
+    s += T(40, 40, 'PROGRAM EVOLUTION ALONE · ONLY WHAT THE MODEL ALREADY KNOWS', 'ink big');
+    s += T(40, 290, 'EVODUET · A SEARCH LOOP INSIDE THE SOLUTION LOOP', 'ink big');
+    for (const L of [LA, LB]) {
+      s += `<path d="M${X0},${L.top - 6}V${L.bot}H${X1 + 6}" class="st2"></path>`;
+      s += T(X0 - 10, L.top + 4, 'HIGH', 'end') + T(X0 - 10, L.bot, 'LOW', 'end');
+      s += T(X1 + 4, L.bot + 16, 'STEP →', 'end');
+      s += T(40, (L.top + L.bot) / 2 + 4, 'SCORE');
+    }
+    s += T(40, GATEY + 4, 'GATE');
+    s += `<path d="M${X0},${GATEY}H${X1}" class="stf" stroke-dasharray="1 5"></path>`;
+    // legend under the gate row
+    const lg = 530;
+    s += `<circle cx="${X0 + 4}" cy="${lg - 4}" r="2.4" class="fi2"></circle>` + T(X0 + 14, lg, 'NO-OP');
+    s += `<rect x="${X0 + 70}" y="${lg - 8}" width="8" height="8" class="st"></rect>` + T(X0 + 84, lg, 'LOOK UP A SAVED DOC');
+    s += `<path d="M${X0 + 238},${lg - 9}l5,5l-5,5l-5,-5z" class="fa"></path>` + T(X0 + 250, lg, 'SEARCH THE WEB');
+    s += `<circle cx="${X0 + 380}" cy="${lg - 4}" r="2.4" class="fi2" opacity=".55"></circle>` + T(X0 + 390, lg, 'CANDIDATE');
+    // right panels
+    s += T(MEM.x, MEM.y, 'EVIDENCE MEMORY · KEPT DOCS AND THEIR CREDIT', 'ink big');
+    s += `<path d="M${MEM.x},${MEM.y + 12}H1062" class="stf"></path>`;
+    s += T(INN.x, INN.y - 2, 'INNER LOOP · QUERY ROUNDS, PARENT FIXED', 'ink big');
+    s += `<path d="M${INN.x},${INN.y + 10}H1062" class="stf"></path>`;
+    s += T(INN.x, 532, 'BARS = PREDICTED SCORE · NO PROGRAM IS RUN HERE');
+    s += `<path d="M700,30V540" class="stf"></path>`;
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation ----
+  let S, R;
+  const draws = () => { const r = mulberry32(99); return Array.from({ length: N }, () => ({ u: r(), n: r(), o: r() })); };
+  let D = draws();
+  const reset = () => {
+    R = mulberry32(2609);
+    S = { t: 0, it: 0, clock: 0, phase: 'outer', p: 0, hold: 0, force: false,
+      A: { best: .12, ceil: .58, pts: [], bestAt: [] },
+      B: { best: .12, ceil: .58, pts: [], bestAt: [], gate: [], stall: 0, boost: 0, over: 0 },
+      mem: [], inner: null, lastInner: null, counts: { r: 0, l: 0, n: 0 }, pending: null };
+  };
+  const STEP = .42, INNER = 2.6;
+  const cand = (L, d, extra) => {
+    let c = L.best + Math.max(0, L.ceil - L.best) * (d.u * 1.1 - .66) + (d.n - .5) * .03 + extra;
+    return Math.max(.02, Math.min(.98, c));
+  };
+  const makeInner = () => {
+    const rounds = [0, 1, 2].map(r => Array.from({ length: 5 }, () => ({ pred: Math.min(.98, .18 + r * .17 + R() * .38), src: SRC[Math.floor(R() * 3)] })));
+    const all = rounds.flatMap((docs, r) => docs.map((d, j) => ({ ...d, r, j })));
+    const top = all.slice().sort((a, b) => b.pred - a.pred).slice(0, 3);
+    top.forEach(d => { d.keep = true; });
+    return { rounds, top };
+  };
+  const giveCredit = (gain, clear) => {
+    const f = S.mem.filter(m => m.fresh), tot = f.reduce((a, m) => a + m.pred * m.pred, 0) || 1;
+    f.forEach(m => { m.credit += gain * m.pred * m.pred / tot; if (clear) m.fresh = false; });
+  };
+  const doOuter = () => {
+    const i = S.it, d = D[i];
+    // lane A
+    const a = cand(S.A, d, 0);
+    S.A.pts.push(a); if (a > S.A.best) S.A.best = a; S.A.bestAt.push(S.A.best);
+    // lane B: gate decision
+    const B = S.B;
+    let g = 'n';
+    if (S.force) { g = 'r'; S.force = false; }
+    else if (B.stall >= 3) g = S.mem.some(m => !m.used) ? 'l' : 'r';
+    if (g === 'r' && S.phase === 'outer') { S.phase = 'inner'; S.p = 0; S.inner = makeInner(); S.pending = i; B.gate.push('r'); S.counts.r++; return false; }
+    let extra = 0;
+    if (g === 'l') { const m = S.mem.find(m => !m.used); m.used = true; B.ceil = Math.min(.95, B.ceil + .08 * m.pred); extra = .03; S.counts.l++; }
+    else S.counts.n++;
+    if (B.boost > 0) { extra += .04; B.boost--; }
+    let b = cand(B, d, extra);
+    if (B.over > 0 && d.o < .55) { b = Math.max(.02, B.best - .1 - d.o * .1); B.over = 0; }
+    B.pts.push(b);
+    if (b > B.best) { const gain = b - B.best; B.best = b; B.stall = 0; giveCredit(gain, true); }
+    else B.stall++;
+    B.bestAt.push(B.best); B.gate.push(g);
+    return true;
+  };
+  const finishInner = () => {
+    const B = S.B, top = S.inner.top;
+    const q = top.reduce((s, d) => s + d.pred, 0) / 3;
+    B.ceil = Math.min(.95, B.ceil + .2 * q);
+    B.boost = 2; B.over = 1;
+    top.forEach(d => { S.mem.unshift({ src: d.src, pred: d.pred, credit: 0, used: true, fresh: true }); });
+    S.mem.forEach((m, k) => { if (k >= 3) m.fresh = false; });
+    // two of each three docs are kept for later look-ups
+    S.mem.slice(0, 3).forEach((m, k) => { if (k > 0) m.used = false; });
+    S.mem = S.mem.slice(0, 6);
+    S.lastInner = S.inner; S.inner = null; S.phase = 'outer';
+    // the candidate written right after the search
+    const d = D[S.pending];
+    let b = cand(B, d, .05);
+    B.pts.push(b);
+    if (b > B.best) { const gain = b - B.best; B.best = b; B.stall = 0; giveCredit(gain, false); } else B.stall++;
+    B.bestAt.push(B.best);
+    S.it++;
+  };
+  const step = dt => {
+    S.t += dt;
+    if (S.hold > 0) { S.hold -= dt; if (S.hold <= 0) reset(); return; }
+    if (S.phase === 'inner') { S.p += dt / INNER; if (S.p >= 1) finishInner(); return; }
+    S.clock += dt;
+    if (S.clock >= STEP) {
+      S.clock = 0;
+      if (S.it >= N) { S.hold = 3.5; return; }
+      if (doOuter()) S.it++;
+    }
+  };
+
+  // ---- render ----
+  const dyn = document.getElementById('figDyn');
+  const lane = (L, st, acc) => {
+    let s = '';
+    st.pts.forEach((v, i) => { s += `<circle cx="${f2(xi(i))}" cy="${f2(ys(L, v))}" r="2.4" class="fi2" opacity=".55"></circle>`; });
+    if (st.bestAt.length) {
+      let d = '';
+      st.bestAt.forEach((v, i) => { const x = xi(i), y = ys(L, v); d += i ? `H${f2(x)}V${f2(y)}` : `M${f2(x)},${f2(y)}`; });
+      s += `<path d="${d}" class="${acc ? 'sta' : 'st'}" stroke-width="${acc ? 2 : 1.6}"></path>`;
+      const i = st.bestAt.length - 1;
+      s += `<circle cx="${f2(xi(i))}" cy="${f2(ys(L, st.bestAt[i]))}" r="3.6" class="${acc ? 'fa' : 'fi'}"></circle>`;
+    }
+    return s;
+  };
+  const docIcon = (x, y, keep, o = 1) =>
+    `<g opacity="${o}"><rect x="${f2(x)}" y="${f2(y)}" width="22" height="28" class="fp" stroke="var(${keep ? '--accent' : '--ink-2'})" stroke-width="${keep ? 1.6 : 1}"></rect>` +
+    `<path d="M${f2(x + 4)},${f2(y + 8)}h14M${f2(x + 4)},${f2(y + 14)}h10M${f2(x + 4)},${f2(y + 20)}h12" class="stf"></path></g>`;
+  const render = () => {
+    let s = '';
+    s += lane(LA, S.A, false) + lane(LB, S.B, true);
+    // plateau marker on lane A
+    s += `<path d="M${X0},${f2(ys(LA, S.A.best))}H${X1}" class="stf" stroke-dasharray="2 4"></path>`;
+    s += `<path d="M${X0},${f2(ys(LB, S.A.best))}H${X1}" class="stf" stroke-dasharray="2 4"></path>`;
+    s += T(X0 + 8, ys(LB, S.A.best) - 6, 'WHERE THE UPPER RUN IS NOW', 'halo');
+    // gate row
+    S.B.gate.forEach((g, i) => {
+      const x = xi(i);
+      if (g === 'n') s += `<circle cx="${f2(x)}" cy="${GATEY}" r="2.4" class="fi2"></circle>`;
+      else if (g === 'l') s += `<rect x="${f2(x - 4)}" y="${GATEY - 4}" width="8" height="8" class="st"></rect>`;
+      else s += `<path d="M${f2(x)},${GATEY - 6}l6,6l-6,6l-6,-6z" class="fa"></path>`;
+    });
+    // hit area for lane B
+    s += `<rect x="${X0}" y="${LB.top - 10}" width="${X1 - X0}" height="${LB.bot - LB.top + 20}" fill="transparent" class="hit" data-hit="lane"></rect>`;
+    // memory panel
+    if (!S.mem.length) s += T(MEM.x, MEM.y + 40, 'EMPTY · NOTHING SEARCHED YET');
+    const maxC = Math.max(.08, ...S.mem.map(m => m.credit));
+    S.mem.forEach((m, k) => {
+      const y = MEM.y + 26 + k * 34;
+      s += docIcon(MEM.x, y, m.fresh, m.used ? .55 : 1);
+      s += T(MEM.x + 32, y + 12, m.src);
+      s += T(MEM.x + 32, y + 25, m.used ? 'USED' : 'SAVED FOR LOOK-UP');
+      s += `<path d="M${MEM.x + 170},${y + 14}H1050" class="stf" stroke-dasharray="1 4"></path>`;
+      const w = 150 * m.credit / maxC;
+      if (w > .5) s += `<rect x="${MEM.x + 170}" y="${y + 9}" width="${f2(w)}" height="10" class="${m.fresh ? 'fa' : 'fi2'}" opacity="${m.fresh ? 1 : .6}"></rect>`;
+    });
+    if (S.mem.length) s += T(1050, MEM.y + 26 - 4, 'CREDIT →', 'end');
+    // inner loop panel
+    const IN = S.inner || S.lastInner;
+    if (!IN) s += T(INN.x, INN.y + 44, 'IDLE · THE GATE HAS NOT ASKED FOR A SEARCH');
+    else {
+      const live = !!S.inner, p = live ? S.p : 1;
+      const showR = live ? Math.min(3, Math.floor(p * 3.6) + 1) : 3;
+      const o = live ? 1 : .45;
+      for (let r = 0; r < showR; r++) {
+        const y = INN.y + 26 + r * 62;
+        const rp = live ? Math.min(1, (p * 3.6 - r) ) : 1;
+        s += `<g opacity="${o}">`;
+        s += `<rect x="${INN.x}" y="${y + 6}" width="74" height="20" rx="10" class="fp" stroke="var(--ink)" stroke-width="1"></rect>`;
+        s += T(INN.x + 10, y + 20, `Q${r + 1}`, 'ink');
+        s += `<path d="M${INN.x + 32},${y + 16}q5,-5 10,0t10,0t10,0" class="st2"></path>`;
+        if (r < 2) s += `<path d="${arrow(INN.x + 37, y + 30, INN.x + 37, y + 66, 5)}" class="stf"></path>`;
+        IN.rounds[r].forEach((d, j) => {
+          if (j / 5 > rp) return;
+          const x = INN.x + 96 + j * 46;
+          const keepNow = d.keep && (!live || p > .86);
+          s += docIcon(x, y, keepNow);
+          const h = 26 * d.pred;
+          s += `<rect x="${x + 26}" y="${f2(y + 28 - h)}" width="5" height="${f2(h)}" class="${keepNow ? 'fa' : 'fi2'}"></rect>`;
+        });
+        s += `</g>`;
+      }
+      if (live && p > .86) s += `<path d="${arrow(1040, INN.y + 10, 1040, MEM.y + 230, 7)}" class="sta"></path>` + T(1032, INN.y - 14, 'TOP 3 TO MEMORY', 'acc end halo');
+      if (!live) s += T(1062, INN.y + 24, 'LAST SEARCH', 'end');
+    }
+    dyn.innerHTML = s;
+    const c = S.counts;
+    document.getElementById('readout').textContent =
+      `step ${Math.min(S.it, N)}/${N} · best alone ${S.A.best.toFixed(2)} · EvoDuet ${S.B.best.toFixed(2)} · search ${c.r} · look-up ${c.l} · no-op ${c.n}`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(6); render(); });
+  const force = () => { if (S.phase === 'outer' && S.it < N) { S.force = true; if (loop.still) { loop.warm(4); } render(); } };
+  document.getElementById('btnA').addEventListener('click', force);
+  dyn.addEventListener('pointerdown', e => { if (e.target.closest('[data-hit]')) force(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 9, presimReduced: 30, speed: () => speed });
+})();
+
+/* ---------- Figure 2: NDG with and without EvoDuet (real) ---------- */
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  // static/data/results.json, EvoDuet project page (best eligible run per task, equal-task mean over 21 tasks)
+  const DATA = {
+    1: [['GPT-5.6-Luna', 74.143, 78.000], ['Gemini-3.8-Flash', 61.290, 82.313], ['Qwen3.5-9B', 66.803, 52.444]],
+    8: [['GPT-5.6-Luna', 79.097, 83.593], ['Gemini-3.8-Flash', 85.393, 86.881], ['Qwen3.5-9B', 64.736, 59.991]],
+  };
+  const AX0 = 250, AX1 = 990, ROWS = [118, 178, 238], AXY = 278;
+  const xv = v => AX0 + (AX1 - AX0) * v / 100;
+  let s = '';
+  s += T(40, 40, 'MEAN BEST NDG OVER 21 TASKS · OPENEVOLVE ALONE VS WITH EVODUET', 'ink big');
+  s += `<circle cx="46" cy="66" r="5.5" class="fp" stroke="var(--ink)" stroke-width="1.4"></circle>` + T(58, 70, 'OPENEVOLVE ALONE');
+  s += `<circle cx="210" cy="66" r="5.5" class="fa"></circle>` + T(222, 70, '+ EVODUET');
+  for (let v = 0; v <= 100; v += 25) { s += `<path d="M${f2(xv(v))},${ROWS[0] - 26}V${AXY}" class="stf" stroke-dasharray="${v ? '1 4' : ''}"></path>` + T(xv(v), AXY + 16, v + '%', 'mid'); }
+  s += `<path d="M${AX0},${AXY}H${AX1}" class="st2"></path>`;
+  s += T(AX1, AXY + 34, '0% = STARTING PROGRAM · 100% = REFERENCE SCORE', 'end');
+  s += T(1062, 98, 'CHANGE', 'end');
+  document.getElementById('figStatic2').innerHTML = s;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+
+  let budget = 1, sel = 1, cur = DATA[1].map(r => [r[1], r[2]]), anim = 0;
+  const dyn = document.getElementById('figDyn2');
+  const render = () => {
+    let s = '';
+    DATA[budget].forEach((r, k) => {
+      const y = ROWS[k], [b, o] = cur[k], d = r[2] - r[1], on = k === sel;
+      s += `<rect x="36" y="${y - 22}" width="1030" height="44" fill="${on ? 'var(--accent-soft)' : 'transparent'}" opacity="${on ? .55 : 1}" class="hit" data-row="${k}"></rect>`;
+      s += T(40, y + 4, r[0], on ? 'ink big' : 'big');
+      const up = o >= b;
+      s += `<path d="M${f2(xv(b))},${y}H${f2(xv(o))}" class="${up ? 'sta' : 'st2'}" stroke-width="${up ? 2.4 : 1.6}" ${up ? '' : 'stroke-dasharray="4 3"'}></path>`;
+      s += `<circle cx="${f2(xv(b))}" cy="${y}" r="6" class="fp" stroke="var(--ink)" stroke-width="1.4"></circle>`;
+      s += `<circle cx="${f2(xv(o))}" cy="${y}" r="6" class="fa"></circle>`;
+      s += T(1062, y + 4, (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + ' pp', `end ${d >= 0 ? 'acc' : 'ink'} big`);
+    });
+    dyn.innerHTML = s;
+    const r = DATA[budget][sel];
+    document.getElementById('readout2').textContent = `${r[0]}, ${budget} candidate${budget > 1 ? 's' : ''}/step: ${r[1].toFixed(1)}% → ${r[2].toFixed(1)}%`;
+  };
+  const go = nb => {
+    budget = nb;
+    document.getElementById('btnN1').setAttribute('aria-pressed', String(nb === 1));
+    document.getElementById('btnN8').setAttribute('aria-pressed', String(nb === 8));
+    const from = cur.map(x => x.slice()), to = DATA[nb].map(r => [r[1], r[2]]);
+    if (Kit.reduced()) { cur = to; render(); return; }
+    const t0 = performance.now(); cancelAnimationFrame(anim);
+    const tick = now => { const u = Math.min(1, (now - t0) / 500), e = u * u * (3 - 2 * u); cur = from.map((f, k) => [f[0] + (to[k][0] - f[0]) * e, f[1] + (to[k][1] - f[1]) * e]); render(); if (u < 1) anim = requestAnimationFrame(tick); };
+    anim = requestAnimationFrame(tick);
+  };
+  document.getElementById('btnN1').addEventListener('click', () => go(1));
+  document.getElementById('btnN8').addEventListener('click', () => go(8));
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-row]'); if (!h) return; sel = +h.dataset.row; render(); });
+  render();
+})();
+
+/* ---------- Figure 3: what runs did with evidence (real) ---------- */
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  // static/data/home-charts.json, document_use: 82 runs, GPT-5.6-Luna, categories overlap
+  const RUNS = 82;
+  const CATS = [
+    ['Method transfer', 55, 'Applying a method or principle found in a retrieved document.', 0],
+    ['Target-informed reconstruction', 40, 'Using a published performance target to guide program development.', 0],
+    ['Live documentation lookup', 27, 'Retrieving documentation to check an interface, followed by a revision that improves on its parent.', 0],
+    ['Cross-domain transfer', 13, 'Adapting an idea from another domain to the current task.', 0],
+    ['Evidence-inspired over-reach', 29, 'A promising retrieval leads to a score regression larger than 10% of the run’s total gain.', 1],
+    ['Public artifact reuse', 6, 'Using a published solution or construction as a starting point.', 1],
+  ];
+  const BX0 = 340, BX1 = 960, xv = v => BX0 + (BX1 - BX0) * v / RUNS;
+  const rowY = k => 92 + k * 40 + (k >= 4 ? 34 : 0);
+  let s = '';
+  s += T(40, 40, 'RUNS SHOWING EACH BEHAVIOUR · OUT OF 82 (GPT-5.6-LUNA)', 'ink big');
+  s += T(40, 70, 'USES OF EVIDENCE');
+  s += T(40, rowY(4) - 22, 'REUSE AND OVER-REACH');
+  for (const v of [0, 20, 41, 60, 82]) { s += `<path d="M${f2(xv(v))},60V${rowY(5) + 18}" class="stf" stroke-dasharray="${v ? '1 4' : ''}"></path>` + T(xv(v), rowY(5) + 34, v === 41 ? '41 (HALF)' : String(v), 'mid'); }
+  document.getElementById('figStatic3').innerHTML = s;
+  document.querySelector('#fig3 defs').innerHTML = Kit.HATCH;
+  let sel = 0;
+  const dyn = document.getElementById('figDyn3');
+  const render = () => {
+    let s = '';
+    CATS.forEach(([name, n, , risk], k) => {
+      const y = rowY(k), on = k === sel;
+      s += `<rect x="36" y="${y - 16}" width="1030" height="32" fill="${on ? 'var(--accent-soft)' : 'transparent'}" opacity="${on ? .55 : 1}" class="hit" data-row="${k}"></rect>`;
+      s += T(40, y + 4, name.toUpperCase(), on ? 'ink' : '');
+      s += `<rect x="${BX0}" y="${y - 9}" width="${f2(xv(n) - BX0)}" height="18" fill="${risk ? 'url(#hatch)' : (on ? 'var(--accent)' : 'var(--ink-2)')}" ${risk ? `stroke="var(${on ? '--accent' : '--ink-2'})" stroke-width="${on ? 1.6 : 1}"` : ''}></rect>`;
+      s += T(xv(n) + 8, y + 4, `${n} / ${RUNS}`, on ? 'acc big' : 'ink big');
+    });
+    dyn.innerHTML = s;
+    const c = CATS[sel];
+    document.getElementById('readout3').textContent = `${c[0]}: ${c[2]}`;
+  };
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-row]'); if (!h) return; sel = +h.dataset.row; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

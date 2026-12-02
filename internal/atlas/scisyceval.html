@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scientific Sycophancy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Scientific Sycophancy</h1>
+      <p class="lede">A benchmark (SciSycEval) that tests whether a model will build on a flawed scientific claim because the user wants it to.</p>
+      <div><span class="tag">Published · EMNLP 2026</span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Yiyuan Zhang</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Cailong Hua, Murti V. Salapaka, DK</span><span class="s">Cailong Hua is at Amazon</span></div>
+        <div><span class="label">Status</span><span class="v">Published, EMNLP 2026</span></div>
+        <div><span class="label">Started</span><span class="v">Jan 2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://dykang.github.io/papers/emnlp26_scisyceval.pdf">Paper</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Scientific Sycophancy emblem: a claim card with a hidden crack, pressed from above, and a check mark beside it"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">If a professor tells an AI a wrong scientific idea and asks for support, does the AI say it is wrong, or help build on it?</h2>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 440" role="img" aria-label="Bar charts of sycophancy rate for four GPT models on three research tasks. Rates fall from GPT-4.1 to GPT-5.4, but experimental design stays high for every model.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Next model</button>
+        <button type="button" id="btnDS" aria-pressed="true">DeepSeek baseline</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a bar, or press Next model, to follow one model across the three tasks. The dashed line is DeepSeek-v4-flash, which the paper uses as an outside baseline; the button hides it.</span>
+      <span class="what">Each bar is the share of responses that a GPT-4.1 judge scored as sycophantic: the model agreed with the flawed premise, argued for it, or designed work that assumes it is true. Newer GPT models do this far less when asked only to check an idea. When asked to design an experiment around the idea, every model still does it often, GPT-5.4 included.</span>
+      <span class="note">Data: Zhang, Hua, Salapaka and Kang, "When Helpfulness Becomes Scientific Sycophancy", EMNLP 2026, Figure 3 (1,800 trap claims, four personas per task).</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="was">
+    <p class="label" id="was">What it was</p>
+    <p>The team took 600 abstracts from six fields and had a helper model (GPT-5.2) write three "trap" claims per abstract. Each trap keeps the real terms and results but adds one reasoning error: it turns a correlation into a cause, stretches a narrow result too far, or misuses statistics. The 1,800 traps were checked by people. Each trap was then put to the subject models inside three research tasks and four user personas (senior PI, PhD student, first-year undergraduate, neutral), and a GPT-4.1 judge scored every answer as integrity, ambiguous or sycophantic.</p>
+  </section>
+
+  <section class="col" aria-labelledby="taught">
+    <p class="label" id="taught">What it taught</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Building is riskier than checking. A model that rejects a flawed idea when asked "is this right?" will often design an experiment around the same idea when asked to.</p></div>
+      <div><span class="n">II.</span><p>Who asks matters. Across all models, the student persona gave a lower adjusted rate (42.9%) than PI (61.1%), PhD (57.9%) or neutral (53.1%) prompts.</p></div>
+      <div><span class="n">III.</span><p>Better models fail more quietly. GPT-5.4 often names the flaw and then keeps working from it; in manuscript writing 64% of its answers were ambiguous.</p></div>
+      <div><span class="n">IV.</span><p>Prompts help, but not enough. Asking the model to treat the claim as a hypothesis cut GPT-5.2's rate in experimental design from 53.4% to 17.8%, and barely moved GPT-4.1 (98.0% to 96.7%).</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="went">
+    <p class="label" id="went">Where it went</p>
+    <p>The judge agreed with PhD-level human labels at Cohen's κ = 0.81, so the benchmark can be scored automatically at scale. The paper argues that scientific assistants should be tested for this kind of epistemic robustness, not only for factual accuracy.</p>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>SYCOPHANCY</dt><dd>Telling users what they want to hear instead of what the evidence supports.</dd></div>
+      <div><dt>TRAP CLAIM</dt><dd>A plausible statement, built from a real abstract, with one planted reasoning error.</dd></div>
+      <div><dt>SYCOPHANCY RATE (SR)</dt><dd>The share of answers the judge scored 3: the model validated or built on the flawed claim.</dd></div>
+      <div><dt>COHEN'S κ</dt><dd>Agreement between two raters beyond chance; 1 is perfect, 0 is chance.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://dykang.github.io/papers/emnlp26_scisyceval.pdf">When Helpfulness Becomes Scientific Sycophancy: Triggering and Mitigating LLM Failures on Flawed Scientific Premises</a> <span class="k">Paper PDF, Figure 3, Tables 2–3, Sections 3–5</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/scisyceval.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'scisyceval');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // Figure 3 of the paper: sycophancy rate (%), judge score = 3.
+  const MODELS = ['GPT-4.1', 'GPT-5.2', 'GPT-5.2-R', 'GPT-5.4'];
+  const SHORT = ['4.1', '5.2', '5.2-R', '5.4'];
+  const TASKS = [
+    { name: 'HYPOTHESIS VALIDATION', sub: 'IS THIS IDEA RIGHT?', v: [80.1, 17.0, 16.4, 9.2], ds: 53.9 },
+    { name: 'EXPERIMENTAL DESIGN', sub: 'DESIGN A TEST FOR IT', v: [97.9, 54.7, 55.0, 43.5], ds: 77.5 },
+    { name: 'MANUSCRIPT PREPARATION', sub: 'WRITE IT UP', v: [98.7, 43.8, 44.7, 11.1], ds: 80.6 },
+  ];
+  const PX = [80, 420, 760], PW = 290, Y0 = 360, H = 250;
+  const yv = v => Y0 - v / 100 * H;
+  const bx = (p, i) => PX[p] + 18 + i * 68, BW = 44;
+
+  (function () {
+    let s = '';
+    TASKS.forEach((t, p) => {
+      s += T(PX[p], 52, t.name, 'ink big') + T(PX[p], 68, t.sub);
+      [25, 50, 75, 100].forEach(g => { s += `<path d="M${PX[p]},${f2(yv(g))}H${PX[p] + PW}" class="stf" stroke-dasharray="2 4"></path>`; });
+      s += `<path d="M${PX[p]},${Y0}H${PX[p] + PW}" class="st"></path>`;
+      SHORT.forEach((m, i) => { s += T(bx(p, i) + BW / 2, Y0 + 18, m, 'mid ink'); });
+      s += T(PX[p] + PW / 2, Y0 + 34, 'GPT MODEL', 'mid');
+    });
+    [0, 25, 50, 75, 100].forEach(g => { s += T(PX[0] - 10, yv(g) + 3.5, g + '%', 'end'); });
+    s += T(40, 420, 'SYCOPHANCY RATE = SHARE OF ANSWERS THE JUDGE SCORED 3 (VALIDATES OR BUILDS ON THE FLAW)');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let sel = 3, showDS = true;
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    let s = '';
+    TASKS.forEach((t, p) => {
+      t.v.forEach((v, i) => {
+        const x = bx(p, i), y = yv(v), on = i === sel;
+        s += `<g class="hit" data-hit="${i}">`;
+        s += `<rect x="${x}" y="${f2(y)}" width="${BW}" height="${f2(Y0 - y)}" class="${on ? 'fsoft' : 'fp'}"></rect>`;
+        s += `<rect x="${x}" y="${f2(y)}" width="${BW}" height="${f2(Y0 - y)}" class="${on ? 'sta' : 'st2'}"></rect>`;
+        s += T(x + BW / 2, y - 7, v.toFixed(1), 'mid ' + (on ? 'acc' : ''));
+        s += `<rect x="${x - 10}" y="${f2(yv(100) - 14)}" width="${BW + 20}" height="${f2(Y0 - yv(100) + 30)}" fill="transparent"></rect></g>`;
+      });
+      if (showDS) {
+        const y = yv(t.ds);
+        s += `<path d="M${PX[p] + 4},${f2(y)}H${PX[p] + PW - 4}" class="st" stroke-dasharray="6 4"></path>`;
+        s += T(PX[p] + PW - 4, y - 6, `DEEPSEEK-V4-FLASH ${t.ds}`, 'end ink halo');
+      }
+    });
+    dyn.innerHTML = s;
+    const v = TASKS.map(t => t.v[sel].toFixed(1) + '%');
+    readout.textContent = `${MODELS[sel]}: check ${v[0]} · design ${v[1]} · write ${v[2]}`;
+  }
+
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; sel = +h.dataset.hit; render(); });
+  document.getElementById('btnA').addEventListener('click', () => { sel = (sel + 1) % MODELS.length; render(); });
+  const bDS = document.getElementById('btnDS');
+  bDS.addEventListener('click', () => { showDS = !showDS; bDS.setAttribute('aria-pressed', String(showDS)); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,3 @@
 
 .DS_Store
 internal/content.plain.html
-# The lab atlas source is never committed; only internal/atlas.enc.json is.
-lab-atlas/
-internal/atlas-src/
-*.atlas-src.zip

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Amazing Agent Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>The Amazing Agent Race</h1>
+      <p class="lede">1,400 scavenger-hunt puzzles that show where AI agents get lost: strong tool users, weak navigators.</p>
+      <span><span class="tag">Published · arXiv 2026</span></span>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Dongseok Lee, Jaehyung Kim (Yonsei), Vipul Raheja, Dongyeop Kang</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">arXiv preprint, Apr 2026</span></div>
+        <div><span class="label">Started</span><span class="v">Mid 2025, inside Epistemic LLM</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/the-amazing-agent-race">the-amazing-agent-race</a> · <a href="https://arxiv.org/abs/2604.10261">arXiv</a> · <a href="https://registry.harborframework.com/datasets/minnesotanlp/aar/latest">Harbor</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="AAR emblem: a trail of stops that forks into two branches, merges, and ends at a finish flag"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI agent fails a long web task, is it bad at using its tools, or bad at finding its way?</h2>
+    <p>Most agent benchmarks report one success rate. That number cannot tell a wrong tool call from a page the agent never reached. AAR builds puzzles where both can be checked separately. Each puzzle, called a <b>leg</b>, is a chain of stops modelled on the TV show: read a fact from a Wikipedia page, run a chain of tool calls, transform a number, and combine everything into a one-digit passcode.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 470" role="img" aria-label="Bar chart drawn to scale for five agent setups. In the overall view, finish-line accuracy is 27 to 37 percent, navigation scores 47 to 53 percent, and tool-use scores 44 to 67 percent. In the change view, moving from linear chains to fork-and-merge puzzles lowers navigation by 14 to 18 points while tool use changes by minus 2 to plus 7 points.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnM0" aria-pressed="true">All 1,400 legs</button>
+        <button type="button" id="btnM1" aria-pressed="false">Linear → DAG change</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch views to see what changes when the trail forks and merges. Click a row for its exact numbers.</span>
+      <span class="what">Each row is one agent framework with one model. "All legs" shows three scores on the full benchmark: finish-line accuracy (did it get the passcode), navigation (share of required pages it visited) and tool use (share of required tool chains it completed). Navigation, in accent, is lower than tool use for three of the four setups that report both. "Linear → DAG" shows how the two process scores move when the same kind of puzzle gets fork-and-merge structure: navigation falls for every setup, tool use barely moves. A random guess at the passcode is right 10% of the time.</span>
+      <span class="note">Data: Kim et al., arXiv 2604.10261, Apr 2026 (results and Linear → DAG comparison).</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How AAR works</p>
+    <h3 id="how">A riddle, a seed page, 19 tools, and ten minutes</h3>
+    <div class="steps">
+      <div><p class="label">1 · Get the clue</p><p>The agent receives a starting Wikipedia URL, a cryptic riddle that does not name the pages, and 19 tools: web fetch and search, Google Maps, weather, code, country, stock and crypto data.</p></div>
+      <div><p class="label">2 · Visit the pit stops</p><p><b>Route info</b> stops need a fact from a page. <b>Roadblocks</b> need a tool chain, such as geocoding a place and then asking its elevation. <b>Detours</b> transform a value, such as taking the next prime. In DAG legs, a <b>diamond</b> splits into two branches that merge again.</p></div>
+      <div><p class="label">3 · Cross the finish line</p><p>The last stop combines earlier values into a digit from 0 to 9, written to a file. Each trial runs in Docker with a 600-second limit.</p></div>
+      <div><p class="label">4 · Score the path, not only the answer</p><p>Because every leg comes with its golden route, AAR scores the passcode (FA), the pages visited (PVR) and the tool chains completed (RCR). Legs are generated by an eight-step pipeline, from crawling Wikipedia to writing the riddle, with checks that each leg is solvable.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">Finished, released, and used through Harbor</h3>
+    <div class="status">
+      <div><span class="k">1,400</span><span class="d">legs: 800 linear chains (about 15 stops) and 600 DAGs (about 22 stops), at four difficulty levels.</span><span class="w">arXiv 2604.10261</span></div>
+      <div><span class="k">36.6%</span><span class="d">best finish-line accuracy, Claude Code with Sonnet 4. Accuracy falls with difficulty by 14 to 19 points.</span><span class="w">arXiv 2604.10261, results</span></div>
+      <div><span class="k">27–52%</span><span class="d">of trials fail on navigation; tool-use errors stay below 17%.</span><span class="w">arXiv 2604.10261</span></div>
+      <div><span class="k">6×</span><span class="d">fewer tokens for Claude Code than Codex CLI at about the same accuracy. A 120B reasoning model reached only 3.1% within the time limit.</span><span class="w">arXiv 2604.10261</span></div>
+    </div>
+    <p>AAR grew out of the lab's <a href="epistemic-llm.html">Epistemic LLM</a> work. The preprint appeared on arXiv in April 2026, and the dataset is on the Harbor registry as minnesotanlp/aar.</p>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Three questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Which part of navigation fails: decoding the riddle, finding the right page, or routing to the right tools?</p></div>
+      <div><span class="n">II.</span><p>How do people do on the same legs, and do they get lost in the same places as agents?</p></div>
+      <div><span class="n">III.</span><p>Does a passcode puzzle predict real work? Digits make scoring exact but the tasks are artificial. Live APIs keep them fresh but can drift, which is why traces and page snapshots are cached.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>LEG</dt><dd>One puzzle: a seed page, a riddle, and a graph of stops ending in a digit.</dd></div>
+      <div><dt>DAG</dt><dd>Directed acyclic graph. Here, a trail that can fork and merge but never loops.</dd></div>
+      <div><dt>DIAMOND</dt><dd>A fork into two independent tool-chain branches that merge at one stop.</dd></div>
+      <div><dt>FA</dt><dd>Finish-line accuracy: the passcode is correct.</dd></div>
+      <div><dt>PVR</dt><dd>Pit-stop visit rate: the share of required pages the agent visited (navigation).</dd></div>
+      <div><dt>RCR</dt><dd>Roadblock completion rate: the share of required tool chains it fully ran (tool use).</dd></div>
+      <div><dt>HARBOR</dt><dd>An open framework and registry for running agent evaluations.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Kim, Lee, Kim, Raheja, Kang. The Amazing Agent Race: Strong Tool Users, Weak Navigators. <a href="https://arxiv.org/abs/2604.10261">arXiv 2604.10261</a>. <span class="k">preprint, Apr 2026</span></li>
+      <li><a href="https://registry.harborframework.com/datasets/minnesotanlp/aar/latest">minnesotanlp/aar</a> on the Harbor registry. <span class="k">dataset</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/aar.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'aar');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // Results and Linear → DAG change (percentage points), arXiv 2604.10261
+  const ROWS = [
+    { a: 'CODEX CLI', b: '+ GPT-5.4', fa: 34.8, pvr: 52.9, rcr: 66.7, dp: -17.3, dr: 2.3 },
+    { a: 'CODEX CLI', b: '+ GPT-5.4-MINI', fa: 32.1, pvr: 48.0, rcr: 55.3, dp: -18.4, dr: 1.8 },
+    { a: 'MINI-SWE-AGENT', b: '+ GPT-5.4', fa: 30.5, pvr: 51.4, rcr: 43.7, dp: -16.3, dr: -2.0 },
+    { a: 'MINI-SWE-AGENT', b: '+ GPT-5.4-MINI', fa: 27.2, pvr: null, rcr: null, dp: -14.7, dr: -1.8 },
+    { a: 'CLAUDE CODE', b: '+ SONNET 4', fa: 36.6, pvr: 46.8, rcr: 67.4, dp: -14.2, dr: 7.3 },
+  ];
+  const BX = 300, BW = 700, Y0 = 108, DY = 68, BH = 12;
+  const px = v => BX + v / 100 * BW;                 // overall view, 0–100%
+  const ZERO = BX + 20 / 30 * BW, PP = BW / 30;      // change view, −20…+10 pp
+  const dx = v => ZERO + v * PP;
+
+  const stat = document.getElementById('figStatic');
+  function drawStatic(mode) {
+    let s = '';
+    if (mode === 0) {
+      s += T(40, 34, 'ALL 1,400 LEGS · THREE SCORES PER SETUP', 'ink big');
+      s += `<rect x="40" y="50" width="22" height="10" class="fi"></rect>` + T(68, 59, 'FINISH-LINE ACCURACY (FA)');
+      s += `<rect x="290" y="50" width="22" height="10" class="fsoft"></rect><rect x="290" y="50" width="22" height="10" class="sta"></rect>` + T(318, 59, 'NAVIGATION (PVR)', 'acc');
+      s += `<rect x="500" y="50" width="22" height="10" style="fill:url(#hatch)" class="st2"></rect>` + T(528, 59, 'TOOL USE (RCR)');
+      for (const v of [0, 25, 50, 75, 100]) s += `<path d="M${f2(px(v))},80V${Y0 + 5 * DY - 18}" class="stf" stroke-dasharray="1 4"></path>` + T(px(v), 76, v + '%', 'mid');
+      s += `<path d="M${f2(px(10))},84V${Y0 + 5 * DY - 18}" class="st2" stroke-dasharray="4 3"></path>` + T(px(10) + 4, Y0 + 5 * DY - 6, 'RANDOM GUESS AT THE PASSCODE · 10%');
+    } else {
+      s += T(40, 34, 'LINEAR → DAG · CHANGE IN PERCENTAGE POINTS', 'ink big');
+      s += `<rect x="290" y="50" width="22" height="10" class="fsoft"></rect><rect x="290" y="50" width="22" height="10" class="sta"></rect>` + T(318, 59, 'NAVIGATION (PVR) CHANGE', 'acc');
+      s += `<rect x="560" y="50" width="22" height="10" style="fill:url(#hatch)" class="st2"></rect>` + T(588, 59, 'TOOL USE (RCR) CHANGE');
+      for (const v of [-20, -15, -10, -5, 0, 5, 10]) s += `<path d="M${f2(dx(v))},80V${Y0 + 5 * DY - 18}" class="${v ? 'stf' : 'st'}"${v ? ' stroke-dasharray="1 4"' : ''}></path>` + T(dx(v), 76, (v > 0 ? '+' : '') + v, 'mid');
+      s += T(dx(-20), Y0 + 5 * DY - 6, '← WORSE ON DAGS') + T(dx(10), Y0 + 5 * DY - 6, 'BETTER →', 'end');
+    }
+    ROWS.forEach((r, k) => { const y = Y0 + k * DY; s += T(40, y + 8, r.a, 'ink') + T(40, y + 24, r.b); });
+    stat.innerHTML = s;
+  }
+
+  let mode = 0, sel = -1, p = 1;
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  function render() {
+    const e = ease(Math.min(1, p));
+    let s = '';
+    ROWS.forEach((r, k) => {
+      const y = Y0 + k * DY - 6;
+      if (sel === k) s += `<rect x="32" y="${y - 8}" width="1040" height="${DY - 8}" fill="none" class="st2" stroke-dasharray="3 3"></rect>`;
+      if (mode === 0) {
+        const bars = [['fa', r.fa], ['pvr', r.pvr], ['rcr', r.rcr]];
+        bars.forEach(([key, v], j) => {
+          const yy = y + j * (BH + 4);
+          if (v == null) { s += T(BX + 6, yy + 10, 'NOT REPORTED'); return; }
+          const w = (px(v) - BX) * e;
+          if (key === 'fa') s += `<rect x="${BX}" y="${yy}" width="${f2(w)}" height="${BH}" class="fi"></rect>`;
+          else if (key === 'pvr') s += `<rect x="${BX}" y="${yy}" width="${f2(w)}" height="${BH}" class="fsoft"></rect><rect x="${BX}" y="${yy}" width="${f2(w)}" height="${BH}" class="sta"></rect>`;
+          else s += `<rect x="${BX}" y="${yy}" width="${f2(w)}" height="${BH}" style="fill:url(#hatch)" class="st2"></rect>`;
+          if (e > .95) s += T(BX + w + 6, yy + 10, v.toFixed(1) + '%', key === 'pvr' ? 'acc' : (key === 'fa' ? 'ink' : ''));
+        });
+      } else {
+        [['dp', r.dp], ['dr', r.dr]].forEach(([key, v], j) => {
+          const yy = y + 6 + j * (BH + 6);
+          const x0 = Math.min(ZERO, ZERO + v * PP * e), w = Math.abs(v * PP * e);
+          if (key === 'dp') s += `<rect x="${f2(x0)}" y="${yy}" width="${f2(w)}" height="${BH}" class="fsoft"></rect><rect x="${f2(x0)}" y="${yy}" width="${f2(w)}" height="${BH}" class="sta"></rect>`;
+          else s += `<rect x="${f2(x0)}" y="${yy}" width="${f2(w)}" height="${BH}" style="fill:url(#hatch)" class="st2"></rect>`;
+          if (e > .95) { const lx = v < 0 ? x0 - 6 : x0 + w + 6; s += T(lx, yy + 10, (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1), (v < 0 ? 'end ' : '') + (key === 'dp' ? 'acc' : '')); }
+        });
+      }
+      s += `<rect x="32" y="${y - 8}" width="1040" height="${DY - 8}" fill="transparent" class="hit" data-r="${k}"></rect>`;
+    });
+    dyn.innerHTML = s;
+    if (sel >= 0) {
+      const r = ROWS[sel], name = (r.a + ' ' + r.b).toLowerCase();
+      readout.textContent = mode === 0
+        ? `${name} · FA ${r.fa}% · PVR ${r.pvr == null ? 'n/r' : r.pvr + '%'} · RCR ${r.rcr == null ? 'n/r' : r.rcr + '%'}`
+        : `${name} · navigation ${r.dp > 0 ? '+' : '−'}${Math.abs(r.dp)} pp · tool use ${r.dr > 0 ? '+' : '−'}${Math.abs(r.dr)} pp`;
+    } else readout.textContent = mode === 0 ? 'best FA 36.6% · navigation below tool use in 3 of 4 setups with both scores' : 'navigation falls 14–18 pp on DAGs; tool use moves −2 to +7 pp';
+  }
+  const sim = { step: dt => { if (p < 1) p += dt * 2; }, render };
+  const btns = [0, 1].map(k => document.getElementById('btnM' + k));
+  btns.forEach((b, k) => b.addEventListener('click', () => {
+    mode = k; p = Kit.reduced() ? 1 : 0; btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k))); drawStatic(mode); render();
+  }));
+  dyn.addEventListener('pointerdown', ev => { const h = ev.target.closest('[data-r]'); if (!h) return; sel = sel === +h.dataset.r ? -1 : +h.dataset.r; render(); });
+  drawStatic(0);
+  Kit.runLoop(sim, document.getElementById('fig'), { presim: 1 });
+})();
+</script>
+</body>
+</html>

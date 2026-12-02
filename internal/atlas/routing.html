@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Routing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+  #fig .grab { cursor: ns-resize; touch-action: none; }
+  #fig .grab:focus { outline: none; }
+  #fig .grab:focus-visible + .grabRing { stroke: var(--accent); stroke-width: 1.2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Routing</h1>
+      <p class="lede">When should a small agent model call in a big one, and for how long?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">James Mooney</span><span class="s">Ph.D. student</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Routing emblem: a track of small steps with an accent bridge through a larger model over the place where the track drops away"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a cheap AI agent starts to go wrong halfway through a task, how do you know when to call in the expensive one, and for how long?</h2>
+    <p>A small, cheap model can do most of an AI agent's steps, but runs sometimes go wrong partway through. This project studies how to notice that early and let a larger model take over for a while.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="One agent run shown four ways: small model only, one big-model step, a three-step big-model span, and big model to the end. A detector score below sets when the hand-over starts; bars on the right add up all runs so far.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+          <g id="figHit"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Alarm earlier</button>
+        <button type="button" id="btnB">Alarm later</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Drag the alarm level in the bottom panel (or use the buttons). A lower alarm fires earlier: the big model rescues more failing runs but does more of the work. Watch which of the four ways turns an early alarm into a solved run.</span>
+      <span class="what">Each run is a small model doing a coding task in 12 steps. In some runs it goes wrong at one step (hatched), and from there it cannot recover alone. A cheap detector scores every step for signs of trouble; when the score crosses the alarm level, the big model takes over in one of three ways. One big step helps only if the alarm lands exactly on the step where the run goes wrong; a span only has to start before it. The bars on the right add up every run so far and are scored again each time you move the alarm. One rule here is a simplification: the big model saves a run only if it is acting at that step.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="h-src">
+    <h3 id="h-src">Sources</h3>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/routing.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, line, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'routing');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- layout ----
+  const N = 12;
+  const SX = k => 236 + (k - 1) * 44;              // x of step k (1..12)
+  const ROWS = [
+    { y: 134, name: 'SMALL MODEL ONLY', sub: 'NO HAND-OVER' },
+    { y: 194, name: 'ONE BIG STEP', sub: 'THEN BACK TO SMALL' },
+    { y: 254, name: 'BIG FOR 3 STEPS', sub: 'A SHORT SPAN' },
+    { y: 314, name: 'BIG TO THE END', sub: 'THE REST OF THE RUN' },
+  ];
+  const Y0 = 530, Y1 = 404;                        // detector chart: score 0 and score 1
+  const SY = s => Y0 - (Y0 - Y1) * s;
+  const TMIN = .2, TMAX = .9, TDEF = .6;
+  const STEP = .55, HOLD = 2.4;                    // seconds per step, pause at the end of a run
+  const RX1 = 820, RX2 = 952, RW = 108;            // right-panel bars
+
+  // ---- static layer ----
+  (function buildStatic() {
+    let s = '';
+    s += T(40, 48, 'THE SAME RUN, FOUR WAYS · WHO ACTS AT EACH STEP', 'ink big');
+    s += T(RX1, 48, 'ALL RUNS · WHAT EACH WAY BUYS', 'ink big');
+    s += `<path d="M796,34V540M20,366H1080" class="stf"></path>`;
+    s += T(40, 104, 'STEP');
+    for (let k = 1; k <= N; k++) s += T(SX(k), 104, String(k), 'mid');
+    ROWS.forEach(r => {
+      s += T(40, r.y - 2, r.name, 'ink');
+      s += T(40, r.y + 12, r.sub);
+      s += `<path d="M${SX(1) - 10},${r.y}H${SX(N) + 10}" class="stf" stroke-dasharray="1 5"></path>`;
+    });
+    s += T(RX1, 104, 'SOLVED'); s += T(RX2, 104, 'BIG-MODEL STEPS');
+    ROWS.forEach(r => {
+      s += `<path d="M${RX1},${r.y + 2}h${RW}v8h${-RW}Z" class="stf"></path>`;
+      s += `<path d="M${RX2},${r.y + 2}h${RW}v8h${-RW}Z" class="stf"></path>`;
+    });
+    // detector panel
+    s += T(40, 388, 'THE ALARM · A CHEAP DETECTOR SCORES EACH STEP FOR SIGNS OF TROUBLE', 'ink big');
+    s += `<path d="M${SX(1) - 14},${Y0}H${SX(N) + 14}" class="stf"></path>`;
+    s += T(SX(N) + 14, Y1 - 4, 'LIKELY FAILING ↑', 'end'); s += T(SX(N) + 14, Y0 + 14, 'CALM ↓', 'end');
+    // legend
+    s += T(RX1, 388, 'HOW TO READ IT', 'ink big');
+    const L = [412, 434, 456, 478, 500, 522], lx = RX1 + 14, tx = RX1 + 34;
+    s += `<circle cx="${lx}" cy="${L[0] - 4}" r="4" class="fp st"></circle>` + T(tx, L[0], 'SMALL-MODEL STEP');
+    s += `<circle cx="${lx}" cy="${L[1] - 4}" r="5.5" class="fa"></circle>` + T(tx, L[1], 'BIG-MODEL STEP');
+    s += `<path d="M${lx - 10},${L[2] - 8}L${lx + 10},${L[2]}" class="st2" stroke-dasharray="3 3"></path>` + T(tx, L[2], 'OFF TRACK, CANNOT RECOVER');
+    s += `<path d="M${lx - 8},${L[3] - 11}h16v12h-16Z" fill="url(#hatch)" opacity=".5"></path>` + T(tx, L[3], 'WHERE THE RUN GOES WRONG');
+    s += `<path d="M${lx},${L[4] - 12}V${L[4] + 2}" class="sta" stroke-dasharray="3 3"></path>` + T(tx, L[4], 'ALARM → BIG MODEL STARTS');
+    s += `<path d="M${lx - 8},${L[5] - 4}l4,4l8,-9" class="st"></path>` + T(tx, L[5], 'SOLVED   × FAILED');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- runs: deterministic, one per index ----
+  const cache = [];
+  function runOf(i) {
+    if (cache[i]) return cache[i];
+    const R = mulberry32(7000 + i * 131);
+    const lost = R() < .58 ? 3 + Math.floor(R() * 9) : null;      // step 3..11 where it goes wrong, or never
+    const shift = (R() - .55) * 2.6, slope = 1.2 + R() * .9;     // signs of trouble show early or late, sharp or slow
+    const bump = !lost && R() < .45 ? 2 + Math.floor(R() * 10) : null;
+    const score = [];
+    for (let k = 1; k <= N; k++) {
+      let v = .1 + .2 * R() + (R() - .5) * .14;
+      if (lost) v += .62 / (1 + Math.exp(-(k - (lost - 1.2 + shift)) * slope));
+      if (bump && k === bump) v += .3 + .2 * R();
+      score.push(Math.max(.03, Math.min(.97, v)));
+    }
+    return (cache[i] = { lost, score });
+  }
+  const alarmOf = (run, th) => { for (let k = 1; k <= N; k++) if (run.score[k - 1] >= th) return k; return null; };
+  // policy p: 0 small only, 1 one big step, 2 big for 3 steps, 3 big to the end
+  const isBig = (p, k, d) => d != null && (p === 1 ? k === d : p === 2 ? k >= d && k <= d + 2 : p === 3 ? k >= d : false);
+  const bigSteps = (p, d) => d == null ? 0 : [0, 1, Math.min(3, N + 1 - d), N + 1 - d][p];
+  const solved = (p, run, d) => !run.lost || isBig(p, run.lost, d);
+
+  // ---- simulation ----
+  let S, theta = TDEF;
+  const reset = () => { S = { run: 0, t: 0 }; };
+  const step = dt => {
+    S.t += dt;
+    if (S.t >= N * STEP + HOLD) { S.run++; S.t = 0; }
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+
+  function render() {
+    const run = runOf(S.run), cur = Math.min(N, 1 + Math.floor(S.t / STEP)), done = S.t >= N * STEP;
+    const d = alarmOf(run, theta), dSeen = d != null && d <= cur;
+    let s = '';
+    s += T(40, 70, `RUN ${S.run + 1} · A SMALL MODEL WORKS A CODING TASK IN 12 STEPS`);
+
+    // where it goes wrong (shown once the run reaches it)
+    if (run.lost && run.lost <= cur) {
+      const x = SX(run.lost);
+      s += `<path d="M${x - 17},112h34v${Y0 - 112}h-34Z" fill="url(#hatch)" opacity=".32"></path>`;
+      const lab = 'RUN GOES WRONG HERE · THE ROUTER CANNOT SEE THIS';
+      s += run.lost >= 7 ? T(x + 17, 352, lab, 'end halo') : T(x - 17, 352, lab, 'halo');
+    }
+    // alarm cursor
+    if (dSeen) s += `<path d="M${SX(d)},112V${Y0}" class="sta" stroke-dasharray="3 4" opacity=".7"></path>`;
+
+    // four rows
+    ROWS.forEach((r, p) => {
+      let off = false, prev = null, nodes = '', segs = '';
+      for (let k = 1; k <= N; k++) {
+        if (k > cur) { nodes += `<circle cx="${SX(k)}" cy="${r.y}" r="1.6" class="fi2" opacity=".5"></circle>`; continue; }
+        const big = isBig(p, k, d);
+        if (run.lost && k === run.lost && !big) off = true;
+        const y = r.y + (off ? Math.min(22, 7 * (k - run.lost + 1)) : 0);
+        if (prev) {
+          const cls = big ? 'sta' : off ? 'st2' : 'st2';
+          segs += `<path d="${line(prev.x, prev.y, SX(k), y)}" class="${cls}"${off && !big ? ' stroke-dasharray="3 3"' : ''}></path>`;
+        }
+        nodes += big ? `<circle cx="${SX(k)}" cy="${f2(y)}" r="5.5" class="fa"></circle>`
+          : `<circle cx="${SX(k)}" cy="${f2(y)}" r="${off ? 3.4 : 4}" class="fp ${off ? 'st2' : 'st'}"></circle>`;
+        prev = { x: SX(k), y };
+      }
+      s += segs + nodes;
+      if (done) {
+        const ok = solved(p, run, d), x = 758, y = r.y;
+        s += ok ? `<path d="M${x - 7},${y}l5,5l10,-12" class="st" stroke-width="1.6"></path>`
+          : `<path d="M${x - 6},${y - 6}l12,12M${x + 6},${y - 6}l-12,12" class="st2" stroke-width="1.4"></path>`;
+      }
+    });
+
+    // tally over finished runs, scored at the current alarm level
+    const n = S.run + (done ? 1 : 0);
+    ROWS.forEach((r, p) => {
+      let ok = 0, big = 0;
+      for (let i = 0; i < n; i++) { const ru = runOf(i), di = alarmOf(ru, theta); if (solved(p, ru, di)) ok++; big += bigSteps(p, di); }
+      const fs = n ? ok / n : 0, fb = n ? big / (n * N) : 0;
+      s += T(RX1, r.y - 4, n ? `${ok} / ${n}` : '–', 'ink');
+      s += T(RX2, r.y - 4, n ? `${Math.round(fb * 100)}%` : '–', p === 0 ? '' : 'ink');
+      if (fs > 0) s += `<path d="M${RX1},${r.y + 2}h${f2(RW * fs)}v8h${f2(-RW * fs)}Z" class="fi"></path>`;
+      if (fb > 0) s += `<path d="M${RX2},${r.y + 2}h${f2(RW * fb)}v8h${f2(-RW * fb)}Z" class="fi2"></path>`;
+    });
+
+    // detector trace
+    let pts = '';
+    for (let k = 1; k <= cur; k++) pts += `${k > 1 ? 'L' : 'M'}${SX(k)},${f2(SY(run.score[k - 1]))}`;
+    s += `<path d="${pts}" class="st"></path>`;
+    for (let k = 1; k <= cur; k++) {
+      const hit = dSeen && k === d;
+      s += `<circle cx="${SX(k)}" cy="${f2(SY(run.score[k - 1]))}" r="${hit ? 5 : 2.6}" class="${hit ? 'fa' : 'fi'}"></circle>`;
+    }
+    if (dSeen) s += T(SX(d) + 9, SY(run.score[d - 1]) - 8, 'ALARM', 'acc halo');
+    // threshold line and handle
+    const ty = SY(theta);
+    s += `<path d="M${SX(1) - 14},${f2(ty)}H${SX(N) + 14}" class="sta" stroke-width="1.2"></path>`;
+    s += `<path d="M206,${f2(ty - 9)}l-6,-6l-6,6M206,${f2(ty + 9)}l-6,6l-6,-6" class="sta" stroke-width="1.2"></path>`;
+    s += `<circle cx="200" cy="${f2(ty)}" r="5" class="fsoft sta"></circle>`;
+    s += T(186, ty + 4, `ALARM LEVEL ${theta.toFixed(2)}`, 'acc end');
+    s += T(186, ty + 18, 'DRAG', 'end');
+    if (done && d == null) s += T(SX(N) + 14, ty - 8, 'NO ALARM THIS RUN', 'acc end halo');
+    dyn.innerHTML = s;
+
+    readout.textContent = `run ${S.run + 1} · step ${cur} of ${N} · alarm level ${theta.toFixed(2)} · ${n} run${n === 1 ? '' : 's'} added up`;
+    hit.setAttribute('aria-valuenow', theta.toFixed(2));
+  }
+
+  // ---- interaction: drag the alarm level (persistent hit layer, not redrawn) ----
+  const hitLayer = document.getElementById('figHit');
+  hitLayer.innerHTML = `<rect class="grab" x="60" y="396" width="${SX(N) + 30 - 60}" height="${Y0 + 14 - 396}" fill="transparent" tabindex="0" role="slider" aria-label="Alarm level" aria-valuemin="${TMIN}" aria-valuemax="${TMAX}" aria-valuenow="${TDEF}"></rect>`;
+  const hit = hitLayer.querySelector('rect');
+  const fig = document.getElementById('fig');
+  const setTheta = v => { theta = Math.round(Math.max(TMIN, Math.min(TMAX, v)) * 100) / 100; render(); };
+  const fromEvent = e => {
+    const pt = fig.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(fig.getScreenCTM().inverse());
+    setTheta((Y0 - p.y) / (Y0 - Y1));
+  };
+  let dragging = false;
+  hit.addEventListener('pointerdown', e => { dragging = true; hit.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); });
+  hit.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
+  const stop = () => { dragging = false; };
+  hit.addEventListener('pointerup', stop); hit.addEventListener('pointercancel', stop);
+  hit.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setTheta(theta + .05); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setTheta(theta - .05); e.preventDefault(); }
+  });
+  document.getElementById('btnA').addEventListener('click', () => setTheta(theta - .05));
+  document.getElementById('btnB').addEventListener('click', () => setTheta(theta + .05));
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(N * STEP + HOLD); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); theta = TDEF; loop.warm(4); render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, fig, { presim: 43.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

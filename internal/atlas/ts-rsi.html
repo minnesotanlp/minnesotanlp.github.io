@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time-series RSI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Time-series RSI</h1>
+      <p class="lede">Can a model that chooses among forecasts learn to choose better?</p>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Time-series RSI emblem: a series fans out into several forecasts, and one forecast is picked for each segment of the future"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When several forecasts of the same series disagree, can an AI learn which one to trust, and keep getting better as the real values arrive?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/ts-rsi.js"></script>
+<script>
+(() => {
+  'use strict';
+  Kit.bigStone(document.getElementById('bigstone'), 'ts-rsi');
+})();
+</script>
+</body>
+</html>

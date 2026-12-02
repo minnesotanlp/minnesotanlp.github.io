@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab Avatars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+  .controls label { display: inline-flex; align-items: center; gap: 8px; font: 500 11.5px/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+  .controls input[type="range"] { accent-color: var(--accent); width: 160px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Lab Avatars</h1>
+      <p class="lede">How much of a researcher an AI clone actually captures.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Su Yeon Han</span></div>
+        <div><span class="label">Status</span><span class="v">Exploratory</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Lab Avatars emblem: an abstract figure and its dashed copy, joined by a six-rung ladder; the lower rungs, where the copy still matches, are in accent"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI clone of a researcher talks like them, how much of the person has it actually captured?</h2>
+    <p>Earlier work built AI agents from interviews with 1,052 people; the agents answered a social survey 85% as well as the people matched their own answers two weeks later (Park et al., 2024). Survey answers are shallow, though. The question here is whether a clone built from an interview also carries a researcher's approach, taste in problems and reasons, and whether clones of people who work closely together stay as different from each other as the people are.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow2">
+    <p class="label" id="figLabel2">Do clones of near neighbours stay different?</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 400" role="img" aria-label="Ten people of one lab as dots in a made-up answer space, each with a hollow marker for their clone. As the clones are pulled toward the lab's typical answer, they bunch together; the dispersion ratio falls below 1 and labmates name the right person less often from a clone's answer.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <label for="pull2">Pull toward the typical answer <input type="range" id="pull2" min="0" max="0.9" step="0.05" value="0.45"></label>
+        <button type="button" id="btnReset2">Clear selection</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow2">Drag the slider to pull every clone toward the lab's typical answer. Click a person to see the names a judge would choose from.</span>
+      <span class="what">Each dot stands for one person's answers, squeezed onto two made-up axes; people in one lab sit close together. The hollow diamond is their clone. Dispersion D compares how far apart the clones are with how far apart the people are, so 1 means the clones keep the lab's variety. The judging numbers use a simple stand-in for a labmate: shown an answer, they pick, among the owner and four close colleagues, the person whose answers it is nearest to. ID h is that accuracy for a person's own retest answer, ID c for their clone's, and P = ID c / ID h.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Park et al., "Generative agent simulations of 1,000 people", <a href="https://arxiv.org/abs/2411.10109">arXiv 2411.10109</a>. <span class="k">related public work cited above</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/lab-avatars.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'lab-avatars');
+
+  // ================= figure 2: do clones of near neighbours stay different? =================
+  (() => {
+    const N = 10, CX = 330, CY = 214, R = mulberry32(19);
+    const people = Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2 + R() * .5, r = 60 + R() * 120; return { x: CX + Math.cos(a) * r * 1.35, y: CY + Math.sin(a) * r * .72 }; });
+    const jit = people.map(() => ({ cx: (R() - .5) * 26, cy: (R() - .5) * 18, rx: (R() - .5) * 30, ry: (R() - .5) * 20 }));
+    const typical = { x: people.reduce((s, p) => s + p.x, 0) / N, y: people.reduce((s, p) => s + p.y, 0) / N };
+    let s = T(40, 30, 'ANSWER SPACE · ONE DOT PER PERSON, TWO MADE-UP AXES', 'ink big');
+    s += `<rect x="40" y="48" width="580" height="330" class="stf"></rect>`;
+    s += `<path d="M660,24V380" class="stf"></path>`;
+    s += T(690, 30, 'DISPERSION D · CLONES\' SPREAD ÷ PEOPLE\'S', 'ink big');
+    s += T(690, 180, 'WHOSE ANSWER? · PICK 1 OF 5 NAMES', 'ink big');
+    document.getElementById('figStatic2').innerHTML = s;
+
+    const slider = document.getElementById('pull2');
+    let sel = null;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const spread = pts => { let t = 0, n = 0; for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { t += dist(pts[i], pts[j]); n++; } return t / n; };
+    const render = () => {
+      const pull = +slider.value;
+      const clones = people.map((p, i) => ({ x: p.x + pull * (typical.x - p.x) + jit[i].cx, y: p.y + pull * (typical.y - p.y) + jit[i].cy }));
+      const retest = people.map((p, i) => ({ x: p.x + jit[i].rx, y: p.y + jit[i].ry }));
+      // candidate names: the owner and their four nearest colleagues; the stand-in judge picks by distance (soft)
+      const cands = people.map((p, i) => [i].concat(people.map((q, j) => [j, dist(p, q)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 4).map(a => a[0])));
+      const pCorrect = (ans, i) => { const w = cands[i].map(j => Math.exp(-(dist(ans, people[j]) ** 2) / 1800)); return w[0] / w.reduce((a, b) => a + b, 0); };
+      const IDh = people.reduce((s, _, i) => s + pCorrect(retest[i], i), 0) / N, IDc = people.reduce((s, _, i) => s + pCorrect(clones[i], i), 0) / N;
+      const D = spread(clones) / spread(people);
+      let d = `<path d="M${f2(typical.x - 7)},${f2(typical.y)}h14M${f2(typical.x)},${f2(typical.y - 7)}v14" class="st2"></path>` + T(typical.x + 10, typical.y + 16, 'LAB TYPICAL');
+      people.forEach((p, i) => {
+        const c = clones[i], on = sel === i, near = sel != null && cands[sel].includes(i) && !on;
+        d += `<path d="M${f2(p.x)},${f2(p.y)}L${f2(c.x)},${f2(c.y)}" class="${on ? 'sta' : 'stf'}"></path>`;
+        if (near) d += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="11" class="st2" stroke-dasharray="2 3"></circle>`;
+        d += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="5.5" class="${on ? 'fa' : 'fi'}"></circle>` + T(p.x + 9, p.y - 7, `P${i + 1}`, on ? 'acc halo' : 'halo');
+        d += `<path d="M${f2(c.x)},${f2(c.y - 6)}l6,6l-6,6l-6,-6z" class="${on ? 'fsoft' : 'fp'}" stroke="var(--accent)" stroke-width="${on ? 1.6 : 1.1}"></path>`;
+        d += `<circle data-hit="${i}" class="hit" cx="${f2(p.x)}" cy="${f2(p.y)}" r="14" fill="transparent"></circle>`;
+      });
+      d += `<circle cx="60" cy="362" r="4.5" class="fi"></circle>` + T(70, 366, 'PERSON') + `<path d="M140,356l6,6l-6,6l-6,-6z" class="fp" stroke="var(--accent)" stroke-width="1.1"></path>` + T(152, 366, 'THEIR CLONE', 'acc');
+      if (sel != null) d += T(250, 366, `P${sel + 1}: DASHED RINGS = THE 4 OTHER NAMES ON THE JUDGE'S LIST`, 'acc');
+      // D bar
+      const bx = 690, bw = 300, sc = v => bx + bw * v / 1.2;
+      d += `<rect x="${bx}" y="70" width="${f2(sc(D) - bx)}" height="14" class="fa"></rect>` + `<path d="M${f2(sc(1))},60v34" class="st" stroke-dasharray="3 3"></path>` + T(sc(1), 110, '1 = AS VARIED AS THE PEOPLE', 'mid');
+      d += T(sc(D) + 8, 82, `D = ${D.toFixed(2)}`, 'ink') + T(bx, 140, D < 1 ? 'BELOW 1: THE CLONES HAVE BUNCHED TOGETHER' : 'AT 1: THE CLONES KEEP THE LAB\'S VARIETY');
+      // judging bars
+      const jb = v => bw * v;
+      [['ID h · FROM THE PERSON\'S RETEST', IDh, 'fi'], ['ID c · FROM THE CLONE\'S ANSWER', IDc, 'fa']].forEach(([n, v, cl], j) => {
+        const y = 206 + j * 46;
+        d += T(bx, y, n) + `<rect x="${bx}" y="${y + 8}" width="${f2(jb(v))}" height="12" class="${cl}"></rect>` + T(bx + jb(v) + 8, y + 19, `${Math.round(v * 100)}%`, 'ink');
+      });
+      d += `<path d="M${f2(bx + jb(.2))},210v20M${f2(bx + jb(.2))},256v20" class="st2" stroke-dasharray="2 3"></path>` + T(bx + jb(.2) + 4, 292, 'CHANCE 20%');
+      d += T(bx, 322, `P = ID c ÷ ID h = ${(IDc / IDh).toFixed(2)}`, 'acc') + T(bx, 340, 'BELOW 1: SOME OF THE PERSON IS LOST IN THE CLONE');
+      document.getElementById('figDyn2').innerHTML = d;
+      document.getElementById('readout2').textContent = `pull ${pull.toFixed(2)} · D ${D.toFixed(2)} · P ${(IDc / IDh).toFixed(2)}`;
+    };
+    slider.addEventListener('input', render);
+    document.getElementById('figDyn2').addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; sel = +h.dataset.hit === sel ? null : +h.dataset.hit; render(); });
+    document.getElementById('btnReset2').addEventListener('click', () => { sel = null; render(); });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

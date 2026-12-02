@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Co-Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Co-Science</h1>
+      <p class="lede">A study of how researchers who work across fields use chat AI and Deep Research, and what such tools should do for them.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shirley Anugrah Hayati</span><span class="s">first author</span></div>
+        <div><span class="label">Team</span><span class="v">Moyan Zhou, Patricia Anugrah Setiani, Ruizi Wang, Joseph Chee Chang (Ai2)</span><span class="s">advisor: Dongyeop Kang</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint on arXiv, Sep 2026</span></div>
+        <div><span class="label">Started</span><span class="v">February 2025</span></div>
+        <div><span class="label">Links</span><span class="v">Paper: "Orchestrating GenAI for Interdisciplinary Research" · <a href="user-aware-ai.html">User-Aware AI</a> · <a href="kolab.html">Kolab</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Co-Science emblem: a solid circle for the researcher's home field, a dashed circle for a less familiar field, a wide fan of search into it, and an accent arrow for the bridge the researcher builds"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When a researcher steps into a field they do not know, what do they hand to AI, and what can they still check?</h2>
+    <p>Work across fields asks people to be credible where they have little training: a chemist reading cell biology, a sociologist using language models. Tools like Deep Research are sold as research assistants that fill exactly that gap. Co-Science followed 15 researchers who work across fields while they used two tools on their own projects: ordinary chat (standard ChatGPT) and Deep Research. The question was how they split the work between the two, and where it broke down.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <p class="label">What researchers typed · real counts from the paper</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 540" role="img" aria-label="A two-sided bar chart drawn to scale. For each of 20 kinds of prompt, the share of all prompt codes in Deep Research sessions is drawn to the left and the share in standard chat sessions to the right. Deep Research leans toward asking for explanations, exploration, stating one's background, scoping and comparing; standard chat leans toward technical questions, follow-ups, giving information and negative feedback.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA" aria-pressed="false">Sort by which tool it leans to</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Switch the sort to line the prompt kinds up from "mostly Deep Research" to "mostly chat". Click a row for the exact counts.</span>
+      <span class="what">Every prompt the participants wrote was coded with one or more of 20 labels in five groups. Bars show each label's share of all codes in that tool: 170 codes in Deep Research sessions on the left, 508 in standard chat on the right. Rows in the accent colour make up a larger share of Deep Research use than of chat use. Deep Research got broad requests: explain this, explore this area, here is my background and scope. Chat got the back-and-forth: technical questions, follow-ups, pasted material and "that is wrong". Both tools saw little knowledge synthesis, the step that joins two fields.</span>
+      <span class="note">Data: Hayati et al., "Orchestrating GenAI for Interdisciplinary Research", Table 8 (arXiv preprint, Sep 2026).</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label">How the study worked</p>
+    <h3 id="how">Two weeks of real use, then an interview</h3>
+    <div class="steps">
+      <div><p class="label">1 · Recruit</p><p>15 PhD students and postdocs whose work spans two fields, for example nutrition science, engineering, education and sociology. Each named a primary field and a secondary one.</p></div>
+      <div><p class="label">2 · Use</p><p>For one to two weeks they used standard chat and Deep Research on their own research, and kept a tracking document per goal: what they wanted, and what they knew before and after. This gave 411 prompt–response pairs (27% with Deep Research) and 69 tracked goals.</p></div>
+      <div><p class="label">3 · Interview</p><p>A one-hour interview walked through one or two goals with each tool. Two interviewers coded the transcripts into themes and checked them against the logs.</p></div>
+      <div><p class="label">4 · Label</p><p>Each goal got a type (finding papers, programming, writing …) and each prompt got labels like the ones in the figure. Two annotators agreed on 95% of labels for four participants' conversations.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="found">
+    <p class="label">What it found</p>
+    <h3 id="found">AI helps most where people can check it least</h3>
+    <div class="status">
+      <div><span class="k">80% vs 27%</span><span class="d">of participants rated their own knowledge high (8 or more of 10) in their primary field vs their secondary field. AI was most valued in the secondary field, where they could least verify it. The paper calls this the <b>expertise paradox</b>.</span><span class="w">paper, §3 and §5.1</span></div>
+      <div><span class="k">Breadth</span><span class="d">Deep Research was used for technical information and finding papers. Programming, writing and idea generation went to chat, where people could steer turn by turn.</span><span class="w">paper, §4.2.2 (69 goals)</span></div>
+      <div><span class="k">0 of 3</span><span class="d">goals about genuinely new work (new molecules, new proofs) were rated successful with either tool. There was nothing in the literature to retrieve.</span><span class="w">paper, §4.2.1</span></div>
+      <div><span class="k">6</span><span class="d">kinds of challenge drive people to AI, from 43 interview statements: finding knowledge, joining two fields, method, framing, collaboration and novelty.</span><span class="w">paper, Table 3</span></div>
+    </div>
+    <p>From this the paper proposes four design changes for research assistants: help people verify claims by relating an unfamiliar method to one from their own field; offer a separate synthesis mode that joins material the researcher has already gathered; shape the output to each field's own formats; and help people phrase questions in the language of a field they do not know.</p>
+  </section>
+
+  <section class="col" aria-labelledby="stand">
+    <p class="label">Where it stands</p>
+    <h3 id="stand">Posted as a preprint</h3>
+    <p>The paper is organized in three steps: the challenges of cross-field work, which tool gets which goal, and how a conversation unfolds turn by turn. It was posted to arXiv in September 2026.</p>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label">Still open</p>
+    <h3 id="open">Three questions</h3>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Small numbers. Several goal-and-tool pairs have only a handful of goals, and success was rated by the participants themselves. The paper treats outcome differences as descriptive.</p></div>
+      <div><span class="n">II.</span><p>Do the four design ideas work? None has been built and tested yet.</p></div>
+      <div><span class="n">III.</span><p>Desk and bench. Here researchers used AI at the desk. How AI fits work at the lab bench is a different question, closer to <a href="user-aware-ai.html">User-Aware AI</a>.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label">Words used here</p>
+    <dl class="gloss" id="words">
+      <div><dt>DEEP RESEARCH</dt><dd>A mode of ChatGPT that searches and reads many sources for several minutes and returns a long report.</dd></div>
+      <div><dt>STANDARD CHAT</dt><dd>The usual turn-by-turn conversation with a chat assistant, where the user can steer each reply.</dd></div>
+      <div><dt>PRIMARY / SECONDARY FIELD</dt><dd>The field a researcher was trained in, and the less familiar field their project also needs.</dd></div>
+      <div><dt>ORCHESTRATION</dt><dd>How a person chooses and combines several AI tools for one piece of work.</dd></div>
+      <div><dt>THEMATIC ANALYSIS</dt><dd>Reading interview transcripts, tagging passages, and grouping the tags into themes.</dd></div>
+      <div><dt>PROMPT CODE</dt><dd>A label for what one prompt does, such as "ask for explanation". One prompt can carry several.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Hayati, Zhou, Setiani, Wang, Chang, Kang. "Orchestrating GenAI for Interdisciplinary Research" (abstract, method, findings, design implications, Table 8). <span class="k">arXiv preprint, Sep 2026</span></li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/co-science.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'co-science');
+
+  // Table 8: [label, group, Deep Research count, standard chat count]; totals 170 and 508
+  const ROWS = [
+    ['Declare background of research need', 'GROUNDING', 11, 16],
+    ['Provide information', 'GROUNDING', 8, 67],
+    ['Ask for definition', 'INFORMATION SEEKING', 2, 13],
+    ['Ask for explanation', 'INFORMATION SEEKING', 21, 45],
+    ['Exploration', 'INFORMATION SEEKING', 17, 18],
+    ['Brainstorming', 'INFORMATION SEEKING', 2, 11],
+    ['Ask for examples', 'INFORMATION SEEKING', 4, 11],
+    ['Technical question', 'INFORMATION SEEKING', 15, 82],
+    ['Modify prompt', 'ITERATIVE REFINEMENT', 8, 27],
+    ['Follow-up question', 'ITERATIVE REFINEMENT', 3, 54],
+    ['Request clarification', 'ITERATIVE REFINEMENT', 0, 23],
+    ['Positive feedback', 'ITERATIVE REFINEMENT', 4, 4],
+    ['Negative feedback', 'ITERATIVE REFINEMENT', 1, 46],
+    ['Seeking validation', 'KNOWLEDGE SYNTHESIS', 1, 9],
+    ['Ask to analyze or process data', 'KNOWLEDGE SYNTHESIS', 7, 9],
+    ['Ask to summarize', 'KNOWLEDGE SYNTHESIS', 2, 8],
+    ['Ask to compare', 'KNOWLEDGE SYNTHESIS', 6, 1],
+    ['Provide scope', 'OTHER', 9, 6],
+    ['Acknowledgment', 'OTHER', 0, 25],
+    ['Others', 'OTHER', 1, 12],
+  ].map(([n, g, dr, sc], i) => ({ n, g, dr, sc, i, pd: dr / 170 * 100, ps: sc / 508 * 100 }));
+  const L = 420, R = 690, K = 16, Y0 = 92, RH = 20.5;
+
+  let st = T(L, 34, '← SHARE OF DEEP RESEARCH PROMPT CODES (170)', 'ink big end') + T(R, 34, 'SHARE OF STANDARD CHAT PROMPT CODES (508) →', 'ink big');
+  for (let p = 0; p <= 15; p += 5) {
+    st += `<path d="M${f2(L - p * K)},62V${f2(Y0 + 20 * RH - 6)}" class="stf" ${p ? 'stroke-dasharray="2 4"' : ''}></path>` + T(L - p * K, 58, `${p}%`, 'mid');
+    st += `<path d="M${f2(R + p * K)},62V${f2(Y0 + 20 * RH - 6)}" class="stf" ${p ? 'stroke-dasharray="2 4"' : ''}></path>` + T(R + p * K, 58, `${p}%`, 'mid');
+  }
+  document.getElementById('figStatic').innerHTML = st;
+
+  let byLean = false, pick = 1;
+  const dyn = document.getElementById('figDyn'), ro = document.getElementById('readout'), btn = document.getElementById('btnA');
+  const render = () => {
+    const rows = byLean ? [...ROWS].sort((a, b) => (b.pd - b.ps) - (a.pd - a.ps)) : ROWS;
+    let h = '', lastG = '';
+    rows.forEach((r, j) => {
+      const y = Y0 + j * RH, lean = r.pd > r.ps, on = pick === r.i;
+      if (!byLean && r.g !== lastG) {
+        if (j) h += `<path d="M40,${f2(y - 4)}H1060" class="stf"></path>`;
+        h += T(40, y + 9, r.g, 'ink');
+        lastG = r.g;
+      }
+      h += `<g data-hit="${r.i}" class="hit"><rect x="30" y="${f2(y - 3)}" width="1040" height="${RH}" fill="var(--paper)" opacity="0"></rect>`;
+      if (on) h += `<rect x="${L + 4}" y="${f2(y - 3)}" width="${R - L - 8}" height="${RH - 1}" class="fsoft"></rect>`;
+      h += `<rect x="${f2(L - r.pd * K)}" y="${f2(y)}" width="${f2(r.pd * K)}" height="12" class="${lean ? 'fa' : 'fi2'}" opacity="${lean ? .9 : .55}"></rect>`;
+      h += `<rect x="${R}" y="${f2(y)}" width="${f2(r.ps * K)}" height="12" class="fi2" opacity=".55"></rect>`;
+      h += T(L - r.pd * K - 6, y + 10, `${r.pd.toFixed(1)}%`, `end ${lean ? 'acc' : ''}`);
+      h += T(R + r.ps * K + 6, y + 10, `${r.ps.toFixed(1)}%`, '');
+      h += `<text x="${(L + R) / 2}" y="${f2(y + 10)}" class="t mid ${lean ? 'acc' : 'ink'}" style="letter-spacing:.02em">${Kit.esc(r.n)}</text>`;
+      h += `</g>`;
+    });
+    h += T(40, Y0 + 20 * RH + 16, 'ACCENT = LARGER SHARE IN DEEP RESEARCH THAN IN CHAT · ONE PROMPT CAN CARRY SEVERAL CODES', '');
+    dyn.innerHTML = h;
+    const r = ROWS[pick];
+    ro.textContent = `${r.n}: Deep Research ${r.dr} of 170 (${r.pd.toFixed(1)}%) · chat ${r.sc} of 508 (${r.ps.toFixed(1)}%)`;
+  };
+  btn.addEventListener('click', () => { byLean = !byLean; btn.setAttribute('aria-pressed', String(byLean)); btn.textContent = byLean ? 'Sort by group' : 'Sort by which tool it leans to'; render(); });
+  dyn.addEventListener('pointerdown', e => { const g = e.target.closest('[data-hit]'); if (!g) return; pick = +g.dataset.hit; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

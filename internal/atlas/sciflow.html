@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SciFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>SciFlow</h1>
+      <p class="lede">A record of how research really unfolds, over 6 to 12 months, across every tool a researcher uses.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Khanh Chi Le (Chi)</span><span class="s">PhD student · study coordinator</span></div>
+        <div><span class="label">Team</span><span class="v">Luan Chau, Gulshoda Inomjonova, Dongyeop Kang</span><span class="s">cognitive science · annotation tooling · PI</span></div>
+        <div><span class="label">Status</span><span class="v">Recruiting participants</span><span class="s">research preview</span></div>
+        <div><span class="label">Builds on</span><span class="v">ScholaWrite</span><span class="s">ACL 2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/sciflow">sciflow</a> · <a href="https://github.com/minnesotanlp/scholawrite">scholawrite</a> · <a href="https://minnesotanlp.github.io/sciflow/">Study site</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="SciFlow emblem: a winding path with a dropped plan, ending in a page"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">A paper shows where the research ended up. How would an AI ever learn how it got there?</h2>
+    <p>Language models learn science from finished papers. A paper is tidy: problem, method, result. The months behind it are not. Plans fail, an advisor's one message changes the aim, a reviewer forces a test nobody wanted to run. None of that reaches print, so no model learns from it. SciFlow records that missing part, with the researcher's consent, so future AI assistants can support how research is really done.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 580" role="img" aria-label="One made-up six-month engineering project in two views. Left: six recorded streams on one timeline and the winding path the work took. Right: the finished paper. Choosing a sentence in the paper traces it back to the recorded moments and the researcher's own reason.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Ask why: next sentence</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a numbered sentence in the paper, or press "Ask why". The record lights up the moments that led to that sentence and shows the researcher's own reason. The paper alone gives none of it. "Start again" replays the six months.</span>
+      <span class="what">This is a made-up mechanical engineering project, adapted from the synthetic example on the SciFlow study site. Top left: six streams that SciFlowApp records, on one timeline. Grey ticks are ongoing activity, and the small icons are key moments. Bottom left: the path the work actually took, with a dropped plan and three turning points, under it the straight line that the paper tells. Right: the finished paper. Each of its sentences has a history that only the record keeps.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How SciFlow works</p>
+    <div class="steps">
+      <div><h3>1. The researcher chooses what to share</h3><p>In a one-hour onboarding, each participant picks the exact folders, channels, repositories, writing projects and screens the study may see. Nothing else is collected. Any stream can be paused, excluded or deleted later.</p></div>
+      <div><h3>2. SciFlowApp records in the background</h3><p>A desktop app made by the team records the screen and collects activity from the tools the participant approves, such as Google Drive, Slack, GitHub, Overleaf and an AI assistant like Claude Code. The participant can see all of it in one place.</p></div>
+      <div><h3>3. Streams are lined up and labelled</h3><p>All streams are placed on one timeline. Stretches of work are labelled by intent, for example reading sources, forming a hypothesis or checking a result. Experts label a sample, and an automatic annotator labels the rest.</p></div>
+      <div><h3>4. The researcher explains the why</h3><p>In reflection interviews, the team goes through the record with the participant. Their reasons for each turn are kept next to the data. Participants can also get a monthly report on their own workflow.</p></div>
+    </div>
+  </section>
+
+  <figure aria-labelledby="fig2How">
+    <p class="label">From raw streams to labelled intent</p>
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig2" viewBox="0 0 1100 345" role="img" aria-label="Raw activity from six streams passes an anonymising step and lands on one timeline. Experts label a sample of stretches by intent, and an automatic annotator labels the stretches around them.">
+          <defs></defs>
+          <g id="figStatic2"></g>
+          <g id="figDyn2"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA2">Code the next sample stretch</button>
+        <button type="button" id="btnFast2" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset2">Start again</button>
+        <span class="readout" id="readout2" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="fig2How">Click any dashed box in the top row to code that stretch yourself, or press "Code the next sample stretch". The automatic annotator then labels the stretches on each side of it. The line through the labels shows the order in which the work moved between intents.</span>
+      <span class="what">On the left, cards from six streams arrive as recorded. Each carries text, and some of it names people or holds AI prompts. The anonymising step hides that part (hatched) before anything is stored. On the right, the stretches of one work session wait unlabelled. Experts code a sample of them with one of six intents. The annotator learns from that sample and labels the rest. Once labelled, the session reads as a zigzag between intents, with returns to reading and testing.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label" id="hard">Why it is hard</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><h3>It is a person's whole working life</h3><p>Participants rightly ask who can see raw data, and whether linked sources (for example, chat messages plus AI conversations) could identify them even after names are removed. Consent, access limits and release rules have to answer that before any data moves.</p></div>
+      <div><span class="n">II.</span><h3>It takes months per project</h3><p>One project runs 6 to 12 months, and a participant's PI has to agree before they can join.</p></div>
+      <div><span class="n">III.</span><h3>Every tool is different</h3><p>Each tool needs its own tracker, and not every tool allows one, so some streams need another route. Each operating system needs its own version of the app.</p></div>
+      <div><span class="n">IV.</span><h3>Raw streams do not say why</h3><p>Screens and commits show what happened. The reason behind a turn needs labelling and the researcher's own account, which is slow to collect.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="stands">
+    <p class="label" id="stands">Where it stands</p>
+    <div class="status">
+      <div><span class="k">Open</span><span class="d">The study invites researchers in any field where most of the work happens on a laptop, for one project of 6 to 12 months. Participants choose co-authorship or monthly pay.</span><span class="w"><a href="https://minnesotanlp.github.io/sciflow/">SciFlow study site</a></span></div>
+    </div>
+    <p>The study builds on <strong>ScholaWrite</strong> (ACL 2026), the lab's dataset of keystroke-level scholarly writing: nearly 62,000 LaTeX edits from five computer science preprints over four months. SciFlow widens the lens from writing to the whole research process, across tools and fields.</p>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label" id="open">Still open</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>What can be released to other researchers without letting linked records re-identify a participant? The site promises gated, consent-based access. The exact form of a release (redacted logs, derived features or aggregates) is not settled.</p></div>
+      <div><span class="n">II.</span><p>Can the "why" be recovered at scale from the streams, or will it always need an interview?</p></div>
+      <div><span class="n">III.</span><p>Does process data make AI help better? Can an assistant that has seen how research really unfolds support a researcher at the right moment?</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>Longitudinal</dt><dd>Followed over a long time, here one project from first idea to publication.</dd></div>
+      <div><dt>Stream</dt><dd>One source of recorded activity, such as screen, Slack or GitHub.</dd></div>
+      <div><dt>Keystroke logging</dt><dd>Recording each key press with its time, so edits can be replayed.</dd></div>
+      <div><dt>Reflection interview</dt><dd>A talk in which the researcher reviews their own record and explains their choices.</dd></div>
+      <div><dt>Re-identification</dt><dd>Working out who someone is from data that had names removed, often by linking it with other data.</dd></div>
+      <div><dt>Intent code</dt><dd>A label for what a stretch of work tries to do, for example forage (search and read) or verify (test and check).</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://minnesotanlp.github.io/sciflow/">SciFlow study site</a> <span class="k">public page · goals, tools, steps, FAQ, team, synthetic worked example</span></li>
+      <li>ScholaWrite: a dataset of end-to-end scholarly writing <span class="k">paper · ACL 2026</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/sciflow.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, qpath, qpt } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'sciflow');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- geometry ----
+  const X0 = 150, X1 = 720, DAYS = 212;
+  const X = d => X0 + (d - 1) / (DAYS - 1) * (X1 - X0);
+  const MSTART = [1, 32, 60, 91, 121, 152, 182];
+  const MNAME = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL'];
+  const fmtDay = d => { d = Math.max(1, Math.min(DAYS - 1, Math.floor(d))); let m = 0; while (m < 6 && d >= MSTART[m + 1]) m++; return `${MNAME[m]} ${String(d - MSTART[m] + 1).padStart(2, '0')}`; };
+  const LANES = ['SCREEN', 'DRIVE NOTES', 'SLACK', 'GITHUB', 'AI SESSIONS', 'OVERLEAF'];
+  const SHORT = ['SCREEN', 'DRIVE', 'SLACK', 'GITHUB', 'AI', 'OVERLEAF'];
+  const LY = i => 100 + i * 30;
+
+  // key moments of the made-up project (adapted from the synthetic example on the SciFlow site)
+  const EV = [
+    [12, 1, 'THE PROBLEM: BLURRY FOOTAGE'], [20, 0, 'READING PAPERS'], [23, 2, 'PLAN AGREED WITH ADVISOR'],
+    [28, 4, 'SIMULATION SWEEP'], [29, 3, 'SIMULATION CODE'], [43, 1, 'TEST 164 HZ, SIM SAID 236'],
+    [48, 2, 'ADVISOR: MEASURE THE PLASTIC'], [49, 0, 'COMPARING TEST AND SIM'], [51, 1, 'REWROTE THE TEST PLAN'],
+    [62, 2, 'CO-AUTHOR: TEST BOTH WAYS'], [69, 4, 'ANALYZED PULL-TEST DATA'], [70, 3, 'ANALYSIS CODE'],
+    [76, 0, 'RE-RAN THE SIMULATION'], [78, 2, 'SIM MATCHES, NEW AIM'], [83, 4, 'CHECKED ALL THREE DESIGNS'],
+    [84, 3, 'SAVED UPDATED RESULTS'], [103, 5, 'DRAFTED METHOD + RESULTS'], [117, 5, 'CHANGED THE TITLE'],
+    [125, 2, 'CO-AUTHOR FEEDBACK'], [128, 1, 'SUBMITTED'], [177, 1, 'REVIEWER COMMENTS'],
+    [181, 4, 'PLANNED THE SMALLEST TEST'], [182, 5, 'ADDED SECOND MATERIAL'], [191, 2, 'REVISION SUBMITTED'],
+  ].map(([d, lane, label]) => ({ d, lane, label, x: X(d), y: LY(lane) }));
+
+  // sentences in the paper, and what lies behind each one
+  const CLAIMS = [
+    { y: 110, at: 117, txt: 'SIMULATING 3D-PRINTED LATTICES', title: true, chain: [8, 13, 17], tp: 1,
+      alone: 'GIVES THE NEW TITLE. THE OLD AIM IS GONE.',
+      why: 'Changing the title felt like admitting the original idea had failed. But this is the result people will actually use.' },
+    { y: 204, at: 103, txt: 'MEASURE THE PRINTED PLASTIC FIRST', chain: [5, 6, 8, 16], tp: 0,
+      alone: 'STATES THE STEP. NOT THE WEEK LOST TO IT.',
+      why: 'I spent a week sure I had a coding error. It never occurred to me that the material itself was the problem.' },
+    { y: 266, at: 103, txt: 'SIMULATION MATCHES THE TEST', chain: [12, 14, 15, 16], tp: 1,
+      alone: 'SHOWS THE MATCH. NOT THE 30% MISS BEFORE IT.',
+      why: 'Measuring the material cost three extra weeks. But without it, every design would be built on a wrong number.' },
+    { y: 334, at: 182, txt: 'ALSO HOLDS FOR A SECOND MATERIAL', chain: [20, 21, 22], tp: 2,
+      alone: 'LISTS THE TEST. NOT WHO ASKED FOR IT.',
+      why: "The reviewer pushed me to test something I'd been avoiding. It made the paper much stronger." },
+  ];
+  const MK = 789; // claim marker x
+
+  // the path as it happened, and its turning points
+  const PATH = [[12, 400], [48, 400], [53, 470], [75, 470], [80, 440], [176, 440], [179, 462], [185, 462], [188, 440], [191, 440]];
+  const TP = [{ d: 48, y: 400 }, { d: 80, y: 440 }, { d: 177, y: 440 }];
+
+  const wrap = (s, n) => { const out = []; let cur = ''; for (const w of s.split(' ')) { if ((cur + ' ' + w).trim().length > n) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } if (cur) out.push(cur); return out; };
+  const squig = (x, y, w, amp = 1.6) => { let s = `M${f2(x)},${f2(y)}`; for (let u = 4; u <= w; u += 4) s += `L${f2(x + u)},${f2(y + Math.sin(u * .55 + x) * amp)}`; return s; };
+
+  // ---- background activity ticks (seeded) ----
+  const TICKS = [];
+  (() => {
+    const R = mulberry32(2706);
+    const dens = [34, 18, 26, 14, 22, 12];
+    dens.forEach((n, lane) => { for (let k = 0; k < n; k++) { const lo = lane === 5 ? 98 : 6; const d = lo + R() * (194 - lo); if (EV.some(e => e.lane === lane && Math.abs(e.x - X(d)) < 9)) continue; TICKS.push({ d, lane, h: 3 + R() * 4 }); } });
+  })();
+
+  // ---- static layer ----
+  (function buildStatic() {
+    let s = '';
+    s += T(40, 64, 'THE RECORD · SIX STREAMS ON ONE TIMELINE', 'ink big');
+    s += T(776, 64, 'THE PAPER · WHAT GETS PUBLISHED', 'ink big');
+    s += T(40, 352, 'THE PATH · AS IT HAPPENED, AND AS THE PAPER TELLS IT', 'ink big');
+    s += `<path d="M756,48V566M20,326H740" class="stf"></path>`;
+    LANES.forEach((n, i) => { s += T(40, LY(i) + 4, n); s += `<path d="M${X0},${LY(i)}H${X1}" class="stf" stroke-dasharray="1 4"></path>`; });
+    s += `<path d="M${X0},268H${X1}" class="stf"></path>`;
+    MSTART.forEach((d, m) => { const x = X(d); s += `<path d="M${f2(x)},264V272" class="stf"></path>` + T(x + 3, 284, MNAME[m]); });
+    s += T(40, 404, 'AS IT HAPPENED');
+    s += T(40, 514, 'AS THE PAPER');
+    s += T(40, 527, 'TELLS IT');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- glyphs ----
+  function glyph(lane, x, y, cls) {
+    x = f2(x); y = f2(y);
+    const P = [
+      `M${x - 7},${y - 6}h14v9h-14Z M${x - 3},${y + 6}h6`,
+      `M${x - 5},${y - 7}h7l3,3v11h-10Z M${x + 2},${y - 7}v3h3`,
+      `M${x - 7},${y - 6}h14v9h-8l-4,4v-4h-2Z`,
+      `M${x - 8},${y}h5 M${x + 3},${y}h5 M${x - 3},${y}a3,3 0 1,0 6,0a3,3 0 1,0 -6,0`,
+      `M${x - 7},${y - 6}h14v12h-14Z M${x - 4},${y - 3}l3,3l-3,3 M${x + 1},${y + 3}h3`,
+      `M${x - 5},${y - 7}h10v14h-10Z M${x - 3},${y - 3}h6 M${x - 3},${y}h6 M${x - 3},${y + 3}h4`,
+    ][lane];
+    return `<path d="${P}" class="${cls}"></path>`;
+  }
+  const pathTo = day => {
+    const pts = [];
+    for (let i = 0; i < PATH.length; i++) {
+      const [d, y] = PATH[i];
+      if (d <= day) { pts.push([X(d), y]); continue; }
+      if (i > 0) { const [d0, y0] = PATH[i - 1]; const u = (day - d0) / (d - d0); pts.push([X(d0 + (d - d0) * u), y0 + (y - y0) * u]); }
+      break;
+    }
+    return pts.length > 1 ? Kit.poly(pts) : '';
+  };
+
+  // ---- simulation ----
+  const REPLAY = 16, DPS = (DAYS - 1) / REPLAY, AUTO = 5.5, TRACE_STEP = .38, TRACE_DUR = .75;
+  let S;
+  const reset = () => { S = { t: 0, day: 1, sel: -1, t0: 0, nextAuto: 0, manualUntil: 0, autoK: 0 }; };
+  const avail = k => S.day >= CLAIMS[k].at;
+  const select = (k, manual) => {
+    if (!avail(k)) return false;
+    S.sel = k; S.t0 = S.t;
+    if (manual) S.manualUntil = S.t + 12;
+    S.nextAuto = Math.max(S.t + AUTO, S.manualUntil);
+    return true;
+  };
+  const step = dt => {
+    S.t += dt;
+    S.day = Math.min(DAYS - 1, 1 + S.t * DPS);
+    if (S.day >= DAYS - 1 && S.t >= S.nextAuto && S.t >= REPLAY + .4) {
+      if (S.sel < 0) S.autoK = 0; else S.autoK = (S.sel + 1) % CLAIMS.length;
+      select(S.autoK, false);
+    }
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    const day = S.day, replaying = day < DAYS - 1;
+    const C = S.sel >= 0 ? CLAIMS[S.sel] : null, tt = S.t - S.t0;
+    const litAt = i => C ? C.chain.indexOf(i) : -1;
+    const lit = i => { const j = litAt(i); return j >= 0 && tt >= j * TRACE_STEP + TRACE_DUR; };
+    let s = '';
+
+    // record: activity ticks, then key moments
+    for (const k of TICKS) if (k.d <= day) { const x = X(k.d), y = LY(k.lane); s += `<path d="M${f2(x)},${f2(y - k.h)}V${f2(y + k.h)}" class="st2" opacity=".45"></path>`; }
+    EV.forEach((e, i) => {
+      if (e.d > day) return;
+      const on = lit(i);
+      s += `<circle cx="${f2(e.x)}" cy="${e.y}" r="${on ? 11 : 9}" class="${on ? 'fsoft' : 'fp'}"></circle>`;
+      s += glyph(e.lane, e.x, e.y, on ? 'sta' : 'st');
+    });
+    if (replaying) { const x = X(day); s += `<path d="M${f2(x)},88V540" class="stf"></path>` + T(x, 84, fmtDay(day), 'ink mid halo'); }
+
+    // path: the plan, the way it went, the way the paper tells it
+    if (day < 48) {
+      const x = X(Math.max(day, 12));
+      s += `<path d="M${f2(x)},400H${f2(X(150))}" class="st2" stroke-dasharray="3 4" opacity=".7"></path>` + T(X(150) + 10, 404, 'PLAN: A BETTER DAMPER');
+    } else {
+      const xe = X(118);
+      s += `<path d="M${f2(X(48))},400H${f2(xe)}" class="st2" stroke-dasharray="3 4" opacity=".7"></path>`;
+      s += `<path d="M${f2(xe - 5)},395l10,10M${f2(xe - 5)},405l10,-10" class="st"></path>` + T(xe + 12, 404, 'PLAN: A BETTER DAMPER · DROPPED');
+    }
+    s += `<circle cx="${f2(X(12))}" cy="400" r="3" class="fi"></circle>` + T(X0, 386, 'BLURRY CAMERA');
+    const pd = pathTo(day); if (pd) s += `<path d="${pd}" class="st" stroke-width="1.6"></path>`;
+    if (day >= 48) s += T(X(48) + 10, 386, 'TEST MISSES SIM BY 30%');
+    if (day >= 60) s += T(X(53), 490, 'MEASURING THE PLASTIC');
+    if (day >= 80) s += T(X(80) + 12, 430, 'THE FIX BECOMES THE FINDING');
+    if (day >= 177) s += T(720, 482, 'REVIEWER ASKS FOR MORE', 'end');
+    if (day >= 191) s += `<path d="M${f2(X(191) - 4)},432h8v16h-8Z" class="st"></path>` + T(X(191) + 10, 444, 'PAPER');
+    TP.forEach((p, i) => {
+      if (day < p.d) return;
+      const on = C && C.tp === i && tt >= C.chain.length * TRACE_STEP;
+      s += `<circle cx="${f2(X(p.d))}" cy="${p.y}" r="8" class="${on ? 'fa' : 'fp'}"></circle><circle cx="${f2(X(p.d))}" cy="${p.y}" r="8" class="${on ? 'sta' : 'st'}"></circle>`;
+      s += `<text x="${f2(X(p.d))}" y="${p.y + 3.5}" class="t mid" style="fill:${on ? 'var(--paper)' : 'var(--ink)'}">${i + 1}</text>`;
+    });
+    if (day >= 103) {
+      s += `<path d="M${f2(X(12))},510H${f2(X(191))}" class="st2" stroke-dasharray="5 4"></path>`;
+      s += `<path d="${Kit.arrow(X(191) - 20, 510, X(191), 510, 7)}" class="st2"></path><circle cx="${f2(X(12))}" cy="510" r="3" class="fi2"></circle>`;
+      s += T(X(12), 527, 'PROBLEM → METHOD → RESULT');
+    }
+
+    // the paper
+    const written = day >= 103;
+    s += `<rect x="800" y="84" width="260" height="264" fill="var(--paper)" class="${written ? 'st' : 'stf'}"${written ? '' : ' stroke-dasharray="4 4"'}></rect>`;
+    if (!written) {
+      s += T(930, 210, 'NOT WRITTEN YET', 'mid');
+      s += T(930, 226, 'DRAFTING STARTS IN APRIL', 'mid');
+    } else {
+      s += `<path d="${squig(812, 127, 90, 1.2)}" class="st2" opacity=".6"></path>`;
+      s += `<path d="${squig(812, 145, 236)}${squig(812, 155, 236)}${squig(812, 165, 150)}" class="st2" opacity=".75"></path>`;
+      s += T(812, 186, 'METHOD');
+      s += `<path d="${squig(812, 218, 236)}${squig(812, 228, 180)}" class="st2" opacity=".75"></path>`;
+      s += T(812, 250, 'RESULTS');
+      s += `<rect x="812" y="278" width="72" height="40" class="st2" fill="none"></rect><path d="M822,318v-24M830,318v-30M846,318v-16M854,318v-22M870,318v-28" class="st2" stroke-width="2.4"></path>`;
+      s += `<path d="${squig(896, 286, 152)}${squig(896, 298, 152)}${squig(896, 310, 110)}" class="st2" opacity=".75"></path>`;
+      if (day < 117) s += T(812, 110, 'A LATTICE DAMPER FOR DRONES', 'ink big');
+      if (day < 182) s += `<path d="${squig(812, 334, 200)}" class="st2" opacity=".75"></path>`;
+      CLAIMS.forEach((c, k) => {
+        if (!avail(k)) return;
+        const on = S.sel === k;
+        s += `<g class="hit" data-hit="${k}"><rect x="${MK - 9}" y="${c.y - 14}" width="${1060 - MK + 8}" height="20" fill="${on ? 'var(--accent-soft)' : 'transparent'}"></rect>`;
+        s += `<circle cx="${MK}" cy="${c.y - 4}" r="7" class="${on ? 'fa' : 'fp'}"></circle><circle cx="${MK}" cy="${c.y - 4}" r="7" class="${on ? 'sta' : 'st'}"></circle>`;
+        s += `<text x="${MK}" y="${c.y - 0.5}" class="t mid" style="fill:${on ? 'var(--paper)' : 'var(--ink)'}">${k + 1}</text>`;
+        s += T(812, c.y, c.txt, (on ? 'acc' : 'ink') + (c.title ? ' big' : '')) + `</g>`;
+      });
+    }
+
+    // trace: from the chosen sentence back into the record
+    if (C) {
+      C.chain.forEach((i, j) => {
+        const e = EV[i], u = Math.max(0, Math.min(1, (tt - j * TRACE_STEP) / TRACE_DUR));
+        if (u <= 0) return;
+        const P = [[MK - 8, C.y - 4], [(MK + e.x) / 2, Math.min(C.y, e.y) - 46], [e.x + 8, e.y - 6]];
+        s += `<path d="${qpath(P)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${f2(1 - u)}" class="sta" stroke-width="1" opacity=".6"></path>`;
+        if (u < 1) { const [x, y] = qpt(P, u); s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="3.4" class="fa"></circle>`; }
+      });
+    }
+
+    // ask-why panel
+    let y = 376;
+    if (!C) {
+      s += T(776, y, 'ASK WHY', 'ink big');
+      s += T(776, y + 20, written ? 'CLICK A NUMBERED SENTENCE' : 'WAITING FOR THE PAPER');
+      s += T(776, y + 34, written ? 'IN THE PAPER ABOVE' : 'TO BE WRITTEN');
+    } else {
+      const streams = new Set(C.chain.map(i => EV[i].lane)).size;
+      s += T(776, y, `ASK WHY · SENTENCE ${S.sel + 1} OF ${CLAIMS.length}`, 'ink big');
+      s += T(776, y + 20, 'THE PAPER ALONE');
+      s += T(776, y + 34, C.alone, 'ink');
+      s += T(776, y + 58, `THE RECORD · ${C.chain.length} MOMENTS, ${streams} STREAMS`);
+      C.chain.forEach((i, j) => {
+        if (!lit(i)) return;
+        const e = EV[i];
+        s += T(776, y + 72 + j * 14, `${fmtDay(e.d)} · ${SHORT[e.lane]} · ${e.label}`, 'acc');
+      });
+      if (tt >= C.chain.length * TRACE_STEP + TRACE_DUR) {
+        const y2 = y + 72 + 4 * 14 + 8;
+        s += T(776, y2, 'THE RESEARCHER, IN THE INTERVIEW');
+        wrap('"' + C.why + '"', 44).forEach((ln, k) => { s += T(776, y2 + 15 + k * 13, ln, 'ink'); });
+      }
+    }
+    dyn.innerHTML = s;
+
+    if (replaying) readout.textContent = `Replaying · ${fmtDay(day)} · ${EV.filter(e => e.d <= day).length} key moments recorded`;
+    else if (C) readout.textContent = `Sentence ${S.sel + 1}: paper alone gives no reason · record links ${C.chain.length} moments`;
+    else readout.textContent = 'Six months recorded';
+  }
+
+  // ---- controls ----
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); if (loop.still) loop.warm(40); render(); });
+  document.getElementById('btnA').addEventListener('click', () => {
+    const n = CLAIMS.length;
+    for (let k = 1; k <= n; k++) { const j = ((S.sel < 0 ? -1 : S.sel) + k) % n; if (select(j, true)) { if (loop.still) loop.warm(3); render(); return; } }
+    readout.textContent = 'No sentence is written yet. Fast-forward to April.';
+  });
+  dyn.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-hit]'); if (!h) return;
+    if (select(+h.dataset.hit, true)) { if (loop.still) loop.warm(3); render(); }
+  });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 18.4, speed: () => speed });
+})();
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  const svg = document.getElementById('fig2');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  const LANES = ['SCREEN', 'DRIVE', 'SLACK', 'GITHUB', 'AI SESSIONS', 'OVERLEAF'];
+  const LY = i => 90 + i * 36;
+  const GX = 352, FUN = [428, 80];
+  const INT = ['FORAGE', 'SCHEMATIZE', 'HYPOTHESIZE', 'EXPERIMENT', 'VERIFY', 'PRODUCE'];
+  const RY = k => 120 + k * 30, UY = 80;
+  const N = 24, SX0 = 440, SW = 520 / N, BW = 17;
+  const SX = i => SX0 + i * SW;
+  // the intent each stretch really had (made up): reading, framing, testing, looping back, then writing
+  const TRUE = [0, 0, 1, 2, 0, 3, 3, 4, 4, 0, 1, 2, 3, 3, 4, 5, 4, 3, 4, 5, 5, 1, 5, 5];
+  const SAMPLE = [2, 6, 11, 15, 19, 22];
+
+  (function buildStatic() {
+    let s = '';
+    s += T(40, 40, 'RAW STREAMS · AS RECORDED', 'ink big');
+    s += T(440, 40, 'ONE TIMELINE · EACH STRETCH LABELLED BY INTENT', 'ink big');
+    LANES.forEach((n, i) => { s += T(40, LY(i) + 4, n); s += `<path d="M122,${LY(i)}H${GX - 6}" class="stf" stroke-dasharray="1 4"></path>`; });
+    s += `<path d="M${GX - 3},64V286M${GX + 3},64V286" class="st"></path>`;
+    s += T(GX, 304, 'ANONYMISE', 'ink mid');
+    s += T(GX, 318, 'NAMES, PROMPT TEXT', 'mid');
+    s += `<path d="${Kit.arrow(FUN[0] - 16, FUN[1], SX0 - 6, FUN[1], 6)}" class="st2"></path>`;
+    s += T(972, UY + 4, 'NOT YET LABELLED');
+    INT.forEach((n, k) => { s += T(972, RY(k) + 4, n, 'ink'); s += `<path d="M${SX0},${RY(k)}H958" class="stf" stroke-dasharray="1 4"></path>`; });
+    s += `<path d="M${SX0},292H958" class="stf"></path>` + T(SX0, 306, 'ONE WORK SESSION') + T(958, 306, 'TIME →', 'end');
+    s += `<rect x="440" y="320" width="12" height="12" class="fa"></rect>` + T(460, 330, 'EXPERT-CODED SAMPLE');
+    s += `<rect x="640" y="320" width="12" height="12" class="st" fill="var(--paper)"></rect>` + T(660, 330, 'AUTO-ANNOTATOR');
+    s += `<rect x="800" y="320" width="12" height="12" class="stf" stroke-dasharray="2 2" fill="none"></rect>` + T(820, 330, 'NOT YET LABELLED');
+    document.getElementById('figStatic2').innerHTML = s;
+  })();
+
+  let S, R;
+  const reset = () => {
+    R = mulberry32(422);
+    S = { t: 0, cards: [], next: [.1, .5, .9, .3, .7, 1.1], lab: Array(N).fill(null), queue: [], nextCode: 1.2, doneAt: -1 };
+  };
+  const code = (i, by) => {
+    if (S.lab[i]) return false;
+    S.lab[i] = { by: 'expert', at: S.t };
+    for (let d = 1; d <= 2; d++) for (const j of [i - d, i + d]) if (j >= 0 && j < N) S.queue.push({ j, at: S.t + .35 * d });
+    if (by === 'you') S.nextCode = Math.max(S.nextCode, S.t + 2.4);
+    return true;
+  };
+  const nextSample = () => SAMPLE.find(i => !S.lab[i]);
+  const step = dt => {
+    S.t += dt;
+    for (let l = 0; l < 6; l++) if (S.t >= S.next[l]) {
+      const last = S.cards.filter(c => c.lane === l).pop();
+      if (!last || last.x > 150) S.cards.push({ lane: l, x: 118, y: LY(l), secret: R() < .55 });
+      S.next[l] = S.t + .9 + R() * 1.6;
+    }
+    for (const c of S.cards) {
+      c.x += 42 * dt;
+      if (c.x > GX + 10) { const u = Math.min(1, (c.x - GX - 10) / (FUN[0] - GX - 10)); c.y = LY(c.lane) + (FUN[1] - LY(c.lane)) * u; }
+    }
+    S.cards = S.cards.filter(c => c.x < FUN[0]);
+    S.queue = S.queue.filter(q => { if (S.t < q.at) return true; if (!S.lab[q.j]) S.lab[q.j] = { by: 'auto', at: S.t }; return false; });
+    const all = S.lab.every(Boolean);
+    if (!all && S.t >= S.nextCode) { const i = nextSample(); if (i != null) code(i, 'auto'); S.nextCode = S.t + 1.5; }
+    if (all && S.doneAt < 0) S.doneAt = S.t;
+    if (all && S.t - S.doneAt > 9) { const keep = S.cards; reset(); S.cards = keep; }
+  };
+
+  const dyn = document.getElementById('figDyn2');
+  const readout = document.getElementById('readout2');
+  const render = () => {
+    let s = '';
+    for (const c of S.cards) {
+      const x = c.x, y = c.y, past = x > GX;
+      s += `<rect x="${f2(x - 12)}" y="${f2(y - 7)}" width="24" height="14" class="st2" fill="var(--paper)"></rect>`;
+      s += `<path d="M${f2(x - 1)},${f2(y)}h9" class="st2"></path>`;
+      if (c.secret) s += `<rect x="${f2(x - 10)}" y="${f2(y - 4)}" width="9" height="8" ${past ? 'fill="url(#hatch)" class="st" stroke-width=".8"' : 'class="fi"'}></rect>`;
+      else s += `<path d="M${f2(x - 9)},${f2(y)}h6" class="st2"></path>`;
+    }
+    // line through labelled stretches, in time order
+    let d = '';
+    for (let i = 0; i < N - 1; i++) if (S.lab[i] && S.lab[i + 1]) d += `M${f2(SX(i) + BW / 2)},${RY(TRUE[i])}L${f2(SX(i + 1) + BW / 2)},${RY(TRUE[i + 1])}`;
+    if (d) s += `<path d="${d}" class="st2" opacity=".7"></path>`;
+    for (let i = 0; i < N; i++) {
+      const L = S.lab[i], x = SX(i);
+      if (!L) { s += `<g class="hit" data-hit="${i}"><rect x="${f2(x - 2)}" y="${UY - 12}" width="${BW + 4}" height="24" fill="transparent"></rect><rect x="${f2(x)}" y="${UY - 8}" width="${BW}" height="16" class="st2" stroke-dasharray="2 2" fill="var(--paper)"></rect></g>`; continue; }
+      const y = RY(TRUE[i]), fresh = S.t - L.at < .5;
+      if (L.by === 'expert') s += `<rect x="${f2(x)}" y="${y - 8}" width="${BW}" height="16" class="fa"></rect>`;
+      else s += `<rect x="${f2(x)}" y="${y - 8}" width="${BW}" height="16" class="${fresh ? 'sta' : 'st'}" fill="${fresh ? 'var(--accent-soft)' : 'var(--paper)'}"></rect>`;
+    }
+    dyn.innerHTML = s;
+    const ex = S.lab.filter(l => l && l.by === 'expert').length, au = S.lab.filter(l => l && l.by === 'auto').length;
+    readout.textContent = `Experts coded ${ex} of ${N} · annotator labelled ${au} · ${N - ex - au} waiting`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast2');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset2').addEventListener('click', () => { reset(); loop.warm(loop.still ? 11 : 2); render(); });
+  document.getElementById('btnA2').addEventListener('click', () => {
+    const i = nextSample() ?? S.lab.findIndex(l => !l);
+    if (i == null || i < 0) { readout.textContent = 'Every stretch is labelled. Press "Start again".'; return; }
+    code(i, 'you'); if (loop.still) loop.warm(1.5); render();
+  });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; if (code(+h.dataset.hit, 'you')) { if (loop.still) loop.warm(1.5); render(); } });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 11, presimReduced: 11, speed: () => speed });
+})();
+</script>
+</body>
+</html>

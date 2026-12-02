@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skills from Agent Runs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>.phead .tag { align-self: flex-start; }</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Building agent systems</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Skills from Agent Runs</h1>
+      <p class="lede">Can a computer-use agent mine reusable skills from its own runs?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Shuyu Gan</span><span class="s">PhD student</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: two step-by-step runs; a short chunk that recurs is lifted out as a skill node, linked to a second skill"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Can an agent that uses a computer learn its own reusable skills just by looking back at the steps it took?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 400" role="img" aria-label="Three recorded runs of an agent, each a row of steps drawn as small symbols. A scanner moves along them and brackets short sequences of steps that recur across runs. Each recurring sequence becomes a skill node on the right; arrows link skills that often follow each other.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Next skill</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a skill node (or "Next skill") to light up every place it occurs in the runs.</span>
+      <span class="what">Each row is one recorded run, and each box one step; the symbol stands for the kind of action. As the scanner passes, short step sequences that recur across runs are bracketed and become skills. A skill node grows each time it is seen, and an arrow from one skill to another means the second often comes next. That linked structure is a skill graph. Steps that belong to no skill stay unbracketed.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <ol class="sources" id="src">
+      <li>Public sources will be added when the work is released.</li>
+    </ol>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/agent-skills.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, arrow } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'agent-skills');
+
+  // Steps by kind (0–5). Skills: A = 0,1,2 · B = 4,5 · C = 1,3. Runs are made up to show the idea.
+  const RUNS = [
+    [0, 1, 2, 1, 3, 4, 5, 2, 0, 1, 2],
+    [1, 3, 0, 1, 2, 4, 5, 4, 5, 2],
+    [4, 5, 0, 1, 2, 1, 3, 0, 1, 2, 3],
+  ];
+  const SKILLS = [
+    { name: 'A', seq: [0, 1, 2], x: 790, y: 120 }, { name: 'B', seq: [4, 5], x: 990, y: 150 }, { name: 'C', seq: [1, 3], x: 860, y: 268 },
+  ];
+  // occurrences, found left to right without overlap
+  const OCC = [];
+  RUNS.forEach((run, r) => { let i = 0; while (i < run.length) { const k = SKILLS.findIndex(S => S.seq.every((v, j) => run[i + j] === v)); if (k >= 0) { OCC.push({ r, i, n: SKILLS[k].seq.length, k }); i += SKILLS[k].seq.length; } else i++; } });
+  const EDGES = [];
+  RUNS.forEach((_, r) => { const o = OCC.filter(q => q.r === r); for (let j = 1; j < o.length; j++) if (o[j].i === o[j - 1].i + o[j - 1].n || o[j].i === o[j - 1].i + o[j - 1].n + 1) EDGES.push({ a: o[j - 1].k, b: o[j].k, at: o[j] }); });
+  const SX = i => 110 + i * 46, RY = r => 112 + r * 84, STEP = .42;
+  const startOf = r => RUNS.slice(0, r).reduce((s, x) => s + x.length, 0) * STEP;
+  const TOTAL = RUNS.reduce((s, x) => s + x.length, 0) * STEP;
+  const glyph = (kind, x, y) => {
+    switch (kind) {
+      case 0: return `<circle cx="${x}" cy="${y}" r="6" class="st"></circle>`;
+      case 1: return `<path d="M${x - 6},${y + 5}L${x},${y - 6}L${x + 6},${y + 5}Z" class="st"></path>`;
+      case 2: return `<path d="M${x - 6},${y}l4,5l8,-10" class="st"></path>`;
+      case 3: return `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" class="st"></rect>`;
+      case 4: return `<path d="M${x - 7},${y}H${x + 7}" class="st" stroke-width="2"></path>`;
+      default: return `<path d="M${x},${y - 7}L${x + 7},${y}L${x},${y + 7}L${x - 7},${y}Z" class="st"></path>`;
+    }
+  };
+  (function buildStatic() {
+    let s = T(40, 36, 'RECORDED RUNS · ONE BOX PER STEP', 'ink big') + T(720, 36, 'SKILL GRAPH · WHAT GETS EXTRACTED', 'ink big');
+    s += `<path d="M690,24V380" class="stf"></path>`;
+    RUNS.forEach((run, r) => {
+      s += T(40, RY(r) + 4, `RUN ${r + 1}`);
+      run.forEach((kind, i) => { s += `<rect x="${SX(i) - 17}" y="${RY(r) - 17}" width="34" height="34" fill="var(--paper)" class="stf"></rect>` + glyph(kind, SX(i), RY(r)); });
+    });
+    s += T(40, 370, 'SYMBOL = KIND OF ACTION (CLICK, TYPE, CONFIRM …)');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S;
+  const reset = () => { S = { t: 0, sel: null }; };
+  const step = dt => { S.t += dt; if (S.t > TOTAL + 4) S.t = 0; };
+  const endTime = q => startOf(q.r) + (q.i + q.n) * STEP;
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    let s = '';
+    const t = S.t, found = OCC.filter(q => endTime(q) <= t);
+    const last = found[found.length - 1];
+    const sel = S.sel != null ? S.sel : last ? last.k : null;
+    // scanner
+    for (let r = 0; r < RUNS.length; r++) { const st = startOf(r), en = st + RUNS[r].length * STEP; if (t >= st && t < en) { const x = SX(0) - 23 + (t - st) / STEP * 46; s += `<path d="M${f2(x)},${RY(r) - 30}V${RY(r) + 30}" class="sta" stroke-width="1" stroke-dasharray="2 3"></path>`; } }
+    // brackets on found occurrences
+    for (const q of found) {
+      const x0 = SX(q.i) - 19, x1 = SX(q.i + q.n - 1) + 19, y = RY(q.r) - 24, on = q.k === sel;
+      s += `<path d="M${x0},${y + 5}V${y}H${x1}V${y + 5}" class="${on ? 'sta' : 'st2'}" stroke-width="${on ? 1.6 : 1}"></path>`;
+      s += T((x0 + x1) / 2, y - 5, SKILLS[q.k].name, 'mid ' + (on ? 'acc' : ''));
+      if (on) s += `<rect x="${x0 + 1}" y="${RY(q.r) - 19}" width="${x1 - x0 - 2}" height="38" fill="none" class="sta" stroke-width="1.2"></rect>`;
+    }
+    // graph edges seen so far
+    const seen = EDGES.filter(e => endTime(e.at) <= t), counts = {};
+    for (const e of seen) { const key = e.a + '>' + e.b; counts[key] = (counts[key] || 0) + 1; }
+    for (const key in counts) {
+      const [a, b] = key.split('>').map(Number), A = SKILLS[a], B = SKILLS[b];
+      if (a === b) { s += `<path d="M${B.x + 18},${B.y - 14}C${B.x + 60},${B.y - 50} ${B.x + 60},${B.y + 30} ${B.x + 22},${B.y + 10}" class="st2"></path>`; continue; }
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), nx = -dy / L * 10, ny = dx / L * 10;
+      const r1 = 16 + 3 * found.filter(q => q.k === a).length, r2 = 16 + 3 * found.filter(q => q.k === b).length;
+      const x1 = A.x + dx / L * r1 + nx, y1 = A.y + dy / L * r1 + ny, x2 = B.x - dx / L * (r2 + 2) + nx, y2 = B.y - dy / L * (r2 + 2) + ny;
+      s += `<path d="${arrow(x1, y1, x2, y2, 7)}" class="st2" stroke-width="${f2(.8 + .5 * counts[key])}"></path>`;
+    }
+    SKILLS.forEach((K, k) => {
+      const n = found.filter(q => q.k === k).length; if (!n) return;
+      const r = 16 + 3 * n, on = k === sel;
+      s += `<circle cx="${K.x}" cy="${K.y}" r="${r}" fill="var(--paper)" class="${on ? 'sta' : 'st'}" stroke-width="${on ? 2 : 1.2}"></circle>`;
+      s += T(K.x, K.y + 4, K.name, 'mid big ' + (on ? 'acc' : 'ink'));
+      s += K.seq.map((g, j) => glyph(g, K.x - (K.seq.length - 1) * 9 + j * 18, K.y + r + 16)).join('').replace(/class="st"/g, 'class="st2"');
+      s += T(K.x, K.y + r + 40, `SEEN ${n}×`, 'mid' + (on ? ' acc' : ''));
+      s += `<circle cx="${K.x}" cy="${K.y}" r="${r + 6}" fill="transparent" class="hit" data-k="${k}"></circle>`;
+    });
+    if (Object.keys(counts).length) s += T(720, 370, 'ARROW = OFTEN COMES NEXT · THICKER = MORE OFTEN');
+    dyn.innerHTML = s;
+    readout.textContent = sel != null ? `skill ${SKILLS[sel].name}: ${SKILLS[sel].seq.length} steps, seen ${found.filter(q => q.k === sel).length} times so far` : 'scanning the runs…';
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(4); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(8); render(); });
+  document.getElementById('btnA').addEventListener('click', () => { const cur = S.sel != null ? S.sel : -1; S.sel = (cur + 1) % SKILLS.length; render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-k]'); if (!h) return; S.sel = S.sel === +h.dataset.k ? null : +h.dataset.k; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 8, presimReduced: TOTAL + 1, speed: () => speed });
+})();
+</script>
+</body>
+</html>

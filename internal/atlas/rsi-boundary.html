@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSI Boundary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>RSI Boundary</h1>
+      <p class="lede">Does self-improvement teach a model new problems, or only old ones?</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Ziyang Zhang</span></div>
+        <div><span class="label">Status</span><span class="v">In progress</span><span class="s">no public paper or code yet</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="RSI Boundary emblem: dots inside nested tiers of difficulty, and one problem pushed across the dashed boundary"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI system improves itself, does it learn to solve new problems, or only get more reliable at the ones it could already solve?</h2>
+    <p>One-try accuracy can rise while the set of problems a model can reach at all shrinks. Telling a real capability gain apart from <b>sharpening</b> needs pass@k at large k: the share of problems solved by at least one of k tries.</p>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Thirty-two problems are sampled until the first correct answer, before and after a self-improvement loop. Under sharpening, easy problems are solved sooner and hard ones drift out of reach, so the pass-at-k curves cross. Under a capability gain, the after curve is higher at every budget.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Show capability gain</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click the button to switch between the two outcomes, or click anywhere in either panel to set the sampling budget k. The filled dots move to where each problem is now first solved, and the right-hand curve is redrawn.</span>
+      <span class="what">Each row on the left is one problem. The hollow circle marks the try on which the starting model first answered it correctly; problems it never solved in 1,024 tries sit in the unobserved column. The filled dot is the same problem after a self-improvement loop. Under sharpening, easy problems are solved sooner but hard ones drift out of reach, so pass@1 rises, pass@1024 falls and the two curves cross. Under a capability gain the after curve lies above the before curve at every budget, and some problems the starting model never solved become solvable.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/rsi-boundary.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'rsi-boundary');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  // ---- illustrative problems: per-try success chance p, the same random draw before and after ----
+  const N = 32, R0r = mulberry32(7);
+  const P = Array.from({ length: N }, (_, i) => i >= 26 ? 0 : Math.pow(10, -0.12 - i * 0.135));
+  const U = P.map(() => 0.02 + 0.96 * R0r());
+  const first = (p, u) => p <= 0 ? Infinity : Math.max(1, Math.ceil(Math.log(u) / Math.log(1 - p)));
+  const OUT = {
+    sharp: P.map(p => p >= 0.025 ? Math.min(0.97, Math.pow(p, 0.3)) : p * 0.1),
+    cap: P.map((p, i) => p > 0 ? Math.min(0.95, Math.pow(p, 0.8) * 1.1) : (i === 26 || i === 29 ? 0.005 : 0)),
+  };
+  const B = P.map((p, i) => first(p, U[i]));
+  const A = { sharp: OUT.sharp.map((p, i) => first(p, U[i])), cap: OUT.cap.map((p, i) => first(p, U[i])) };
+  const order = B.map((b, i) => i).sort((a, b) => (B[a] - B[b]) || (P[b] - P[a]));
+
+  // ---- layout ----
+  const L0 = 70, L1 = 470, XN = 530, RY0 = 104, RDY = 10.6;
+  const R0 = 640, R1 = 1040, YT = 104, YB = 440;
+  const lx = lk => L0 + lk / 10 * (L1 - L0);
+  const X = f => (f > 1024 ? XN : lx(Math.log2(f)));
+  const rx = lk => R0 + lk / 10 * (R1 - R0);
+  const ry = s => YB - s * (YB - YT);
+  const share = (arr, lk) => arr.filter(f => f <= Math.pow(2, lk) + 1e-9).length / N;
+  const TICKS = [1, 4, 32, 128, 1024];
+
+  (function buildStatic() {
+    let s = '';
+    s += T(40, 34, 'THE SCREEN · 32 PROBLEMS, EACH SAMPLED UNTIL ITS FIRST CORRECT ANSWER', 'ink big');
+    s += T(R0 - 20, 34, 'PASS@K · SHARE OF THE 32 SOLVED WITHIN k TRIES', 'ink big');
+    s += `<path d="M590,24V540" class="stf"></path>`;
+    // tier bands
+    const bands = [[0, 5, 'ROUTINE', '1–32'], [5, 7, 'HARD', '33–128'], [7, 10, 'VERY HARD', '129–1024']];
+    for (const [a, b, n, r] of bands) {
+      s += T((lx(a) + lx(b)) / 2, 70, n, 'mid ink'); s += T((lx(a) + lx(b)) / 2, 84, r, 'mid');
+      if (a > 0) s += `<path d="M${f2(lx(a))},62V${RY0 + N * RDY}" class="stf" stroke-dasharray="3 4"></path>`;
+    }
+    s += `<path d="M${f2(lx(10))},62V${RY0 + N * RDY}" class="st2" stroke-dasharray="3 4"></path>`;
+    s += `<rect x="${XN - 28}" y="92" width="56" height="${N * RDY + 4}" fill="url(#hatch)" opacity=".22"></rect>`;
+    s += T(XN, 70, 'UNOBSERVED', 'mid ink'); s += T(XN, 84, 'NONE IN 1024', 'mid');
+    for (let r = 0; r < N; r++) s += `<path d="M${L0},${f2(RY0 + r * RDY)}H${XN + 22}" class="stf" opacity=".35"></path>`;
+    const ay = RY0 + N * RDY + 6;
+    s += `<path d="M${L0},${ay}H${L1}" class="st2"></path>`;
+    for (const k of TICKS) { const x = lx(Math.log2(k)); s += `<path d="M${f2(x)},${ay}v5" class="st2"></path>` + T(x, ay + 18, String(k), 'mid'); }
+    s += T(L0, ay + 36, 'TRIES UNTIL THE FIRST CORRECT ANSWER (LOG SCALE)');
+    // legend
+    s += `<circle cx="${L0 + 4}" cy="526" r="3.4" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.1"></circle>` + T(L0 + 14, 529, 'BEFORE THE LOOP');
+    s += `<circle cx="${L0 + 150}" cy="526" r="3.6" class="fa"></circle>` + T(L0 + 160, 529, 'AFTER THE LOOP');
+    // right axes
+    s += `<path d="M${R0},${YT}V${YB}H${R1}" class="st2"></path>`;
+    for (const v of [0.25, 0.5, 0.75, 1]) s += `<path d="M${R0},${f2(ry(v))}H${R1}" class="stf" stroke-dasharray="2 4"></path>`;
+    for (const v of [0, 0.5, 1]) s += T(R0 - 8, ry(v) + 3, `${v * 100}%`, 'end');
+    for (const k of TICKS) { const x = rx(Math.log2(k)); s += `<path d="M${f2(x)},${YB}v5" class="st2"></path>` + T(x, YB + 18, String(k), 'mid'); }
+    s += T(R0, YB + 36, 'SAMPLING BUDGET k (LOG SCALE)');
+    s += `<path d="M${R1 - 196},74h22" class="st"></path>` + T(R1 - 168, 77, 'BEFORE');
+    s += `<path d="M${R1 - 100},74h22" class="sta"></path>` + T(R1 - 72, 77, 'AFTER');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation ----
+  let S;
+  const CYC = 9, SWEEP = 7;
+  const reset = () => { S = { t: 0, cycle: 0, mode: 'cap', mix: 1, lk: 0, hold: 0, user: false }; };
+  const step = dt => {
+    S.mix = Math.min(1, S.mix + dt / 1.3);
+    if (S.hold > 0) { S.hold -= dt; return; }
+    S.t += dt;
+    const c = Math.floor(S.t / CYC);
+    if (c !== S.cycle) { S.cycle = c; if (!S.user) { S.mode = S.mode === 'sharp' ? 'cap' : 'sharp'; S.mix = 0; syncBtn(); } }
+    S.lk = Math.min(10, (S.t % CYC) / SWEEP * 10);
+  };
+  const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  const dyn = document.getElementById('figDyn');
+  const btnA = document.getElementById('btnA');
+  const syncBtn = () => { btnA.textContent = S.mode === 'sharp' ? 'Show capability gain' : 'Show sharpening'; };
+
+  const render = () => {
+    const e = ease(S.mix), Aa = A[S.mode], kNow = Math.pow(2, S.lk);
+    let s = '';
+    // hit areas
+    s += `<rect x="${L0 - 12}" y="92" width="${L1 - L0 + 24}" height="${N * RDY + 30}" fill="transparent" class="hit" data-hit="L"></rect>`;
+    s += `<rect x="${R0}" y="${YT - 8}" width="${R1 - R0}" height="${YB - YT + 30}" fill="transparent" class="hit" data-hit="R"></rect>`;
+    // rows
+    order.forEach((i, r) => {
+      const y = RY0 + r * RDY, xb = X(B[i]), xa = X(Aa[i]), x = xb + (xa - xb) * e;
+      const fNow = Math.pow(2, ((x >= XN - 1) ? 99 : (x - L0) / (L1 - L0) * 10));
+      const inB = fNow <= kNow + 1e-6;
+      if (Math.abs(x - xb) > 2) s += `<path d="M${f2(xb)},${f2(y)}H${f2(x)}" class="sta" stroke-width="1" opacity=".45"></path>`;
+      s += `<circle cx="${f2(xb)}" cy="${f2(y)}" r="3.2" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="1.1"></circle>`;
+      s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="3.5" class="fa" opacity="${inB ? 1 : .35}"></circle>`;
+    });
+    // budget cursor (left)
+    const cx = lx(S.lk);
+    s += `<path d="M${f2(cx)},94V${RY0 + N * RDY}" class="sta" stroke-dasharray="4 3"></path>`;
+    s += T(cx, RY0 + N * RDY + 66, `k = ${Math.round(kNow)}`, 'acc mid halo');
+    // curves (right)
+    const pts = (arr2, mixw) => { let d = ''; for (let j = 0; j <= 200; j++) { const lk = j / 20; const sb = share(B, lk); const v = arr2 ? sb + (share(arr2, lk) - sb) * mixw : sb; d += `${j ? 'L' : 'M'}${f2(rx(lk))},${f2(ry(v))}`; } return d; };
+    s += `<path d="${pts(null)}" class="st" stroke-width="1.5"></path>`;
+    s += `<path d="${pts(Aa, e)}" class="sta" stroke-width="2"></path>`;
+    const sb = share(B, S.lk), sa = sb + (share(Aa, S.lk) - sb) * e, kx = rx(S.lk);
+    s += `<path d="M${f2(kx)},${YT - 6}V${YB}" class="sta" stroke-dasharray="4 3" opacity=".7"></path>`;
+    s += `<circle cx="${f2(kx)}" cy="${f2(ry(sb))}" r="4" class="fi"></circle><circle cx="${f2(kx)}" cy="${f2(ry(sa))}" r="4.4" class="fa"></circle>`;
+    const right = kx > R1 - 90;
+    s += T(kx + (right ? -8 : 8), ry(sb) + (sb >= sa ? -8 : 14), `${Math.round(sb * 100)}%`, `ink halo ${right ? 'end' : ''}`);
+    s += T(kx + (right ? -8 : 8), ry(sa) + (sa > sb ? -8 : 14), `${Math.round(sa * 100)}%`, `acc halo ${right ? 'end' : ''}`);
+    // verdict line (final state numbers)
+    const p1b = B.filter(f => f <= 1).length, p1a = Aa.filter(f => f <= 1).length;
+    const pkb = B.filter(f => f <= 1024).length, pka = Aa.filter(f => f <= 1024).length;
+    const gained = B.filter((f, i) => f > 1024 && Aa[i] <= 1024).length, lost = B.filter((f, i) => f <= 1024 && Aa[i] > 1024).length;
+    if (S.mode === 'sharp') {
+      s += T(R0 - 20, 500, 'SHARPENING · THE CURVES CROSS', 'acc big');
+      s += T(R0 - 20, 518, `PASS@1 RISES ${p1b} → ${p1a} OF 32 · PASS@1024 FALLS ${pkb} → ${pka}`);
+      s += T(R0 - 20, 534, `${lost} PROBLEMS DRIFT OUT OF REACH · NONE NEWLY REACHED`);
+    } else {
+      s += T(R0 - 20, 500, 'CAPABILITY GAIN · AFTER IS ABOVE AT EVERY k', 'acc big');
+      s += T(R0 - 20, 518, `PASS@1 ${p1b} → ${p1a} OF 32 · PASS@1024 ${pkb} → ${pka}`);
+      s += T(R0 - 20, 534, `${gained} PROBLEMS THE START NEVER SOLVED ARE NOW SOLVED`);
+    }
+    dyn.innerHTML = s;
+    document.getElementById('readout').textContent =
+      `${S.mode === 'sharp' ? 'Sharpening' : 'Capability gain'} · k = ${Math.round(kNow)} · before ${Math.round(sb * 32)}/32 · after ${Math.round(sa * 32)}/32`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(12); syncBtn(); render(); });
+  btnA.addEventListener('click', () => { S.user = true; S.mode = S.mode === 'sharp' ? 'cap' : 'sharp'; S.mix = loop.still ? 1 : 0; syncBtn(); render(); });
+  dyn.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-hit]'); if (!h) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const lk = h.dataset.hit === 'L' ? (p.x - L0) / (L1 - L0) * 10 : (p.x - R0) / (R1 - R0) * 10;
+    S.lk = Math.max(0, Math.min(10, lk)); S.hold = 4; S.mix = 1; render();
+  });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 12, presimReduced: 12, speed: () => speed });
+  syncBtn(); render();
+})();
+</script>
+</body>
+</html>

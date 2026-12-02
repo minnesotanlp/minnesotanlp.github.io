@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Science or Slop?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>.figsec { display: flex; flex-direction: column; gap: 14px; } .t.huge { font: 400 34px var(--font-display); letter-spacing: 0; }</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI that does science</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Science or Slop?</h1>
+      <p class="lede">Six measures of "scientific slop" in AI-written papers, a benchmark of 390 matched paper pairs, and a public site that scores any paper from 0 to 100.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Yerim Oh</span><span class="s">first author, Seoul National University</span></div>
+        <div><span class="label">Team</span><span class="v">Young-Jun Lee, Jaewoo Ahn, Gunhee Kim, DK</span><span class="s">co-authors of the paper</span></div>
+        <div><span class="label">Status</span><span class="v">Preprint, arXiv 2610.00531</span><span class="s">Oct 2026</span></div>
+        <div><span class="label">Started</span><span class="v">Apr 2026</span></div>
+        <div><span class="label">Links</span><span class="v"><a href="https://arxiv.org/abs/2610.00531">Paper</a> · <a href="https://scislop.open-galapagos.com">Slop Index site</a></span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Science or Slop emblem: a paper whose sections are joined by a line of reasoning that breaks in the middle"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Every sentence in an AI-written paper can look fine. How do you tell when the reasoning that should hold the paper together is missing?</h2>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="One paper drawn as five sections. Six measures in turn light up what they read: references between sections, repeated material, claims without build-up, isolated citations, a crowded method figure, and a missing example. Their scores average into three planes and one index from 0 to 100.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Swap paper</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a measure on the right to see what it reads in the paper. Swap paper switches between a human-written and an AI-written paper on the same problem, and the index is computed again.</span>
+      <span class="what">A token-level detector, bottom left, reads one sentence at a time, and both papers look plausible to it. The six measures read the links between parts instead: does any other section refer to this figure, does this claim have context before it, is this citation related to other work, is there one concrete example behind the numbers. Each measure is the share of units that show the problem. The two measures in each plane are averaged, and the index is 100 times the mean of the three planes.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How Science or Slop? works</p>
+    <div class="steps">
+      <div><h3>Pair each AI paper with a human one</h3><p>SciSlopBench takes 390 papers written end to end by AI systems (FARS and Agents4Science 2025) and pairs each with a human-written paper on the same research problem and of the same contribution type. Every human paper was accepted at a top venue, so topic and polish cannot give the answer away.</p></div>
+      <div><h3>Measure six breakdowns on three planes</h3><p>Structure: cross-section references and macro redundancy. Argument: the argument graph of the introduction and citation isolation. Artifacts: figure exposition and the evidence gap. Four measures are rules; two need a model.</p></div>
+      <div><h3>Score any paper in public</h3><p>The Science Slop Index site takes a PDF, LaTeX source or arXiv link, runs the six measures, and shows the index with every finding marked on the page.</p></div>
+      <div><h3>Repair only what the records support</h3><p>SciSlopHarness guides a fixed LLM to revise the paper over several rounds. A review step keeps an edit only if it agrees with the original manuscript, the experiment records and the cited work, and reverts the rest.</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="hard">
+    <p class="label" id="hard">Why it is hard</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>The failure lives between parts. Paraphrasing removes token-level signals, but it does not restore a missing link between a claim and its evidence.</p></div>
+      <div><span class="n">II.</span><p>Scoring the measures invites gaming. Told to lower the slop score, a model can push a measure past the human level without fixing what the measure was meant to catch, so every repair has to be checked against the paper's own records.</p></div>
+      <div><span class="n">III.</span><p>Poor human writing shows some of the same patterns. A useful measure has to separate what is specific to AI from plain weak writing.</p></div>
+    </div>
+  </section>
+
+  <section class="figsec" aria-labelledby="l2">
+    <p class="label" id="l2">What the paper measured</p>
+    <figure aria-labelledby="figHow2">
+      <div class="fig-box">
+        <div class="fig-scroll">
+          <svg id="fig2" viewBox="0 0 1100 470" role="img" aria-label="Two charts from the paper. Detection: pairwise accuracy of SciSlop, its six measures, and baselines. Revision: distance from the human mean on each measure after three revision rounds for six revision methods.">
+            <defs></defs>
+            <g id="figStatic2"></g>
+            <g id="figDyn2"></g>
+          </svg>
+        </div>
+        <div class="controls">
+          <button type="button" id="btnDet2" aria-pressed="true">Detection</button>
+          <button type="button" id="btnRev2" aria-pressed="false">Revision</button>
+          <button type="button" id="btnNext2">Next method</button>
+          <span class="readout" id="readout2" aria-live="polite"></span>
+        </div>
+      </div>
+      <figcaption>
+        <span class="how" id="figHow2">Switch between Detection and Revision. In Revision, click a method in the legend, or press Next method, to trace it across the six measures.</span>
+        <span class="what">Detection: given a pair of papers, how often does each method pick the AI-written one? 0.5 is chance. The combined SciSlop score reaches 0.859, the best token-level detector (Binoculars) 0.687, and full-text AI reviewers at most 0.685. Revision: after three rounds of revision, how far is each method's average score from the human average? Zero is the human level. Slop-aware prompting overshoots below zero on three measures, which the authors read as gaming the score; SciSlopHarness ends closest to zero on all six.</span>
+        <span class="note">Data: Oh, Lee, Ahn, Kim and Kang, "Science or Slop?", arXiv 2610.00531, Tables 2, 3 and 12.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="col" aria-labelledby="stands">
+    <p class="label" id="stands">Where it stands</p>
+    <div class="status">
+      <div><span class="k">85.9%</span><span class="d">Pairwise accuracy at picking the AI paper on SciSlopBench, against 68.7% for Binoculars.</span><span class="w">Paper, Table 2 · arXiv 2610.00531, Oct 2026</span></div>
+      <div><span class="k">−63%</span><span class="d">SciSlopHarness cuts the remaining AI–human gap from 1.395 to 0.519 against the strongest revision baseline.</span><span class="w">Paper, Table 12</span></div>
+      <div><span class="k">Live</span><span class="d">The Slop Index site scores any paper and marks every finding on the page.</span><span class="w"><a href="https://scislop.open-galapagos.com">scislop.open-galapagos.com</a></span></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="open">
+    <p class="label" id="open">Still open</p>
+    <div class="grid2">
+      <div><span class="n">I.</span><p>Can new kinds of slop be found automatically, and checked quickly on new papers?</p></div>
+      <div><span class="n">II.</span><p>In find-fix-find loops, fixing one slop leaves others alive. Which kinds are hardest to fix, and why?</p></div>
+      <div><span class="n">III.</span><p>Where does a slop measure help most: filtering AI slop, helping readers see what is new, or making AI-assisted writing better?</p></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="words">
+    <p class="label" id="words">Words used here</p>
+    <dl class="gloss">
+      <div><dt>SCIENTIFIC SLOP</dt><dd>Recurring breakdowns in how a paper's reasoning connects across sections, claims, citations and evidence.</dd></div>
+      <div><dt>TOKEN-LEVEL DETECTOR</dt><dd>A detector, such as Binoculars, that judges text from word probabilities, one passage at a time.</dd></div>
+      <div><dt>PAIRWISE ACCURACY</dt><dd>Given one AI and one human paper, the share of pairs where the method rates the AI paper as more AI-like.</dd></div>
+      <div><dt>PLANE</dt><dd>One of three groups of measures: Structure, Argument, Artifacts.</dd></div>
+      <div><dt>SCIENCE SLOP INDEX</dt><dd>100 × the mean of the three plane scores. Its bands (low, moderate, high, very high) are descriptive, not a calibrated probability.</dd></div>
+      <div><dt>REWARD HACKING</dt><dd>Lowering a score without fixing what the score was meant to detect.</dd></div>
+    </dl>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <ul class="sources">
+      <li><a href="https://arxiv.org/abs/2610.00531">Science or Slop?: Benchmarking and Mitigating Scientific Slop in AI-Generated Papers</a> <span class="k">arXiv 2610.00531: abstract, measures, index, Tables 2, 3, 12</span></li>
+      <li><a href="https://scislop.open-galapagos.com">Science Slop Index</a> <span class="k">public site that scores a submitted paper</span></li>
+    </ul>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/science-slop.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, qpath } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'science-slop');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---- the paper drawing ----
+  const PX0 = 60, PX1 = 540, SY = i => 96 + i * 78, SH = 68;
+  const SEC = ['§1 INTRODUCTION', '§2 RELATED WORK', '§3 METHOD', '§4 EXPERIMENTS', '§5 CONCLUSION'];
+  const LINE_Y = [32, 46, 60];
+  const LMAX = [440, 440, 230, 230, 440];
+  const R0 = mulberry32(11);
+  const LW = SEC.map((_, i) => LINE_Y.map(() => LMAX[i] * (.62 + R0() * .34)));
+  const lineEnd = (i, j) => PX0 + 12 + LW[i][j];
+  const OBJ = [
+    { k: 'FIG 1', sec: 2, x: 390, y: 6, w: 140, h: 56 },
+    { k: 'EQ 1', sec: 2, x: 304, y: 22, w: 64, h: 16 },
+    { k: 'TABLE 1', sec: 3, x: 390, y: 8, w: 66, h: 52 },
+    { k: 'FIG 2', sec: 3, x: 464, y: 8, w: 66, h: 52 },
+  ];
+  const CITES = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 0], [1, 1], [1, 2], [1, 2]]; // [section, line]
+  const citePos = c => { const [i, j] = CITES[c], dup = CITES.slice(0, c).filter(q => q[0] === i && q[1] === j).length; return [lineEnd(i, j) + 10 + dup * 12, SY(i) + LINE_Y[j] - 2]; };
+
+  // ---- two illustrative papers: which units each measure flags ----
+  const PAPERS = [
+    { name: 'HUMAN-WRITTEN', xref: [4, 6], redund: [], claims: [false, true, false], cite: [2, 6], clutter: 1, example: true },
+    { name: 'AI-WRITTEN', xref: [1, 2, 3, 4, 6, 7, 8], redund: [[3, 0], [4, 1]], claims: [true, true, true], cite: [0, 1, 2, 3, 5, 7], clutter: 3, example: false },
+  ];
+  const M = [
+    { n: 'CROSS-SECTION REFS', plane: 0, what: 'SECTIONS AND OBJECTS THAT NO OTHER SECTION EVER REFERS TO' },
+    { n: 'MACRO REDUNDANCY', plane: 0, what: 'LATER SECTIONS REPEATING EARLIER MATERIAL' },
+    { n: 'ARGUMENT GRAPH', plane: 1, what: 'KEY CLAIMS IN §1 WITH NO BUILD-UP BEFORE THEM' },
+    { n: 'CITATION ISOLATION', plane: 1, what: 'CITED WORK NEVER RELATED TO ANY OTHER CITED WORK' },
+    { n: 'FIGURE EXPOSITION', plane: 2, what: 'A METHOD FIGURE CROWDED WITH WHAT BELONGS IN THE TEXT' },
+    { n: 'EVIDENCE GAP', plane: 2, what: 'RESULTS REPORTED WITHOUT ONE CONCRETE EXAMPLE' },
+  ];
+  const PLANES = ['STRUCTURE', 'ARGUMENT', 'ARTIFACTS'];
+  const score = (p, k) => {
+    const P = PAPERS[p];
+    return [[P.xref.length, 9], [P.redund.length, 9], [P.claims.filter(Boolean).length, 3], [P.cite.length, 8], [P.clutter, 6], [P.example ? 0 : 1, 1]][k];
+  };
+  const RX = 610, PLY = [112, 222, 332], rowY = k => PLY[M[k].plane] + 30 + (k % 2) * 30, BX = 840, BW = 150;
+
+  (function () {
+    let s = '';
+    s += T(40, 60, 'ONE PAPER · WHAT THE SIX MEASURES READ', 'ink big');
+    s += T(RX, 60, 'SIX MEASURES · THREE PLANES · ONE INDEX', 'ink big');
+    s += `<path d="M580,48V548M${RX},${404}H1080" class="stf"></path>`;
+    s += `<rect x="${PX0 - 8}" y="88" width="${PX1 - PX0 + 16}" height="${SY(4) + SH - 80}" class="st" fill="var(--paper)"></rect>`;
+    SEC.forEach((n, i) => {
+      if (i) s += `<path d="M${PX0},${SY(i) - 5}H${PX1}" class="stf" stroke-dasharray="2 3"></path>`;
+      s += T(PX0 + 6, SY(i) + 14, n, 'ink');
+    });
+    PLANES.forEach((n, i) => { s += T(RX, PLY[i], n + ' PLANE', 'ink'); });
+    s += T(40, 506, 'A TOKEN-LEVEL DETECTOR · ONE SENTENCE AT A TIME', 'ink');
+    s += T(RX, 428, 'SCIENCE SLOP INDEX', 'ink');
+    s += T(RX, 516, 'INDEX = ROUND(100 × MEAN OF THE THREE PLANES)');
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---- simulation ----
+  const STEP = 2.1, HOLD = 3.8;
+  let S;
+  function startPaper(p) { S.p = p; S.k = 0; S.t0 = S.t; S.done = [true, false, false, false, false, false]; S.finished = false; }
+  function reset() { S = { t: 0, msg: '', msgT: -9 }; startPaper(1); }
+  function step(dt) {
+    S.t += dt;
+    const u = S.t - S.t0;
+    if (!S.finished && u >= STEP) {
+      if (S.k < 5) { S.k++; S.done[S.k] = true; S.t0 = S.t; }
+      else { S.finished = true; S.t0 = S.t; }
+    } else if (S.finished && u >= HOLD) startPaper(1 - S.p);
+  }
+
+  const squig = (x, y, w) => { let d = `M${f2(x)},${f2(y)}`; for (let v = 8; v <= w; v += 8) d += 'q2,-2.2 4,0q2,2.2 4,0'; return d; };
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  function render() {
+    const P = PAPERS[S.p], k = S.k, tick = Math.min(1, (S.t - S.t0) / .5);
+    let s = T(PX1 + 8, 60, P.name, 'end acc') + T(40, 80, M[k].what, 'acc');
+    // sentences
+    SEC.forEach((_, i) => LINE_Y.forEach((ly, j) => {
+      const red = k === 1 && P.redund.some(([a, b]) => a === i && b === j);
+      const claim = k === 2 && i === 0;
+      s += `<path d="${squig(PX0 + 12, SY(i) + ly, LW[i][j])}" class="${red ? 'sta' : claim ? 'st' : 'st2'}"${claim ? ' stroke-width="1.6"' : ''}></path>`;
+    }));
+    // objects
+    OBJ.forEach((o, n) => {
+      const x = o.x, y = SY(o.sec) + o.y;
+      s += `<rect x="${x}" y="${y}" width="${o.w}" height="${o.h}" class="st" fill="var(--paper)"></rect>` + T(x + 4, y + (o.h > 20 ? 11 : 11.5), o.k, 'ink');
+      if (o.k === 'FIG 1') {
+        // a small method diagram, plus text crammed in by the authors (clutter)
+        for (let b = 0; b < 3; b++) s += `<rect x="${x + 12 + b * 42}" y="${y + 18}" width="26" height="14" class="st2"></rect>` + (b < 2 ? `<path d="M${x + 39 + b * 42},${y + 25}h14" class="st2"></path>` : '');
+        for (let c = 0; c < P.clutter; c++) s += `<path d="${squig(x + 8 + c * 44, y + 46, 36)}" class="${k === 4 ? 'sta' : 'st2'}"></path>`;
+      }
+      if (o.k === 'TABLE 1') for (let r = 0; r < 3; r++) s += `<path d="M${x + 6},${y + 22 + r * 10}h54" class="stf"></path>`;
+      if (o.k === 'FIG 2') s += `<path d="M${x + 8},${y + 44}l14,-12l12,6l16,-18" class="st2"></path>`;
+    });
+    // the example (human paper only)
+    const ex = { x: 304, y: SY(3) + 40, w: 70, h: 20 };
+    if (P.example) s += `<rect x="${ex.x}" y="${ex.y}" width="${ex.w}" height="${ex.h}" class="${k === 5 ? 'sta' : 'st2'}" fill="var(--paper)"></rect>` + T(ex.x + 6, ex.y + 13.5, 'EXAMPLE', k === 5 ? 'acc' : '');
+    else if (k === 5) s += `<rect x="${ex.x}" y="${ex.y}" width="${ex.w}" height="${ex.h}" class="sta" stroke-dasharray="3 3"></rect>` + T(ex.x + 6, ex.y + 13.5, 'NONE', 'acc');
+    // citations
+    CITES.forEach((_, c) => {
+      const [x, y] = citePos(c), iso = P.cite.includes(c);
+      s += `<circle cx="${f2(x)}" cy="${f2(y)}" r="3.4" class="${k === 3 && iso ? 'sta' : 'fi2'}"${k === 3 && iso ? ' fill="var(--paper)"' : ''}></circle>`;
+    });
+    if (k === 3) {
+      const rel = CITES.map((_, c) => c).filter(c => !P.cite.includes(c));
+      for (let a = 0; a + 1 < rel.length; a += 2) { const [x1, y1] = citePos(rel[a]), [x2, y2] = citePos(rel[a + 1]); s += `<path d="${qpath([[x1, y1 - 4], [(x1 + x2) / 2 + 30, (y1 + y2) / 2 - 10], [x2, y2 - 4]])}" class="st"></path>`; }
+    }
+    // overlays per measure
+    if (k === 0) {
+      const units = SEC.map((_, i) => ({ x: PX0 + 2, y: SY(i) + 3, w: 116, h: 15, sec: i })).concat(OBJ.map(o => ({ x: o.x - 2, y: SY(o.sec) + o.y - 2, w: o.w + 4, h: o.h + 4, sec: o.sec, obj: true })));
+      units.forEach((un, n) => {
+        if (P.xref.includes(n)) s += `<rect x="${un.x}" y="${un.y}" width="${un.w}" height="${un.h}" fill="url(#hatch)" opacity=".5"></rect><rect x="${un.x}" y="${un.y}" width="${un.w}" height="${un.h}" class="sta" stroke-dasharray="3 3" stroke-width="1"></rect>`;
+        else {
+          const src = (un.sec + 2) % 5, sx = PX0 - 6, sy = SY(src) + 46, ty = un.y + un.h / 2;
+          const tx = un.obj ? un.x : PX0 - 6;
+          const os = Math.min(4, un.sec + 1), oj = n % 2, ox = Math.min(lineEnd(os, oj), un.x + 40), oy = SY(os) + LINE_Y[oj] - 4, bx = un.x + 14, by = un.y + un.h;
+          s += un.obj ? `<path d="${qpath([[ox, oy], [Math.min(ox, bx) - 10, (oy + by) / 2], [bx, by]])}" class="st" stroke-dasharray="${f2(300 * tick)} 400"></path><circle cx="${f2(bx)}" cy="${f2(by)}" r="2.4" class="fi"></circle>`
+            : `<path d="${qpath([[sx, sy], [sx - 34, (sy + ty) / 2], [sx, ty]])}" class="st" stroke-dasharray="${f2(300 * tick)} 400"></path>`;
+        }
+      });
+    }
+    if (k === 1) P.redund.forEach(([i, j]) => {
+      const y = SY(i) + LINE_Y[j], y0 = SY(0) + LINE_Y[j];
+      s += `<path d="${qpath([[PX0 - 6, y], [PX0 - 40, (y + y0) / 2], [PX0 - 6, y0]])}" class="sta" stroke-dasharray="3 3"></path>` + T(lineEnd(i, j) + 8, y + 4, 'REPEATS §1', 'acc');
+    });
+    if (k === 2) P.claims.forEach((flat, j) => {
+      const y = SY(0) + LINE_Y[j];
+      if (flat) s += T(lineEnd(0, j) + 52, y + 4, 'NO BUILD-UP', 'acc halo');
+      else s += `<path d="M${PX0 - 18},${y - 14}q-10,7 0,14" class="st"></path><path d="M${PX0 - 18},${y}l-5,-2M${PX0 - 18},${y}l-3,4" class="st"></path>`;
+    });
+    if (k === 1 && !P.redund.length) s += T(PX1 - 4, SY(3) + 14, 'NOTHING REPEATED', 'end');
+    // token detector strip: every sentence gets a similar, unremarkable reading
+    const RT = mulberry32(5 + S.p);
+    for (let n = 0; n < 38; n++) { const h = 6 + RT() * 10; s += `<path d="M${40 + n * 8.6},${540}v${f2(-h)}" class="st2"></path>`; }
+    s += T(560, 540, 'EACH SENTENCE LOOKS PLAUSIBLE', 'end');
+    // measures and planes
+    const pl = [0, 1, 2].map(i => { const ks = [0, 1, 2, 3, 4, 5].filter(q => M[q].plane === i); return ks.every(q => S.done[q]) ? ks.reduce((a, q) => a + score(S.p, q)[0] / score(S.p, q)[1], 0) / 2 : null; });
+    M.forEach((m, q) => {
+      const y = rowY(q), on = q === k, [num, den] = score(S.p, q), v = num / den;
+      s += `<g class="hit" data-hit="${q}"><rect x="${RX - 6}" y="${y - 15}" width="${1080 - RX + 6}" height="24" fill="${on ? 'var(--accent-soft)' : 'transparent'}"></rect>`;
+      s += T(RX + 12, y, m.n, on ? 'acc' : 'ink');
+      s += `<rect x="${BX}" y="${y - 8}" width="${BW}" height="8" class="stf"></rect>`;
+      if (S.done[q]) s += `<rect x="${BX}" y="${y - 8}" width="${f2(BW * v * (on ? tick : 1))}" height="8" class="${on ? 'fa' : 'fi2'}"></rect>` + T(1080, y, `${num}/${den} · ${v.toFixed(2)}`, 'end' + (on ? ' acc' : ''));
+      s += `</g>`;
+    });
+    pl.forEach((v, i) => { s += T(1080, PLY[i], v == null ? '…' : `MEAN ${v.toFixed(2)}`, 'end ink'); });
+    const all = pl.every(v => v != null);
+    if (all) {
+      const idx = Math.round(100 * (pl[0] + pl[1] + pl[2]) / 3);
+      const band = idx < 20 ? 0 : idx < 40 ? 1 : idx < 60 ? 2 : 3;
+      s += T(RX, 470, String(idx), 'huge ' + (S.p ? 'acc' : 'ink'));
+      [['LOW', '<20'], ['MODERATE', '20–39'], ['HIGH', '40–59'], ['VERY HIGH', '60+']].forEach(([b, r], i) => { s += T(RX + 80 + i * 96, 462, b, i === band ? 'acc' : '') + T(RX + 80 + i * 96, 478, r, i === band ? 'acc' : ''); });
+    } else s += T(RX, 470, 'READING…');
+    dyn.innerHTML = s;
+    readout.textContent = S.t - S.msgT < 2 ? S.msg : `${P.name.toLowerCase()} paper · ${M[k].n.toLowerCase()}: ${score(S.p, k)[0]} of ${score(S.p, k)[1]} units flagged`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(13); render(); });
+  document.getElementById('btnA').addEventListener('click', () => { startPaper(1 - S.p); S.msg = `Now reading the ${PAPERS[S.p].name.toLowerCase()} paper.`; S.msgT = S.t; render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; S.k = +h.dataset.hit; S.done[S.k] = true; S.t0 = S.t; if (S.done.every(Boolean)) S.finished = true; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 13, presimReduced: 13, speed: () => speed });
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  document.querySelector('#fig2 defs').innerHTML = Kit.HATCH;
+
+  // Table 2 and Table 3: pairwise accuracy on SciSlopBench.
+  const DET = [
+    { g: 'SCIENTIFIC SLOP (THIS WORK)' },
+    { n: 'SCISLOP · MEAN OF PLANES', v: .859, main: true },
+    { n: 'CROSS-SECTION REFS', sub: true, v: .905 }, { n: 'FIGURE EXPOSITION', sub: true, v: .809 }, { n: 'CITATION ISOLATION', sub: true, v: .793 },
+    { n: 'EVIDENCE GAP', sub: true, v: .764 }, { n: 'MACRO REDUNDANCY', sub: true, v: .723 }, { n: 'ARGUMENT GRAPH', sub: true, v: .586 },
+    { g: 'AI TEXT DETECTORS · READ THE PROSE' },
+    { n: 'BINOCULARS', v: .687 }, { n: 'DETECTGPT', v: .638 }, { n: 'NTS', v: .626 },
+    { g: 'AUTOMATED REVIEWERS · READ THE FULL TEXT' },
+    { n: 'CYCLEREVIEWER', v: .685 }, { n: 'AI SCIENTIST REVIEWER', v: .615 },
+  ];
+  // Table 12: revised mean minus human mean after round 3.
+  const MEAS = ['MACRO REDUNDANCY', 'CROSS-SECTION REFS', 'ARGUMENT GRAPH', 'CITATION ISOLATION', 'FIGURE EXPOSITION', 'EVIDENCE GAP'];
+  const METH = [
+    { n: 'ORIGINAL', d: [.399, .201, .200, .289, .265, .427], sum: 1.780 },
+    { n: 'BASE PROMPTING', d: [.314, .193, .200, .279, .265, .432], sum: 1.682 },
+    { n: 'CLAUDE CODE', d: [.191, .180, .200, .188, .265, .372], sum: 1.395 },
+    { n: 'REVIEWER-BASED', d: [.213, .141, .200, .290, .265, .372], sum: 1.480 },
+    { n: 'SLOP-AWARE', d: [-.400, -.660, .200, -.411, .265, .372], sum: 2.307 },
+    { n: 'SCISLOPHARNESS', d: [.100, .078, .048, .085, .089, .119], sum: .519 },
+  ];
+  const X0 = 330, X1 = 1000;
+  let view = 'det', sel = 5;
+  const dyn = document.getElementById('figDyn2'), st = document.getElementById('figStatic2'), readout = document.getElementById('readout2');
+
+  function drawDet() {
+    const xa = v => X0 + (v - .5) / .5 * (X1 - X0);
+    let s = T(40, 36, 'DETECTION · PAIRWISE ACCURACY AT PICKING THE AI PAPER', 'ink big');
+    [.5, .6, .7, .8, .9, 1].forEach(v => { s += `<path d="M${f2(xa(v))},52V438" class="stf"${v === .5 ? '' : ' stroke-dasharray="2 4"'}></path>` + T(xa(v), 456, v.toFixed(1), 'mid'); });
+    s += T(xa(.5) + 6, 62, '0.5 = CHANCE');
+    let y = 70;
+    DET.forEach(r => {
+      if (r.g) { y += 8; s += T(40, y + 4, r.g, 'ink'); y += 22; return; }
+      const sub = !!r.sub;
+      s += T(sub ? 56 : 40, y + 4, r.n, r.main ? 'acc' : '');
+      s += `<rect x="${X0}" y="${y - 7}" width="${f2(xa(r.v) - X0)}" height="10" class="${r.main ? 'fa' : sub ? 'fp' : 'fi2'}"></rect>`;
+      if (sub) s += `<rect x="${X0}" y="${y - 7}" width="${f2(xa(r.v) - X0)}" height="10" class="st2"></rect>`;
+      s += T(xa(r.v) + 8, y + 4, r.v.toFixed(3), r.main ? 'acc' : 'ink');
+      y += 22;
+    });
+    st.innerHTML = s; dyn.innerHTML = '';
+    readout.textContent = 'SciSlop 0.859 · Binoculars 0.687 · best reviewer 0.685';
+  }
+
+  const xr = v => X0 + (v + .7) / 1.2 * (X1 - X0);
+  const ry = i => 92 + i * 46;
+  function drawRevStatic() {
+    let s = T(40, 36, 'REVISION · DISTANCE FROM THE HUMAN MEAN AFTER 3 ROUNDS', 'ink big');
+    [-.6, -.4, -.2, 0, .2, .4].forEach(v => { s += `<path d="M${f2(xr(v))},60V${ry(5) + 20}" class="${v === 0 ? 'st' : 'stf'}"${v === 0 ? '' : ' stroke-dasharray="2 4"'}></path>` + T(xr(v), ry(5) + 36, (v > 0 ? '+' : '') + v.toFixed(1), 'mid'); });
+    s += T(xr(0), 56, 'HUMAN MEAN', 'mid ink');
+    s += T(xr(-.35), 56, '← BELOW HUMAN: OVERCORRECTED', 'mid') + T(xr(.3), 56, 'MORE SLOP THAN HUMAN →', 'mid');
+    MEAS.forEach((m, i) => { s += T(40, ry(i) + 4, m, 'ink') + `<path d="M${X0},${ry(i)}H${X1}" class="stf" stroke-dasharray="1 5"></path>`; });
+    st.innerHTML = s;
+  }
+  function drawRev() {
+    let s = '';
+    METH.forEach((m, j) => {
+      if (j === sel) return;
+      m.d.forEach((v, i) => { s += `<circle cx="${f2(xr(v))}" cy="${f2(ry(i) + (j - 2.5) * 3)}" r="3.2" class="fi2" opacity=".55"></circle>`; });
+    });
+    const m = METH[sel];
+    s += `<path d="${m.d.map((v, i) => (i ? 'L' : 'M') + f2(xr(v)) + ',' + ry(i)).join('')}" class="sta"></path>`;
+    m.d.forEach((v, i) => { s += `<circle cx="${f2(xr(v))}" cy="${ry(i)}" r="5" class="fa"></circle>` + T(xr(v) + (v < 0 ? -10 : 10), ry(i) - 8, (v > 0 ? '+' : '') + v.toFixed(3), (v < 0 ? 'end ' : '') + 'acc halo'); });
+    // legend
+    METH.forEach((q, j) => {
+      const x = 40 + (j % 3) * 330, y = 400 + Math.floor(j / 3) * 26, on = j === sel;
+      s += `<g class="hit" data-hit="${j}"><rect x="${x - 6}" y="${y - 14}" width="310" height="20" fill="${on ? 'var(--accent-soft)' : 'transparent'}"></rect>`;
+      s += `<circle cx="${x + 4}" cy="${y - 4}" r="${on ? 5 : 3.2}" class="${on ? 'fa' : 'fi2'}"></circle>` + T(x + 16, y, q.n, on ? 'acc' : 'ink') + T(x + 296, y, `GAP ${q.sum.toFixed(3)}`, 'end' + (on ? ' acc' : '')) + `</g>`;
+    });
+    dyn.innerHTML = s;
+    readout.textContent = `${m.n.toLowerCase()}: summed distance ${m.sum.toFixed(3)}${sel === 5 ? ' (63% below Claude Code, 1.395)' : ''}`;
+  }
+  function show(v) {
+    view = v;
+    document.getElementById('btnDet2').setAttribute('aria-pressed', String(v === 'det'));
+    document.getElementById('btnRev2').setAttribute('aria-pressed', String(v === 'rev'));
+    document.getElementById('btnNext2').disabled = v === 'det';
+    if (v === 'det') drawDet(); else { drawRevStatic(); drawRev(); }
+  }
+  document.getElementById('btnDet2').addEventListener('click', () => show('det'));
+  document.getElementById('btnRev2').addEventListener('click', () => show('rev'));
+  document.getElementById('btnNext2').addEventListener('click', () => { sel = (sel + 1) % METH.length; if (view === 'rev') drawRev(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h || view !== 'rev') return; sel = +h.dataset.hit; drawRev(); });
+  show('det');
+})();
+</script>
+</body>
+</html>

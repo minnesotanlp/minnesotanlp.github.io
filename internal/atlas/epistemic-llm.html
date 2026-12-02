@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epistemic LLM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Epistemic LLM</h1>
+      <p class="lede">An idea for agents that know when to think a problem through and when to go and look things up.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Epistemic LLM emblem: a model that thinks inside itself, acts on the world and gets information back, above a slider that sets the mix"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Some questions can be solved by thinking, others only by looking. Should an AI split its effort the same way for both?</h2>
+    <p><b>Analytical</b> (a priori) tasks, such as a math proof, can be solved by reasoning alone; <b>empirical</b> (a posteriori) tasks, such as a question about today's weather, need an agent to act in the world and use what comes back. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 420" role="img" aria-label="Three agents solve the same task step by step. A think-heavy recipe does five thinking steps for every look-up, an act-heavy recipe alternates, and an epistemic agent picks its mix for the task. On an analytical task the think-heavy recipe does well; on an empirical task it wastes most of its steps, and the epistemic agent finishes first or ties in every case.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnE0" aria-pressed="false">Math proof (analytical)</button>
+        <button type="button" id="btnE1" aria-pressed="true">Mixed task</button>
+        <button type="button" id="btnE2" aria-pressed="false">Live web question (empirical)</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick a task to move it along the analytical–empirical scale and watch where each agent finishes.</span>
+      <span class="what">Each square is one step. A hatched square is a thinking step; an open square with a dot is a look-up in the world. Dashed squares are wasted: thinking past what can be known without new facts, or looking up something already known. A task is solved when enough reasoning and enough facts are both in hand, marked by the accent flag. The rule used here is a toy: thinking can only get ahead of the facts by a fixed margin.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/epistemic-llm.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'epistemic-llm');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  const TASKS = [
+    { e: .1, name: 'math proof', sub: 'A MATH PROOF · ABOUT 10% OF WHAT IS NEEDED MUST COME FROM THE WORLD' },
+    { e: .5, name: 'mixed task', sub: 'A MIXED TASK · ABOUT HALF OF WHAT IS NEEDED MUST COME FROM THE WORLD' },
+    { e: .9, name: 'live web question', sub: 'A LIVE WEB QUESTION · ABOUT 90% OF WHAT IS NEEDED MUST COME FROM THE WORLD' },
+  ];
+  const AGENTS = [
+    { a: 'THINK-HEAVY RECIPE', b: '5 THINK : 1 LOOK, ALWAYS', pick: (i) => (i % 6 < 5 ? 'T' : 'A') },
+    { a: 'ACT-HEAVY RECIPE', b: '1 THINK : 1 LOOK, ALWAYS', pick: (i) => (i % 2 === 0 ? 'T' : 'A') },
+    { a: 'EPISTEMIC AGENT', b: 'MIX CHOSEN FOR THE TASK', pick: (i, th, ob, cap, Tn, On) => (ob < On - 1e-9 && (th >= Math.min(Tn, cap) - 1e-9 || ob / On < th / Tn) ? 'A' : 'T') },
+  ];
+  // toy rule: thinking can get ahead of the facts only by a margin
+  function run(e, agent) {
+    const Tn = (1 - e) * 10, On = e * 10, steps = [];
+    let th = 0, ob = 0, solved = null;
+    for (let i = 0; i < 60; i++) {
+      const cap = Tn * Math.min(1, .4 + .6 * (On > 0 ? ob / On : 1));
+      const k = agent.pick(i, th, ob, cap, Tn, On);
+      if (k === 'T') { const u = Math.max(0, Math.min(1, Math.min(Tn, cap) - th)); th += u; steps.push({ k, waste: u < 1e-6 }); }
+      else { const u = ob < On - 1e-9 ? 1 : 0; ob += u; steps.push({ k, waste: !u }); }
+      if (th >= Tn - 1e-6 && ob >= On - 1e-6) { solved = i + 1; break; }
+    }
+    return { steps, solved };
+  }
+
+  const X0 = 300, PITCH = 13.4, CW = 11, CHt = 20, ROWY = [118, 210, 302];
+  (function () {
+    let s = T(40, 34, 'THE SAME TASK · THREE WAYS TO SPLIT EFFORT BETWEEN THINKING AND LOOKING', 'ink big');
+    s += `<rect x="40" y="76" width="11" height="14" style="fill:url(#hatch)" class="st2"></rect>` + T(58, 87, 'THINK');
+    s += `<rect x="130" y="76" width="11" height="14" fill="none" class="st"></rect><circle cx="135.5" cy="83" r="1.8" class="fi"></circle>` + T(148, 87, 'LOOK UP');
+    s += `<rect x="230" y="76" width="11" height="14" fill="none" class="st2" stroke-dasharray="2 2" opacity=".6"></rect>` + T(248, 87, 'WASTED STEP');
+    AGENTS.forEach((A, r) => { s += T(40, ROWY[r] + 4, A.a, 'ink') + T(40, ROWY[r] + 20, A.b); });
+    for (let k = 0; k <= 50; k += 10) s += T(X0 + k * PITCH, 366, String(k), 'mid') + `<path d="M${f2(X0 + k * PITCH - 1.2)},348V354" class="st2"></path>`;
+    s += T(X0 + 56 * PITCH, 382, 'STEPS', 'end');
+    s += `<path d="M${X0 - 6},350H${f2(X0 + 56 * PITCH)}" class="st2"></path>`;
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  let S, runs;
+  const RATE = .11, HOLD = 3.5;
+  const compute = () => { runs = AGENTS.map(A => run(TASKS[S.task].e, A)); };
+  const total = () => Math.max(...runs.map(r => r.steps.length)) * RATE + HOLD;
+  function reset() { S = { t: 0, task: S ? S.task : 1 }; compute(); }
+  const step = dt => { S.t += dt; if (S.t > total()) S.t = 0; };
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    const n = Math.floor(S.t / RATE);
+    let s = T(40, 56, 'TASK: ' + TASKS[S.task].sub);
+    runs.forEach((R, r) => {
+      const y = ROWY[r] - 10, shown = Math.min(n, R.steps.length);
+      let wasted = 0;
+      for (let i = 0; i < shown; i++) {
+        const st = R.steps[i], x = X0 + i * PITCH;
+        if (st.waste) { wasted++; s += `<rect x="${f2(x)}" y="${y}" width="${CW}" height="${CHt}" fill="none" class="st2" stroke-dasharray="2 2" opacity=".6"></rect>`; continue; }
+        if (st.k === 'T') s += `<rect x="${f2(x)}" y="${y}" width="${CW}" height="${CHt}" style="fill:url(#hatch)" class="st2"></rect>`;
+        else s += `<rect x="${f2(x)}" y="${y}" width="${CW}" height="${CHt}" fill="none" class="st"></rect><circle cx="${f2(x + CW / 2)}" cy="${y + CHt / 2}" r="1.8" class="fi"></circle>`;
+      }
+      if (R.solved && shown >= R.steps.length) {
+        const x = X0 + R.solved * PITCH;
+        s += `<path d="M${f2(x)},${y - 10}V${y + CHt + 6}" class="sta" stroke-width="1.6"></path><path d="M${f2(x)},${y - 10}l12,4l-12,4Z" class="fa"></path>`;
+        if (x < 860) { s += T(x + 16, y + 4, `SOLVED · ${R.solved} STEPS`, 'acc') + T(x + 16, y + 18, `${wasted} WASTED`, ''); }
+        else s += T(x - 4, y - 16, `SOLVED · ${R.solved} STEPS · ${wasted} WASTED`, 'acc end');
+      }
+    });
+    dyn.innerHTML = s;
+    const done = runs.map(R => R.solved).join(' / ');
+    readout.textContent = `${TASKS[S.task].name} · steps to solve: think-heavy / act-heavy / epistemic = ${done}`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(4); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { S.t = 0; if (loop.still) S.t = total() - HOLD; render(); });
+  const btns = [0, 1, 2].map(k => document.getElementById('btnE' + k));
+  btns.forEach((b, k) => b.addEventListener('click', () => {
+    S.task = k; compute(); S.t = loop.still ? total() - HOLD : 0; btns.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k))); render();
+  }));
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 5.2, presimReduced: 5.2, speed: () => speed });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dual-loop Co-evolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>People and agents together</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Dual-loop co-evolution</h1>
+      <p class="lede">An AI search loop improves programs on its own; a human loop steps in when it stalls and points it somewhere new.</p>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Dual-loop emblem: a search curve that rises and goes flat, a person pointing at one point on the flat part, and a branch from that point that climbs higher"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI that keeps improving its own solutions gets stuck, can a person point it somewhere better?</h2>
+    <p>LLM-driven <b>evolutionary search</b> writes a program, scores it, keeps the good ones and asks the model for variations; on tasks scored by judgment rather than an exact number, it often climbs for a while and then goes flat. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="Left: an evolutionary search run, one dot per candidate program, with its best score rising and then going flat. Right: branches forked from a chosen candidate's saved state. Each branch is drawn twice: with a person's feedback, and the same fork without feedback.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Give feedback on the best so far</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click any dot in the main run to leave feedback on that candidate. A branch forks from it on the right. Compare the solid branch (with your feedback) to the dashed one (same starting point, no feedback).</span>
+      <span class="what">Each dot is one candidate program and its judge score. The ink line is the best score so far: it rises fast and then goes flat, the plateau. A feedback branch does not restart from the program alone; it restarts from the saved search state at that candidate, with the archive of past candidates and settings, so the only difference between the two right-hand lines is the note. The lifts shown are invented for the drawing.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/dual-loop.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32, line } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'dual-loop');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  // ---- geometry ----
+  const N = 100, NB = 40;
+  const X = i => 80 + i * 6.1;               // main run, iterations 0..100
+  const BX = j => 750 + j * 7.5;             // branches, branch iterations 0..40
+  const Y = s => 470 - (s - .3) / .7 * 390;  // score 0.3..1.0
+
+  // ---- main run (deterministic) ----
+  const R0 = mulberry32(77);
+  const cand = [], best = [];
+  for (let i = 0; i <= N; i++) {
+    const ceil = .43 + .29 * (1 - Math.exp(-i / 13));
+    const c = ceil - .24 * Math.pow(R0(), 1.6);
+    cand.push(c); best.push(Math.max(c, i ? best[i - 1] : 0));
+  }
+  let lastImp = 0; for (let i = 1; i <= N; i++) if (best[i] - best[i - 1] > .004) lastImp = i;
+  const platStart = Math.max(35, lastImp - 5);
+
+  // ---- static layer ----
+  let st = '';
+  st += T(80, 40, 'MAIN RUN · ONE DOT PER CANDIDATE, LINE = BEST SO FAR', 'ink big');
+  st += T(750, 40, 'FEEDBACK BRANCHES · FORKED FROM A SAVED STATE', 'ink big');
+  st += `<path d="${line(725, 30, 725, 520)}" class="stf"></path>`;
+  [.4, .6, .8, 1].forEach(s => { st += `<path d="${line(76, Y(s), 700, Y(s))}" class="stf" stroke-dasharray="1 5"></path>` + T(70, Y(s) + 3, s.toFixed(1), 'end');
+    st += `<path d="${line(746, Y(s), 1060, Y(s))}" class="stf" stroke-dasharray="1 5"></path>`; });
+  st += `<path d="${line(80, 480, 700, 480)}" class="st2"></path>`;
+  [0, 25, 50, 75, 100].forEach(i => { st += `<path d="${line(X(i), 480, X(i), 485)}" class="st2"></path>` + T(X(i), 498, String(i), 'mid'); });
+  st += T(390, 516, 'ITERATION', 'mid');
+  st += `<path d="${line(750, 480, 1050, 480)}" class="st2"></path>`;
+  [0, 20, 40].forEach(j => { st += `<path d="${line(BX(j), 480, BX(j), 485)}" class="st2"></path>` + T(BX(j), 498, String(j), 'mid'); });
+  st += T(900, 516, 'BRANCH ITERATION', 'mid');
+  st += T(24, 70, 'JUDGE SCORE', '', 'transform="rotate(-90 24 70)" text-anchor="end"');
+  // legend
+  st += `<circle cx="86" cy="544" r="2.6" class="fi2"></circle>` + T(96, 547, 'CANDIDATE');
+  st += `<path d="${line(180, 544, 206, 544)}" class="st" stroke-width="1.6"></path>` + T(212, 547, 'BEST SO FAR');
+  st += `<path d="${line(750, 544, 776, 544)}" class="sta" stroke-width="2"></path>` + T(782, 547, 'WITH FEEDBACK');
+  st += `<path d="${line(900, 544, 926, 544)}" class="st2" stroke-dasharray="4 4"></path>` + T(932, 547, 'SAME FORK, NO FEEDBACK');
+  document.getElementById('figStatic').innerHTML = st;
+
+  // ---- branches ----
+  function makeBranch(i, t0) {
+    const R = mulberry32(1000 + i * 37);
+    const s0 = cand[i], base = best[i];
+    const gain = .05 + .1 * R() + (i >= platStart ? .04 : 0) - (s0 < base - .12 ? .03 : 0);
+    const ceilF = Math.min(.96, Math.max(base, s0) + gain), ceilN = Math.max(base, s0) + .012 * R();
+    const fb = [], nf = []; let mf = s0, mn = s0;
+    for (let j = 0; j <= NB; j++) {
+      const a = 1 - Math.exp(-j / 7), b = 1 - Math.exp(-j / 9);
+      mf = Math.max(mf, s0 + (ceilF - s0) * a - .05 * Math.pow(R(), 2)); fb.push(mf);
+      mn = Math.max(mn, s0 + (ceilN - s0) * b - .05 * Math.pow(R(), 2)); nf.push(mn);
+    }
+    return { i, t0, fb, nf };
+  }
+
+  let S;
+  const AUTO = 70;
+  const reset = () => { S = { t: 0, branches: [], user: false, lastT: 0 }; };
+  const shown = () => Math.min(N, Math.floor(S.t / .1));
+  const addBranch = i => {
+    S.branches.push(makeBranch(i, S.t));
+    if (S.branches.length > 3) S.branches.shift();
+    S.lastT = S.t;
+  };
+  const step = dt => {
+    S.t += dt;
+    if (!S.user && !S.branches.length && S.t > 10.4) addBranch(AUTO);
+    if (S.t > Math.max(10.4, S.lastT) + 9) reset();
+  };
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  const render = () => {
+    const n = shown();
+    let h = '';
+    // plateau marker
+    if (n >= platStart + 10) {
+      h += `<path d="${line(X(platStart), Y(best[N]) - 16, X(N), Y(best[N]) - 16)}" class="st2" stroke-dasharray="2 3"></path>`;
+      h += T(X(platStart), Y(best[N]) - 22, 'PLATEAU', '');
+    }
+    for (let i = 0; i <= n; i++) h += `<circle cx="${f2(X(i))}" cy="${f2(Y(cand[i]))}" r="2.6" class="fi2" opacity=".55"></circle>`;
+    h += `<path d="${Kit.poly(best.slice(0, n + 1).map((s, i) => [X(i), Y(s)]))}" class="st" stroke-width="1.6"></path>`;
+    // branches
+    S.branches.forEach((b, k) => {
+      const latest = k === S.branches.length - 1;
+      const j = Math.min(NB, Math.floor((S.t - b.t0) / .11));
+      const y0 = Y(cand[b.i]);
+      h += `<path d="M${f2(X(b.i))},${f2(y0)}C${f2(X(b.i) + 60)},${f2(y0)} ${f2(BX(0) - 40)},${f2(y0)} ${f2(BX(0))},${f2(y0)}" class="${latest ? 'sta' : 'st2'}" stroke-dasharray="3 4" opacity="${latest ? .8 : .5}"></path>`;
+      // the note: a small speech mark above the chosen candidate
+      const nx = X(b.i), ny = y0 - 18;
+      h += `<path d="M${f2(nx - 8)},${f2(ny - 7)}h16v10h-9l-4,5v-5h-3Z" class="${latest ? 'sta' : 'st2'}" fill="var(--paper)"></path>`;
+      h += `<circle cx="${f2(nx)}" cy="${f2(y0)}" r="4.4" class="${latest ? 'fa' : 'fi2'}"></circle>`;
+      if (j >= 0) {
+        h += `<path d="${Kit.poly(b.nf.slice(0, j + 1).map((s, q) => [BX(q), Y(s)]))}" class="st2" stroke-dasharray="4 4" opacity="${latest ? 1 : .5}"></path>`;
+        h += `<path d="${Kit.poly(b.fb.slice(0, j + 1).map((s, q) => [BX(q), Y(s)]))}" class="${latest ? 'sta' : 'st2'}" stroke-width="${latest ? 2 : 1.2}" opacity="${latest ? 1 : .55}"></path>`;
+        if (latest) {
+          h += T(BX(j) + 6, Y(b.fb[j]) - 6, b.fb[j].toFixed(2), 'acc halo');
+          h += T(BX(j) + 6, Y(b.nf[j]) + 14, b.nf[j].toFixed(2), 'halo');
+        }
+      }
+    });
+    if (!S.branches.length && n >= N) h += T(900, 260, 'CLICK A DOT ON THE LEFT', 'mid ink');
+    // click target over the whole main panel
+    h += `<rect x="70" y="50" width="640" height="430" fill="var(--ink)" fill-opacity="0" class="hit" data-hit="main"></rect>`;
+    dyn.innerHTML = h;
+    const lb = S.branches[S.branches.length - 1];
+    let r = `main run: iteration ${n} of ${N}, best ${best[n].toFixed(2)}`;
+    if (lb) { const j = Math.max(0, Math.min(NB, Math.floor((S.t - lb.t0) / .11))); r += ` · branch from #${lb.i}: ${lb.fb[j].toFixed(2)} with note, ${lb.nf[j].toFixed(2)} without`; }
+    readout.textContent = r;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(1); render(); });
+  const fork = i => { S.user = true; if (S.t > 10.4) addBranch(i); else { S.t = Math.max(S.t, 10.4); addBranch(Math.min(i, shown())); } if (loop.still) { loop.warm(5); } render(); };
+  document.getElementById('btnA').addEventListener('click', () => {
+    const n = shown(); let k = 0; for (let i = 0; i <= n; i++) if (cand[i] >= cand[k]) k = i; fork(k);
+  });
+  dyn.addEventListener('pointerdown', e => {
+    if (!e.target.closest('[data-hit]')) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const n = shown(); let k = 0, dBest = 1e9;
+    for (let i = 0; i <= n; i++) { const d = Math.hypot((X(i) - p.x) * 1.2, Y(cand[i]) - p.y); if (d < dBest) { dBest = d; k = i; } }
+    fork(k);
+  });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 13, presimReduced: 16, speed: () => speed });
+})();
+
+</script>
+</body>
+</html>

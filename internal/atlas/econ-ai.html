@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Econ-AI O-ring Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>AI in learning and work</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Econ-AI: o-ring tasks</h1>
+      <p class="lede">Find the few tasks in a job that must not go wrong, and track AI on those tasks as an early sign that the job can be automated.</p>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Econ-AI emblem: a chain of tasks with one ring-shaped task in accent, and below it a curve that stays flat and then rises steeply"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Which tasks in a job have to go right every time, and does AI's progress on those tasks tell us when the whole job can be automated?</h2>
+    <p>In many jobs one wrong step ruins the rest of the work. Economists call this <b>o-ring</b> production, after the seal whose failure destroyed the Challenger shuttle. Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 520" role="img" aria-label="Left: one job split into six tasks, each with a bar for how often AI gets it right on its own; two tasks are marked as o-ring tasks. Right: what the job yields when AI does it alone, as AI improves year by year, under three models: tasks add up, tasks all multiply, and a hybrid where only the o-ring tasks multiply.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Clear all o-ring marks</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click a task to mark it as an o-ring task, or to unmark it. The accent curve and the year the job becomes viable without a person move.</span>
+      <span class="what">The job, preparing a client's tax return, is made up for the drawing. Each bar is the share of a task AI gets right on its own, and it grows as the years pass. If tasks add up (grey line), the job's yield is the average bar, and it crosses the "viable" line early. If every task multiplies (dashed), one weak task holds everything down. A hybrid (accent) multiplies only the o-ring tasks: the job stays unviable until its hardest o-ring task is reliable, then rises fast.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label">Sources</p>
+    <p id="src">Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/econ-ai.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, line, rect, ellipse } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'econ-ai');
+  const svg = document.getElementById('fig');
+  svg.querySelector('defs').innerHTML = Kit.HATCH;
+
+  const tasks = [
+    { name: 'Collect the documents', m: 1.5 },
+    { name: 'Enter the figures', m: 2.2 },
+    { name: 'Pick the right tax rule', m: 6.8, ring: true },
+    { name: 'Check the totals', m: 3.4 },
+    { name: 'Advise on next year', m: 8.4 },
+    { name: 'File before the deadline', m: 4.8, ring: true },
+  ];
+  const ring0 = tasks.map(t => !!t.ring);
+  const YEARS = 10;
+  const q = (t, yr) => 1 / (1 + Math.exp(-(yr - t.m) / .75));
+  const yieldAt = (yr, mode) => {
+    const qs = tasks.map(t => q(t, yr));
+    if (mode === 'add') return qs.reduce((a, b) => a + b, 0) / qs.length;
+    if (mode === 'mul') return qs.reduce((a, b) => a * b, 1);
+    const R = tasks.filter(t => t.ring), A = tasks.filter(t => !t.ring);
+    const prod = R.reduce((a, t) => a * q(t, yr), 1);
+    const mean = A.length ? A.reduce((a, t) => a + q(t, yr), 0) / A.length : 1;
+    return prod * mean;
+  };
+  const VIABLE = .8;
+  const cross = mode => { for (let yr = 0; yr <= YEARS; yr += .02) if (yieldAt(yr, mode) >= VIABLE) return yr; return null; };
+
+  // geometry
+  const rowY = i => 112 + i * 62;
+  const BX0 = 236, BW = 190;
+  const X = yr => 530 + yr * 52, Y = v => 450 - v * 340;
+
+  let st = '';
+  st += T(40, 44, 'ONE JOB · SIX TASKS, AI’S SUCCESS ON ITS OWN', 'ink big');
+  st += T(40, 64, 'PREPARING A CLIENT’S TAX RETURN (MADE UP)', '');
+  st += T(530, 44, 'WHAT THE JOB YIELDS IF AI DOES IT ALONE', 'ink big');
+  st += T(530, 64, 'BY YEAR OF AI PROGRESS', '');
+  st += `<path d="${line(470, 30, 470, 500)}" class="stf"></path>`;
+  st += `<path d="${line(530, 450, 1050, 450)}${line(530, 450, 530, 100)}" class="st2"></path>`;
+  [0, 2, 4, 6, 8, 10].forEach(y => { st += `<path d="${line(X(y), 450, X(y), 455)}" class="st2"></path>` + T(X(y), 470, String(y), 'mid'); });
+  st += T(790, 490, 'YEARS', 'mid');
+  [0, .5, 1].forEach(v => { st += T(522, Y(v) + 3, v.toFixed(1), 'end'); });
+  st += `<path d="${line(530, Y(VIABLE), 1050, Y(VIABLE))}" class="stf" stroke-dasharray="4 4"></path>` + T(538, Y(VIABLE) - 6, 'VIABLE WITHOUT A PERSON', '');
+  // legend
+  st += `<path d="${line(530, 506, 554, 506)}" class="st2"></path>` + T(560, 509, 'TASKS ADD UP');
+  st += `<path d="${line(666, 506, 690, 506)}" class="st2" stroke-dasharray="4 4"></path>` + T(696, 509, 'ALL TASKS MULTIPLY');
+  st += `<path d="${line(832, 506, 856, 506)}" class="sta" stroke-width="2"></path>` + T(862, 509, 'HYBRID: O-RING TASKS MULTIPLY', 'acc');
+  st += T(40, 500, 'O = O-RING TASK. CLICK A TASK TO MARK OR UNMARK IT.', '');
+  document.getElementById('figStatic').innerHTML = st;
+
+  let S;
+  const reset = () => { S = { t: 0 }; };
+  const step = dt => { S.t += dt; if (S.t > 15) S.t = 0; };
+  const year = () => Math.min(YEARS, S.t * .8);
+
+  const dyn = document.getElementById('figDyn');
+  const readout = document.getElementById('readout');
+  const curve = mode => Kit.poly(Array.from({ length: 201 }, (_, k) => { const yr = k / 20; return [X(yr), Y(yieldAt(yr, mode))]; }));
+  const render = () => {
+    const yr = year();
+    let h = '';
+    tasks.forEach((t, i) => {
+      const y = rowY(i), v = q(t, yr);
+      h += `<path d="${ellipse(52, y - 4, 10)}" class="${t.ring ? 'sta' : 'stf'}" stroke-width="${t.ring ? 2 : 1}"></path>`;
+      if (t.ring) h += `<path d="${ellipse(52, y - 4, 4.5)}" class="sta"></path>`;
+      h += T(74, y, t.name, t.ring ? 'acc' : 'ink');
+      h += `<path d="${rect(BX0, y - 12, BW, 14)}" class="stf"></path>`;
+      h += `<path d="${rect(BX0, y - 12, BW * v, 14)}" class="${t.ring ? 'sta fsoft' : 'st2'}"${t.ring ? '' : ' style="fill:var(--line)"'}></path>`;
+      h += T(BX0 + BW + 8, y, Math.round(v * 100) + '%', t.ring ? 'acc' : '');
+      h += `<rect x="36" y="${y - 26}" width="420" height="44" fill="var(--ink)" fill-opacity="0" class="hit" data-hit="${i}"></rect>`;
+    });
+    h += `<path d="${curve('add')}" class="st2"></path>`;
+    h += `<path d="${curve('mul')}" class="st2" stroke-dasharray="4 4"></path>`;
+    h += `<path d="${curve('hyb')}" class="sta" stroke-width="2"></path>`;
+    const ca = cross('add'), ch = cross('hyb');
+    if (ca != null) h += `<circle cx="${f2(X(ca))}" cy="${f2(Y(VIABLE))}" r="3.5" class="fi2"></circle>` + T(X(ca) - 6, Y(VIABLE) + 16, 'YEAR ' + ca.toFixed(1), 'end halo');
+    if (ch != null) h += `<circle cx="${f2(X(ch))}" cy="${f2(Y(VIABLE))}" r="4.5" class="fa"></circle>` + T(X(ch) + 8, Y(VIABLE) + 16, 'YEAR ' + ch.toFixed(1), 'acc halo');
+    // time cursor
+    h += `<path d="${line(X(yr), 100, X(yr), 450)}" class="st2" stroke-dasharray="1 3"></path>`;
+    [['add', 'fi2'], ['mul', 'fi2'], ['hyb', 'fa']].forEach(([m, c]) => { h += `<circle cx="${f2(X(yr))}" cy="${f2(Y(yieldAt(yr, m)))}" r="3" class="${c}"></circle>`; });
+    h += T(X(yr), 94, 'YEAR ' + yr.toFixed(1), 'mid ink halo');
+    dyn.innerHTML = h;
+    const nR = tasks.filter(t => t.ring).length;
+    readout.textContent = `year ${yr.toFixed(1)} · yield: add ${yieldAt(yr, 'add').toFixed(2)}, hybrid ${yieldAt(yr, 'hyb').toFixed(2)} · ${nR} o-ring task${nR === 1 ? '' : 's'} · hybrid viable ${ch == null ? 'not within 10 years' : 'at year ' + ch.toFixed(1)}`;
+  };
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(5); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { tasks.forEach((t, i) => { t.ring = ring0[i]; }); reset(); render(); });
+  document.getElementById('btnA').addEventListener('click', () => { tasks.forEach(t => { t.ring = false; }); render(); });
+  dyn.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hit]'); if (!h) return; const t = tasks[+h.dataset.hit]; t.ring = !t.ring; render(); });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, svg, { presim: 7.5, presimReduced: 12.5, speed: () => speed });
+})();
+</script>
+</body>
+</html>

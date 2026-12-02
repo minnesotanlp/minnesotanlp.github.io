@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BISCUIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>How AI gets better</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>BISCUIT</h1>
+      <p class="lede">An AI search that improves its answers and its grading rubric together, so the rubric keeps telling good answers from better ones.</p>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v">Jingcheng Liang</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="BISCUIT emblem: a small rubric gains a new line, and a score curve that had flattened under a ceiling climbs through it"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">When an AI keeps improving answers that no program can check, what happens once its grading rubric can no longer tell good from better?</h2>
+    <p>Details are shared inside the lab.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 560" role="img" aria-label="The same search, twice. Left, the rubric stays fixed: candidates pile up at the top score and the hidden expert grade of the picked answer stalls. Right, BISCUIT adds a criterion each time candidates pile up at the top; the pool is rescored, the scores spread out again, and the hidden grade keeps rising.">
+          <defs></defs>
+          <g id="figStatic"></g>
+          <g id="figDyn"></g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnA">Update the rubric now</button>
+        <button type="button" id="btnFast" aria-pressed="false">Fast-forward</button>
+        <button type="button" id="btnReset">Start again</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Click "Update the rubric now" to force a rubric change on the right at any moment. Watch the candidates' scores drop and spread out, and the hidden grade start climbing again.</span>
+      <span class="what">Both panels run the same search with the same random draws. Each dot is a candidate answer, placed by the score the current rubric gives it. The accent line below is what the search cannot see: the expert grade of the answer it would pick now. With a fixed rubric, once candidates reach the top score they tie, the pick among them is a coin toss, and the expert grade stalls under the dashed line where the rubric stops seeing differences. On the right, when most recent candidates tie at the top, BISCUIT proposes a new criterion, checks it, rescores every candidate, and the search has a signal again.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="src">
+    <p class="label" id="src">Sources</p>
+    <p>Public sources will be added when the work is released.</p>
+  </section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/rubric-evolve.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { T, f2, mulberry32 } = Kit;
+  Kit.bigStone(document.getElementById('bigstone'), 'rubric-evolve');
+  document.querySelector('#fig defs').innerHTML = Kit.HATCH;
+
+  // ---------- geometry ----------
+  const PANELS = [
+    { key: 'fixed', x0: 40, x1: 520, title: 'THE USUAL WAY · ONE FIXED RUBRIC', note: 'THE SAME RUBRIC FOR THE WHOLE SEARCH' },
+    { key: 'evo', x0: 580, x1: 1060, title: 'BISCUIT · THE RUBRIC EVOLVES WITH THE SEARCH', note: '' },
+  ];
+  const G = 48, GEN = .34, HOLD = 3.5;
+  const LEVELS = [.42, .56, .7, .84, .98];           // how good an answer the rubric can still tell apart, by version
+  const SY0 = 356, SY1 = 200, HY0 = 492, HY1 = 412;   // score plot and hidden-grade strip (bottom, top)
+  const gx = (P, g) => P.x0 + 30 + g * (P.x1 - P.x0 - 40) / G;
+  const sy = s => SY0 + (SY1 - SY0) * s, hy = q => HY0 + (HY1 - HY0) * q;
+  const squig = (x, y, w, seed) => { let d = `M${x},${y}`; const n = Math.max(2, Math.round(w / 8)); for (let i = 1; i <= n; i++) d += `Q${f2(x + (i - .5) * w / n)},${y + (i % 2 ? -2.5 : 2.5) * (.7 + .3 * ((seed * 7 + i) % 3) / 2)} ${f2(x + i * w / n)},${y}`; return d; };
+  const CRIT = (k) => ({ col: k % 2, row: Math.floor(k / 2), w: 70 + ((k * 37) % 5) * 14 });
+
+  (function buildStatic() {
+    let s = `<path d="M550,24V540" class="stf"></path>`;
+    for (const P of PANELS) {
+      s += T(P.x0, 36, P.title, 'ink big');
+      s += `<rect x="${P.x0}" y="50" width="${P.x1 - P.x0}" height="96" class="stf" fill="none"></rect>`;
+      s += T(P.x0, 186, 'RUBRIC SCORE OF EACH CANDIDATE');
+      s += `<path d="M${gx(P, 0) - 8},${SY1}V${SY0}H${gx(P, G) + 4}" class="st2"></path>`;
+      s += `<path d="M${gx(P, 0) - 8},${SY1}H${gx(P, G) + 4}" class="st" stroke-dasharray="2 3"></path>`;
+      s += T(gx(P, 0) - 12, SY1 + 4, 'TOP', 'end') + T(gx(P, 0) - 12, SY0 + 4, '0', 'end');
+      s += T(gx(P, G) + 4, SY0 + 18, 'GENERATION →', 'end');
+      s += T(P.x0, 402, 'HIDDEN EXPERT GRADE OF THE ANSWER IT WOULD PICK', 'acc');
+      s += `<path d="M${gx(P, 0) - 8},${HY1 - 4}V${HY0}H${gx(P, G) + 4}" class="st2"></path>`;
+      s += T(gx(P, 0) - 12, HY1 + 4, 'HIGH', 'end') + T(gx(P, 0) - 12, HY0 + 4, 'LOW', 'end');
+      if (P.note) s += T(P.x0, 164, P.note);
+    }
+    document.getElementById('figStatic').innerHTML = s;
+  })();
+
+  // ---------- simulation: the same draws drive both panels ----------
+  let S;
+  function makePanel(P) { return { P, R: mulberry32(2026), Rt: mulberry32(11), cands: [], parent: { q: .12, s: 0 }, v: 1, ups: [], best: [], flash: -9, manual: false }; }
+  function reset() { S = { t: 0, g: 0, panels: PANELS.map(makePanel) }; }
+  const scoreOf = (p, q) => Math.min(1, q / LEVELS[p.v - 1]);
+  function update(p, manual) {
+    if (p.v >= LEVELS.length) return false;
+    p.v++; p.ups.push({ g: S.g, v: p.v, manual }); p.flash = S.t;
+    for (const c of p.cands) c.s = scoreOf(p, c.q);
+    p.parent.s = scoreOf(p, p.parent.q);
+    return true;
+  }
+  function generation(p) {
+    const g = S.g;
+    for (let k = 0; k < 2; k++) {
+      const q = Math.max(.02, Math.min(.99, p.parent.q + .08 * (p.R() - .45)));
+      p.cands.push({ g, q, s: scoreOf(p, q), ds: 0 });
+    }
+    // pick: highest rubric score among recent candidates and the current parent; ties broken by a coin toss
+    const pool = p.cands.filter(c => c.g > g - 6).concat([p.parent]);
+    const top = Math.max(...pool.map(c => c.s));
+    const tied = pool.filter(c => c.s >= top - 1e-9);
+    p.parent = tied[Math.floor(p.Rt() * tied.length)];
+    p.best.push({ g, q: p.parent.q });
+    if (p.P.key === 'evo') {
+      const recent = p.cands.filter(c => c.g > g - 4), atTop = recent.filter(c => c.s >= .999).length;
+      const last = p.ups.length ? p.ups[p.ups.length - 1].g : -99;
+      if (atTop / recent.length >= .6 && g - last >= 5) update(p, false);
+    }
+  }
+  function step(dt) {
+    S.t += dt;
+    while (S.g < G && S.t >= (S.g + 1) * GEN) { for (const p of S.panels) generation(p); S.g++; }
+    if (S.t > G * GEN + HOLD) reset();
+    for (const p of S.panels) for (const c of p.cands) c.ds += (c.s - c.ds) * Math.min(1, dt * 6);
+  }
+
+  const dyn = document.getElementById('figDyn'), readout = document.getElementById('readout');
+  function render() {
+    let s = '';
+    const ties = [];
+    for (const p of S.panels) {
+      const P = p.P;
+      // rubric box
+      const n = 4 + (p.v - 1);
+      s += T(P.x0 + 12, 68, `RUBRIC v${p.v} · ${n} CRITERIA`, 'ink');
+      for (let k = 0; k < n; k++) {
+        const c = CRIT(k), x = P.x0 + 14 + c.col * 230, y = 86 + c.row * 15, fresh = p.P.key === 'evo' && k === n - 1 && p.v > 1;
+        s += `<rect x="${x}" y="${y - 4}" width="7" height="7" class="${fresh ? 'sta' : 'st2'}" fill="none"></rect>`;
+        s += `<path d="${squig(x + 14, y, c.w, k)}" class="${fresh ? 'sta' : 'st2'}"></path>`;
+        if (fresh) s += T(x + 22 + c.w, y + 4, 'NEW', 'acc');
+      }
+      if (P.key === 'evo') {
+        const since = S.t - p.flash;
+        if (since >= 0 && since < 2.6) s += T(P.x0, 164, (p.ups.length && p.ups[p.ups.length - 1].manual ? 'YOU ASKED · ' : 'MOST CANDIDATES TIE · ') + 'PROPOSER EDITS → JUDGE CHECKS → RESCORE', 'acc');
+        else s += T(P.x0, 164, p.v >= LEVELS.length ? 'LAST RUBRIC VERSION IN THIS SKETCH' : 'WATCHES THE SEARCH FOR TIES AT THE TOP');
+        for (const u of p.ups) { const x = gx(P, u.g); s += `<path d="M${f2(x)},${SY1 - 4}V${HY0}" class="st2" stroke-dasharray="3 3"></path>` + T(x + 3, SY0 - 6, 'v' + u.v); }
+      }
+      // candidates
+      for (const c of p.cands) s += `<circle cx="${f2(gx(P, c.g) + (c.q * 997 % 1 - .5) * 5)}" cy="${f2(sy(c.ds))}" r="2.6" class="${c.s >= .999 ? 'fi' : 'fi2'}"${c.s >= .999 ? '' : ' opacity=".6"'}></circle>`;
+      const recent = p.cands.filter(c => c.g > S.g - 1 - 4), atTop = recent.filter(c => c.s >= .999).length;
+      ties.push(recent.length ? `${atTop} of ${recent.length}` : '–');
+      s += T(P.x1, 186, `TIED AT TOP, LAST 4 GEN.: ${recent.length ? atTop + ' OF ' + recent.length : '–'}`, 'end');
+      // hidden grade: where the rubric stops seeing, and the grade of the pick
+      const L = LEVELS[p.v - 1];
+      s += `<path d="M${gx(P, 0) - 8},${f2(hy(L))}H${gx(P, G) + 4}" class="st" stroke-dasharray="2 3" opacity=".6"></path>`;
+      s += T(gx(P, 0) + 2, hy(L) - 5, 'RUBRIC SEES DIFFERENCES UP TO HERE');
+      if (p.best.length > 1) s += `<path d="M${p.best.map(b => f2(gx(P, b.g)) + ',' + f2(hy(b.q))).join('L')}" class="sta" stroke-width="1.8"></path>`;
+      if (p.best.length) { const b = p.best[p.best.length - 1]; s += `<circle cx="${f2(gx(P, b.g))}" cy="${f2(hy(b.q))}" r="3.6" class="fa"></circle>`; }
+      if (S.g < G) s += `<path d="M${f2(gx(P, S.g))},${SY1 - 4}V${SY0}" class="stf"></path>`;
+    }
+    // comparison at the bottom
+    const [a, b] = S.panels.map(p => p.best.length ? p.best[p.best.length - 1].q : 0);
+    s += T(40, 530, `EXPERT GRADE OF THE PICK NOW · FIXED ${Math.round(a * 100)} / 100`, 'ink');
+    s += T(580, 530, `EXPERT GRADE OF THE PICK NOW · BISCUIT ${Math.round(b * 100)} / 100`, 'acc');
+    dyn.innerHTML = s;
+    readout.textContent = `generation ${S.g} of ${G} · tied at top: fixed ${ties[0]}, BISCUIT ${ties[1]} · BISCUIT rubric v${S.panels[1].v}`;
+  }
+
+  let speed = 1;
+  const btnFast = document.getElementById('btnFast');
+  btnFast.addEventListener('click', () => { speed = speed === 1 ? 4 : 1; btnFast.setAttribute('aria-pressed', String(speed > 1)); if (loop.still) { loop.warm(4); render(); } });
+  document.getElementById('btnReset').addEventListener('click', () => { reset(); loop.warm(9); render(); });
+  document.getElementById('btnA').addEventListener('click', () => {
+    if (!update(S.panels[1], true)) { readout.textContent = 'the rubric is at its last version in this sketch · start again to replay'; return; }
+    if (loop.still) for (const c of S.panels[1].cands) c.ds = c.s;
+    render();
+  });
+
+  reset();
+  const loop = Kit.runLoop({ step, render }, document.getElementById('fig'), { presim: 12, presimReduced: 15, speed: () => speed });
+})();
+</script>
+</body>
+</html>
