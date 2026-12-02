@@ -20,13 +20,13 @@
     <div class="txt">
       <h1>Scaling Unverifiable Rewards</h1>
       <p class="lede">Selective TTS: spend a fixed compute budget across the stages of an agent pipeline, and cut weak branches early, when no program can check the final answer.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2512.22650" target="_blank" rel="noopener"><b>Paper</b>arXiv 2512.22650</a><a class="chip" href="https://github.com/minnesotanlp/Scaling-Unverifiable-Rewards" target="_blank" rel="noopener"><b>Code</b>Scaling-Unverifiable-Rewards</a><a class="chip" href="https://minnesotanlp.github.io/insight-scaling-webpage" target="_blank" rel="noopener"><b>Page</b>insight scaling webpage</a></nav>
       <span class="tag">Published · ACL 2026 Findings</span>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Shuyu Gan</span><span class="s">PhD student</span></div>
         <div><span class="label">Team</span><span class="v">James Mooney, Pan Hao, Renxiang Wang, Mingyi Hong, Qianwen Wang</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Accepted to Findings, Apr 2026</span><span class="s">arXiv 2512.22650, Dec 2025</span></div>
         <div><span class="label">Started</span><span class="v">May 2025</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/Scaling-Unverifiable-Rewards">Scaling-Unverifiable-Rewards</a> · <a href="https://arxiv.org/abs/2512.22650">Paper</a> · <a href="https://minnesotanlp.github.io/insight-scaling-webpage">Project page</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Selective TTS emblem: a three-stage tree where weak branches are cut early and one kept path runs to a judged report"></svg>
@@ -83,22 +83,22 @@
   </section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>TEST-TIME SCALING (TTS)</dt><dd>Spending more computation when answering, for example by sampling many answers and keeping the judged best.</dd></div>
       <div><dt>UNVERIFIABLE REWARD</dt><dd>A score with no checkable ground truth, here a judge's rating of how insightful a chart and its text are.</dd></div>
       <div><dt>PRUNING RATIO ρ</dt><dd>The share of candidates cut at each stage. ρ = 0 keeps all five; ρ = 0.8 keeps one.</dd></div>
       <div><dt>KENDALL'S τ</dt><dd>How often two rankings put a pair of items in the same order, from −1 (always opposite) to 1 (always the same).</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li>Gan et al., <a href="https://arxiv.org/abs/2512.22650">"Scaling Unverifiable Rewards: A Case Study on Visual Insights"</a>: pipeline, judge alignment, Table 3 and §4.2. <span class="k">arXiv 2512.22650, Dec 2025; Findings of ACL 2026</span></li>
       <li><a href="https://minnesotanlp.github.io/insight-scaling-webpage">Project page</a>: abstract, method, pruning rule, main results. <span class="k">public project page</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

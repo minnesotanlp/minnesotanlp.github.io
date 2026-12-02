@@ -36,7 +36,8 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "A model that rebuilds its own architecture and keeps what it learned",
    "dormant": false,
-   "last": "2026-11-30"
+   "last": "2026-11-30",
+   "res": []
   },
   {
    "slug": "routing",
@@ -45,7 +46,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "When should a small agent call in a big model, and for how long?",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "wetlab",
@@ -54,7 +56,14 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "An LLM runs lab experiments in a loop: pour, read, decide, repeat",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": [
+    {
+     "k": "Demo",
+     "t": "agent lab demo",
+     "u": "https://tzk1212123.github.io/agent-lab-demo/"
+    }
+   ]
   },
   {
    "slug": "sciveri",
@@ -63,7 +72,14 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "Tests if AI can judge research quality the way scientists do",
    "dormant": false,
-   "last": "2026-11-21"
+   "last": "2026-11-21",
+   "res": [
+    {
+     "k": "Page",
+     "t": "sciveri bench page",
+     "u": "https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/"
+    }
+   ]
   },
   {
    "slug": "sciflow",
@@ -72,7 +88,24 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "Records how research really unfolds over months, across tools",
    "dormant": false,
-   "last": "2026-11-30"
+   "last": "2026-11-30",
+   "res": [
+    {
+     "k": "Code",
+     "t": "sciflow",
+     "u": "https://github.com/minnesotanlp/sciflow"
+    },
+    {
+     "k": "Code",
+     "t": "scholawrite",
+     "u": "https://github.com/minnesotanlp/scholawrite"
+    },
+    {
+     "k": "Page",
+     "t": "sciflow",
+     "u": "https://minnesotanlp.github.io/sciflow/"
+    }
+   ]
   },
   {
    "slug": "kolab",
@@ -81,7 +114,24 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Can AI tell which of its outputs professionals actually kept?",
    "dormant": false,
-   "last": "2026-11-13"
+   "last": "2026-11-13",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2610.21109",
+     "u": "https://arxiv.org/abs/2610.21109"
+    },
+    {
+     "k": "Code",
+     "t": "kolab",
+     "u": "https://github.com/minnesotanlp/kolab"
+    },
+    {
+     "k": "Page",
+     "t": "kolab",
+     "u": "https://minnesotanlp.github.io/kolab/"
+    }
+   ]
   },
   {
    "slug": "nunchi",
@@ -90,7 +140,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "A meeting assistant that reads the room and picks its moment to help",
    "dormant": false,
-   "last": "2026-12-02"
+   "last": "2026-12-02",
+   "res": []
   },
   {
    "slug": "rsi-boundary",
@@ -99,7 +150,8 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Does self-improvement teach new problems, or only old ones?",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "ts-rsi",
@@ -108,7 +160,8 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Can a model that chooses among forecasts learn to choose better?",
    "dormant": false,
-   "last": "2026-11-29"
+   "last": "2026-11-29",
+   "res": []
   },
   {
    "slug": "meta-n",
@@ -117,7 +170,19 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Layers that rewrite the layer below; depth stops when gains stop",
    "dormant": false,
-   "last": "2026-09-24"
+   "last": "2026-09-24",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2608.24735",
+     "u": "https://arxiv.org/abs/2608.24735"
+    },
+    {
+     "k": "Code",
+     "t": "meta-n",
+     "u": "https://github.com/minnesotanlp/meta-n"
+    }
+   ]
   },
   {
    "slug": "evoduet",
@@ -126,7 +191,24 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Evolves programs and web searches together, each steering the other",
    "dormant": false,
-   "last": "2026-11-06"
+   "last": "2026-11-06",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2609.40340",
+     "u": "https://arxiv.org/abs/2609.40340"
+    },
+    {
+     "k": "Code",
+     "t": "EvoDuet",
+     "u": "https://github.com/Open-Galapagos/EvoDuet"
+    },
+    {
+     "k": "Page",
+     "t": "evoduet project page",
+     "u": "https://open-galapagos.github.io/evoduet_project_page/"
+    }
+   ]
   },
   {
    "slug": "eft",
@@ -135,7 +217,29 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Trains small models on past search logs so they learn to evolve code",
    "dormant": false,
-   "last": "2026-07-01"
+   "last": "2026-07-01",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2606.29082",
+     "u": "https://arxiv.org/abs/2606.29082"
+    },
+    {
+     "k": "Code",
+     "t": "evolution-fine-tuning",
+     "u": "https://github.com/Open-Galapagos/evolution-fine-tuning"
+    },
+    {
+     "k": "Page",
+     "t": "evolution finetuning",
+     "u": "https://open-galapagos.github.io/evolution_finetuning/"
+    },
+    {
+     "k": "Data",
+     "t": "Hugging Face",
+     "u": "https://huggingface.co/datasets/minnesotanlp/Finch-Collection"
+    }
+   ]
   },
   {
    "slug": "galapagos",
@@ -144,7 +248,14 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "A shared platform for comparing LLM-driven evolutionary search",
    "dormant": false,
-   "last": "2026-08-26"
+   "last": "2026-08-26",
+   "res": [
+    {
+     "k": "Page",
+     "t": "open-galapagos.com",
+     "u": "https://open-galapagos.com"
+    }
+   ]
   },
   {
    "slug": "rubric-evolve",
@@ -153,7 +264,8 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Evolve the grading rubric while the search uses it",
    "dormant": false,
-   "last": "2026-11-28"
+   "last": "2026-11-28",
+   "res": []
   },
   {
    "slug": "darwin-finch",
@@ -162,7 +274,8 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Many candidates per search step, keep the best two (early test)",
    "dormant": false,
-   "last": "2026-05-18"
+   "last": "2026-05-18",
+   "res": []
   },
   {
    "slug": "mpo",
@@ -171,7 +284,19 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "A second model keeps rewriting the grader's rubric during RL",
    "dormant": false,
-   "last": "2026-06-06"
+   "last": "2026-06-06",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2504.20157",
+     "u": "https://arxiv.org/abs/2504.20157"
+    },
+    {
+     "k": "Code",
+     "t": "mpo",
+     "u": "https://github.com/minnesotanlp/mpo"
+    }
+   ]
   },
   {
    "slug": "scaling-unverifiable",
@@ -180,7 +305,24 @@ window.ATLAS = {
    "bed": "how-ai-gets-better",
    "one": "Spend compute across pipeline stages; cut weak branches early",
    "dormant": false,
-   "last": "2026-06-08"
+   "last": "2026-06-08",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2512.22650",
+     "u": "https://arxiv.org/abs/2512.22650"
+    },
+    {
+     "k": "Code",
+     "t": "Scaling-Unverifiable-Rewards",
+     "u": "https://github.com/minnesotanlp/Scaling-Unverifiable-Rewards"
+    },
+    {
+     "k": "Page",
+     "t": "insight scaling webpage",
+     "u": "https://minnesotanlp.github.io/insight-scaling-webpage"
+    }
+   ]
   },
   {
    "slug": "sansi",
@@ -189,7 +331,29 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "A small judge that loops its layers before it decides",
    "dormant": false,
-   "last": "2026-10-08"
+   "last": "2026-10-08",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2610.07730",
+     "u": "https://arxiv.org/abs/2610.07730"
+    },
+    {
+     "k": "Code",
+     "t": "Sansi",
+     "u": "https://github.com/minnesotanlp/Sansi"
+    },
+    {
+     "k": "Page",
+     "t": "Sansi",
+     "u": "https://minnesotanlp.github.io/Sansi/"
+    },
+    {
+     "k": "Data",
+     "t": "Hugging Face",
+     "u": "https://huggingface.co/minnesotanlp/SanSi"
+    }
+   ]
   },
   {
    "slug": "jevolve",
@@ -198,7 +362,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "A small calibrated AI judge as a cheap check inside code search",
    "dormant": false,
-   "last": "2026-09-23"
+   "last": "2026-09-23",
+   "res": []
   },
   {
    "slug": "circuit-to-language",
@@ -207,7 +372,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Can experts judge AI legal reasoning by reading its internals?",
    "dormant": false,
-   "last": "2026-11-12"
+   "last": "2026-11-12",
+   "res": []
   },
   {
    "slug": "construct-validity",
@@ -216,7 +382,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Do benchmarks test what they claim? Look at which model features fire",
    "dormant": false,
-   "last": "2026-07-09"
+   "last": "2026-07-09",
+   "res": []
   },
   {
    "slug": "behaviorscope",
@@ -225,7 +392,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Comparing AI agents by how they behave, not just by score",
    "dormant": false,
-   "last": "2026-06-22"
+   "last": "2026-06-22",
+   "res": []
   },
   {
    "slug": "ads-detectors",
@@ -234,7 +402,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Where did an AI discovery system's search go wrong?",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "sciaudit",
@@ -243,7 +412,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Automatic checks for AI scientists that cut corners in reports",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "principle-benchmark",
@@ -252,7 +422,24 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Write task principles down, then use them to make tests and grade models",
    "dormant": false,
-   "last": "2026-09-30"
+   "last": "2026-09-30",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "OpenReview",
+     "u": "https://openreview.net/pdf?id=yQhhR9cKE1"
+    },
+    {
+     "k": "Code",
+     "t": "principle_based_task_characterization",
+     "u": "https://github.com/minnesotanlp/principle_based_task_characterization"
+    },
+    {
+     "k": "Code",
+     "t": "principle_centric_benchmark",
+     "u": "https://github.com/minnesotanlp/principle_centric_benchmark"
+    }
+   ]
   },
   {
    "slug": "science-slop",
@@ -261,7 +448,19 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "Measuring 'scientific slop' in AI-written papers, 0–100",
    "dormant": false,
-   "last": "2026-11-23"
+   "last": "2026-11-23",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2610.00531",
+     "u": "https://arxiv.org/abs/2610.00531"
+    },
+    {
+     "k": "Page",
+     "t": "scislop.open-galapagos.com",
+     "u": "https://scislop.open-galapagos.com"
+    }
+   ]
   },
   {
    "slug": "scisense",
@@ -270,7 +469,24 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "Training on known outcomes makes AI research plans more varied",
    "dormant": false,
-   "last": "2026-10-23"
+   "last": "2026-10-23",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2605.00557",
+     "u": "https://arxiv.org/abs/2605.00557"
+    },
+    {
+     "k": "Code",
+     "t": "SciSense",
+     "u": "https://github.com/minnesotanlp/SciSense"
+    },
+    {
+     "k": "Data",
+     "t": "Hugging Face",
+     "u": "https://huggingface.co/collections/minnesotanlp/scisense"
+    }
+   ]
   },
   {
    "slug": "co-science",
@@ -279,7 +495,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "How researchers who work across fields split work between AI tools",
    "dormant": false,
-   "last": "2026-11-06"
+   "last": "2026-11-06",
+   "res": []
   },
   {
    "slug": "scisyceval",
@@ -288,7 +505,14 @@ window.ATLAS = {
    "bed": "ai-that-does-science",
    "one": "Will AI build on a wrong science claim if you push?",
    "dormant": false,
-   "last": "2026-07-15"
+   "last": "2026-07-15",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "PDF",
+     "u": "https://dykang.github.io/papers/emnlp26_scisyceval.pdf"
+    }
+   ]
   },
   {
    "slug": "sysdesignbench",
@@ -297,7 +521,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "Can coding agents keep a system's design and code in step?",
    "dormant": false,
-   "last": "2026-09-30"
+   "last": "2026-09-30",
+   "res": []
   },
   {
    "slug": "proactivity-gym",
@@ -306,7 +531,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "How to judge an AI agent that helps a whole team unasked",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "user-aware-ai",
@@ -315,7 +541,14 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Can AI tell why a scientist does each step at the bench?",
    "dormant": false,
-   "last": "2026-11-30"
+   "last": "2026-11-30",
+   "res": [
+    {
+     "k": "Code",
+     "t": "cognitive-vqa",
+     "u": "https://github.com/minnesotanlp/cognitive-vqa"
+    }
+   ]
   },
   {
    "slug": "cogburden",
@@ -324,7 +557,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Estimates mental load from work activity and offers timely relief",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "lab-avatars",
@@ -333,7 +567,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "How much of a researcher an AI clone actually captures",
    "dormant": false,
-   "last": "2026-11-19"
+   "last": "2026-11-19",
+   "res": []
   },
   {
    "slug": "dual-loop",
@@ -342,7 +577,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Humans steer LLM evolutionary search out of plateaus",
    "dormant": false,
-   "last": "2026-11-18"
+   "last": "2026-11-18",
+   "res": []
   },
   {
    "slug": "health-world-model",
@@ -351,7 +587,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "How a health assistant could forecast where a condition is heading",
    "dormant": false,
-   "last": "2026-11-25"
+   "last": "2026-11-25",
+   "res": []
   },
   {
    "slug": "salpy",
@@ -360,7 +597,8 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Open decision model that learns when a second thought is worth it",
    "dormant": false,
-   "last": "2026-10-29"
+   "last": "2026-10-29",
+   "res": []
   },
   {
    "slug": "serum",
@@ -369,7 +607,19 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "First-person video turned into state maps of actions and intents",
    "dormant": false,
-   "last": "2026-10-06"
+   "last": "2026-10-06",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2607.29181",
+     "u": "https://arxiv.org/abs/2607.29181"
+    },
+    {
+     "k": "Page",
+     "t": "SERUM web",
+     "u": "https://minnesotanlp.github.io/SERUM-web/"
+    }
+   ]
   },
   {
    "slug": "latent-profiling",
@@ -378,7 +628,24 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Do simulated people act on the views they report in a survey?",
    "dormant": false,
-   "last": "2026-10-23"
+   "last": "2026-10-23",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2509.03736",
+     "u": "https://arxiv.org/abs/2509.03736"
+    },
+    {
+     "k": "Code",
+     "t": "latent_profile",
+     "u": "https://github.com/minnesotanlp/latent_profile"
+    },
+    {
+     "k": "Page",
+     "t": "latent profile",
+     "u": "https://minnesotanlp.github.io/latent_profile"
+    }
+   ]
   },
   {
    "slug": "aar",
@@ -387,7 +654,24 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "1,400 scavenger-hunt puzzles: strong tool users, weak navigators",
    "dormant": false,
-   "last": "2026-06-06"
+   "last": "2026-06-06",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2604.10261",
+     "u": "https://arxiv.org/abs/2604.10261"
+    },
+    {
+     "k": "Code",
+     "t": "the-amazing-agent-race",
+     "u": "https://github.com/minnesotanlp/the-amazing-agent-race"
+    },
+    {
+     "k": "Data",
+     "t": "Harbor",
+     "u": "https://registry.harborframework.com/datasets/minnesotanlp/aar/latest"
+    }
+   ]
   },
   {
    "slug": "ttu",
@@ -396,7 +680,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "How should an agent spend a fixed token budget while it works?",
    "dormant": false,
-   "last": "2026-05-26"
+   "last": "2026-05-26",
+   "res": []
   },
   {
    "slug": "policyttt",
@@ -405,7 +690,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "Can test-time training keep what a search found inside the model?",
    "dormant": false,
-   "last": "2026-02-23"
+   "last": "2026-02-23",
+   "res": []
   },
   {
    "slug": "sherlock",
@@ -414,7 +700,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "Rebuilding an agent's hidden harness code from its traces",
    "dormant": false,
-   "last": "2026-08-08"
+   "last": "2026-08-08",
+   "res": []
   },
   {
    "slug": "cu-detector",
@@ -423,7 +710,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Tell people from computer-use agents by mouse and key events",
    "dormant": false,
-   "last": "2026-08-18"
+   "last": "2026-08-18",
+   "res": []
   },
   {
    "slug": "econ-ai",
@@ -432,7 +720,8 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "Find the 'can't-fail' tasks that decide when AI automates a job",
    "dormant": false,
-   "last": "2026-12-01"
+   "last": "2026-12-01",
+   "res": []
   },
   {
    "slug": "augmented-reading",
@@ -441,7 +730,8 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "Which kinds of AI reading help actually help readers?",
    "dormant": false,
-   "last": "2026-06-05"
+   "last": "2026-06-05",
+   "res": []
   },
   {
    "slug": "k12-classroom",
@@ -450,7 +740,8 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "What automated feedback changes in teaching, and what it doesn't",
    "dormant": false,
-   "last": "2026-07-30"
+   "last": "2026-07-30",
+   "res": []
   },
   {
    "slug": "co-taxonomy",
@@ -459,7 +750,8 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "Experts and LLMs build taxonomies together for open-ended tasks",
    "dormant": false,
-   "last": "2026-07-15"
+   "last": "2026-07-15",
+   "res": []
   },
   {
    "slug": "ai-in-class",
@@ -468,7 +760,8 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "What happens when a course uses AI for grading and Q&A?",
    "dormant": false,
-   "last": "2025-12-28"
+   "last": "2025-12-28",
+   "res": []
   },
   {
    "slug": "reading-behavior",
@@ -477,7 +770,19 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "Mouse-tracked reading processes enrich preference labels",
    "dormant": false,
-   "last": "2026-05-14"
+   "last": "2026-05-14",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2511.21912",
+     "u": "https://arxiv.org/abs/2511.21912"
+    },
+    {
+     "k": "Code",
+     "t": "reading-behavior",
+     "u": "https://github.com/minnesotanlp/reading-behavior"
+    }
+   ]
   },
   {
    "slug": "narrative-coherence",
@@ -486,7 +791,14 @@ window.ATLAS = {
    "bed": "ai-in-learning-and-work",
    "one": "Do LLMs notice incoherence in stories?",
    "dormant": false,
-   "last": "2026-01-25"
+   "last": "2026-01-25",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2512.07777",
+     "u": "https://arxiv.org/abs/2512.07777"
+    }
+   ]
   },
   {
    "slug": "epistemic-llm",
@@ -495,7 +807,8 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "When to think vs. when to look; its benchmark became AAR",
    "dormant": false,
-   "last": "2026-06-05"
+   "last": "2026-06-05",
+   "res": []
   },
   {
    "slug": "agent-skills",
@@ -504,7 +817,8 @@ window.ATLAS = {
    "bed": "building-agent-systems",
    "one": "Can a computer-use agent mine reusable skills from its own runs?",
    "dormant": false,
-   "last": "2026-04-27"
+   "last": "2026-04-27",
+   "res": []
   },
   {
    "slug": "cogbench",
@@ -513,7 +827,29 @@ window.ATLAS = {
    "bed": "checking-what-ai-does",
    "one": "Classic psychology tests on LLMs: strong memory, weak control",
    "dormant": false,
-   "last": "2026-02-11"
+   "last": "2026-02-11",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2504.02789",
+     "u": "https://arxiv.org/abs/2504.02789"
+    },
+    {
+     "k": "Paper",
+     "t": "arXiv 2512.07777",
+     "u": "https://arxiv.org/abs/2512.07777"
+    },
+    {
+     "k": "Paper",
+     "t": "ACL Anthology",
+     "u": "https://aclanthology.org/2025.acl-long.1415/"
+    },
+    {
+     "k": "Page",
+     "t": "CogBench web",
+     "u": "https://minnesotanlp.github.io/CogBench-web/"
+    }
+   ]
   },
   {
    "slug": "trace-your-thinking",
@@ -522,7 +858,24 @@ window.ATLAS = {
    "bed": "people-and-agents-together",
    "one": "Interviews that map one person's reasons as a causal web",
    "dormant": false,
-   "last": "2026-09-30"
+   "last": "2026-09-30",
+   "res": [
+    {
+     "k": "Paper",
+     "t": "arXiv 2510.15144",
+     "u": "https://arxiv.org/abs/2510.15144"
+    },
+    {
+     "k": "Code",
+     "t": "trace-your-thinking",
+     "u": "https://github.com/jajamoa/trace-your-thinking"
+    },
+    {
+     "k": "Code",
+     "t": "HugAgent",
+     "u": "https://github.com/jajamoa/HugAgent"
+    }
+   ]
   }
  ],
  "cutoff": "2026-10-01",

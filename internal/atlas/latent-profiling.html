@@ -19,11 +19,11 @@
     <div class="txt">
       <h1>Latent Profiles for Social Simulation</h1>
       <p class="lede">Checks whether language-model agents that report a view in a survey then act on that view in a conversation.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2509.03736" target="_blank" rel="noopener"><b>Paper</b>arXiv 2509.03736</a><a class="chip" href="https://github.com/minnesotanlp/latent_profile" target="_blank" rel="noopener"><b>Code</b>latent_profile</a><a class="chip" href="https://minnesotanlp.github.io/latent_profile" target="_blank" rel="noopener"><b>Page</b>latent profile</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">James Mooney</span><span class="s">project lead</span></div>
         <div><span class="label">Team</span><span class="v">Josef Woldense, Zheng Robert Jia, Shirley Anugrah Hayati, My Ha Nguyen, Vipul Raheja</span><span class="s">advisor: Dongyeop Kang; co-authors from UMN, U. Chicago and Grammarly</span></div>
         <div><span class="label">Status</span><span class="v">Preprint, arXiv 2509.03736</span><span class="s">with a public project page</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/latent_profile">latent_profile</a> · <a href="https://arxiv.org/abs/2509.03736">Paper</a> · <a href="https://minnesotanlp.github.io/latent_profile">Website</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Emblem: two agents with a survey scale above each, a wavy conversation between them, and a dashed line checking whether one agent's reported view carries into the conversation"></svg>
@@ -82,27 +82,27 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label">Why it is hard</p>
+    <details class="more"><summary class="label">Why it is hard</summary>
     <h3 id="hard">Looking right is easier than being consistent</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Surface tests are easy to pass. Broad trends, like "people who disagree more agree less", show up even in small models. The failures appear only when a test holds one variable fixed and changes another.</p></div>
       <div><span class="n">II.</span><p>Many variables interact. Topic, bias instruction, preference and openness combine, and real settings are more tangled than any benchmark. The design has to pin down which one moved the outcome.</p></div>
       <div><span class="n">III.</span><p>Agreement is scored by a model. The judge is itself a language model, so its scores need checking against human annotation and other judges.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label">Still open</p>
+    <details class="more"><summary class="label">Still open</summary>
     <h3 id="open">Three questions</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Why do agents break the deeper tests? Topic contentiousness leaks into agreement even when two agents hold the same view; the cause inside the model is not known.</p></div>
       <div><span class="n">II.</span><p>Does scale fix it? The largest tested model is 12B, and the 8B models do best. Frontier models have not been run through the same tests.</p></div>
       <div><span class="n">III.</span><p>Other hidden states. Preference and openness are two choices among many. Whether the framework extends to other traits and to longer chains of behaviour is open.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>LATENT PROFILE</dt><dd>The hidden state an agent reveals when asked directly: here its preference on a topic and its openness to persuasion.</dd></div>
       <div><dt>BEHAVIOURAL COHERENCE</dt><dd>Acting in line with that profile when the setting changes, for example in a conversation.</dd></div>
@@ -113,15 +113,15 @@
       <div><dt>LLM-AS-JUDGE</dt><dd>A language model that reads the conversation and scores agreement, in place of a human rater.</dd></div>
       <div><dt>SYNTHETIC PARTICIPANT</dt><dd>A language-model agent used in place of a person in a social-science study.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li><a href="https://minnesotanlp.github.io/latent_profile">Project page</a>: topics, findings and the pass/fail table across nine models. <span class="k">project page</span></li>
       <li>Mooney et al. <a href="https://arxiv.org/abs/2509.03736">Are LLM Agents Behaviorally Coherent? Latent Profiles for Social Simulation</a>. <span class="k">arXiv 2509.03736</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

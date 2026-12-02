@@ -19,12 +19,12 @@
     <div class="txt">
       <h1>Meta Policy Optimization</h1>
       <p class="lede">Reinforcement learning in which a second model keeps rewriting the grader's rubric, so the model in training cannot game it.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2504.20157" target="_blank" rel="noopener"><b>Paper</b>arXiv 2504.20157</a><a class="chip" href="https://github.com/minnesotanlp/mpo" target="_blank" rel="noopener"><b>Code</b>mpo</a></nav>
       <span><span class="tag">Published · arXiv preprint 2025</span></span>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">first author, code</span></div>
         <div><span class="label">Team</span><span class="v">Chanwoo Park (MIT), Vipul Raheja, Dongyeop Kang</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Preprint</span><span class="s">arXiv 2504.20157</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/mpo">mpo</a> · <a href="https://arxiv.org/abs/2504.20157">arXiv</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="MPO emblem: a rubric page with a newly written line, circled by a loop that keeps rewriting it"></svg>
@@ -79,7 +79,7 @@
   </section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>POLICY</dt><dd>The model being trained.</dd></div>
       <div><dt>REWARD MODEL (RM)</dt><dd>Here, a language model that scores the policy's answers with a rubric prompt.</dd></div>
@@ -88,14 +88,14 @@
       <div><dt>PPO</dt><dd>Proximal Policy Optimization, a standard reinforcement-learning method for fine-tuning language models.</dd></div>
       <div><dt>ELO</dt><dd>A rating computed from many head-to-head comparisons; a higher number means the answers won more often.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li>Kim, Park, Raheja, Kang. Toward Evaluative Thinking: Meta Policy Optimization with Evolving Reward Models. <a href="https://arxiv.org/abs/2504.20157">arXiv 2504.20157</a>. <span class="k">preprint, Apr 2025</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

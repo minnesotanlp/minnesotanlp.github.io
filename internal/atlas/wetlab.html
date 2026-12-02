@@ -19,10 +19,10 @@
     <div class="txt">
       <h1>Agentic wet lab</h1>
       <p class="lede">An LLM runs a lab experiment in a loop: it pours, reads the instrument, and decides what to pour next. First in a simulator, then on real pumps.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://tzk1212123.github.io/agent-lab-demo/" target="_blank" rel="noopener"><b>Demo</b>agent lab demo</a></nav>
       <div class="facts">
         <div><span class="label">Team</span><span class="v">Shuyu Gan · DK</span><span class="s">mentor · advisor</span></div>
         <div><span class="label">Status</span><span class="v">In progress</span><span class="s">public demo of simulated runs</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://tzk1212123.github.io/agent-lab-demo/">Demo</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Agentic wet lab emblem: a dropper over a beaker, with a probe whose reading loops back to the dropper"></svg>
@@ -91,13 +91,13 @@
   </figure>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label" id="hard">Why it is hard</p>
+    <details class="more"><summary class="label" id="hard">Why it is hard</summary>
     <div class="grid2">
       <div><span class="n">I.</span><h3>The bench never matches the model</h3><p>The simulator assumes a pump delivers exactly what it is told. Real pumps need calibration, and dye stocks drift. A plan that cannot read back and correct will miss.</p></div>
       <div><span class="n">II.</span><h3>Not every step is automatic</h3><p>Setting up the beaker and rinsing the probe are still done by hand. The plan has to say which steps a person does and wait for them.</p></div>
       <div><span class="n">III.</span><h3>A fair race is hard to set up</h3><p>To compare an LLM with Bayesian optimisation, both need the same budget, and the score must come from re-testing the recipe each one recommends, not from its luckiest reading.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stands">
     <p class="label" id="stands">Where it stands</p>
@@ -107,15 +107,15 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label" id="open">Still open</p>
+    <details class="more"><summary class="label" id="open">Still open</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>Can an LLM planner match or beat Bayesian optimisation when each planner gets many repeats and its recommended recipe is re-tested?</p></div>
       <div><span class="n">II.</span><p>How far are real readings from the simulator's, and how much must the loop correct for pump dosing and probe drift?</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label" id="words">Words used here</p>
+    <details class="more"><summary class="label" id="words">Words used here</summary>
     <dl class="gloss">
       <div><dt>Wet lab</dt><dd>A lab where experiments use real liquids and chemicals, not only computers.</dd></div>
       <div><dt>Closed loop</dt><dd>A run where each measurement feeds back into the next setting. An open loop follows a fixed recipe.</dd></div>
@@ -125,14 +125,14 @@
       <div><dt>OFAT</dt><dd>One factor at a time: change a single setting while holding the rest fixed. The usual manual method.</dd></div>
       <div><dt>Delivered result</dt><dd>The score of the recipe a planner recommends, measured again on fresh runs, not its best single reading.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label" id="src">Sources</p>
+    <details class="more"><summary class="label" id="src">Sources</summary>
     <ul class="sources">
       <li><a href="https://tzk1212123.github.io/agent-lab-demo/">Public demo of recorded runs</a> <span class="k">decisions in these recordings come from the rule calculator, not the LLM</span></li>
     </ul>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

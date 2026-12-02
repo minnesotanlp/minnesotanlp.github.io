@@ -20,12 +20,12 @@
     <div class="txt">
       <h1>Science or Slop?</h1>
       <p class="lede">Six measures of "scientific slop" in AI-written papers, a benchmark of 390 matched paper pairs, and a public site that scores any paper from 0 to 100.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2610.00531" target="_blank" rel="noopener"><b>Paper</b>arXiv 2610.00531</a><a class="chip" href="https://scislop.open-galapagos.com" target="_blank" rel="noopener"><b>Page</b>scislop.open-galapagos.com</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Yerim Oh</span><span class="s">first author, Seoul National University</span></div>
         <div><span class="label">Team</span><span class="v">Young-Jun Lee, Jaewoo Ahn, Gunhee Kim, DK</span><span class="s">co-authors of the paper</span></div>
         <div><span class="label">Status</span><span class="v">Preprint, arXiv 2610.00531</span><span class="s">Oct 2026</span></div>
         <div><span class="label">Started</span><span class="v">Apr 2026</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://arxiv.org/abs/2610.00531">Paper</a> · <a href="https://scislop.open-galapagos.com">Slop Index site</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Science or Slop emblem: a paper whose sections are joined by a line of reasoning that breaks in the middle"></svg>
@@ -70,13 +70,13 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label" id="hard">Why it is hard</p>
+    <details class="more"><summary class="label" id="hard">Why it is hard</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>The failure lives between parts. Paraphrasing removes token-level signals, but it does not restore a missing link between a claim and its evidence.</p></div>
       <div><span class="n">II.</span><p>Scoring the measures invites gaming. Told to lower the slop score, a model can push a measure past the human level without fixing what the measure was meant to catch, so every repair has to be checked against the paper's own records.</p></div>
       <div><span class="n">III.</span><p>Poor human writing shows some of the same patterns. A useful measure has to separate what is specific to AI from plain weak writing.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="figsec" aria-labelledby="l2">
     <p class="label" id="l2">What the paper measured</p>
@@ -114,16 +114,16 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label" id="open">Still open</p>
+    <details class="more"><summary class="label" id="open">Still open</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>Can new kinds of slop be found automatically, and checked quickly on new papers?</p></div>
       <div><span class="n">II.</span><p>In find-fix-find loops, fixing one slop leaves others alive. Which kinds are hardest to fix, and why?</p></div>
       <div><span class="n">III.</span><p>Where does a slop measure help most: filtering AI slop, helping readers see what is new, or making AI-assisted writing better?</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label" id="words">Words used here</p>
+    <details class="more"><summary class="label" id="words">Words used here</summary>
     <dl class="gloss">
       <div><dt>SCIENTIFIC SLOP</dt><dd>Recurring breakdowns in how a paper's reasoning connects across sections, claims, citations and evidence.</dd></div>
       <div><dt>TOKEN-LEVEL DETECTOR</dt><dd>A detector, such as Binoculars, that judges text from word probabilities, one passage at a time.</dd></div>
@@ -132,15 +132,15 @@
       <div><dt>SCIENCE SLOP INDEX</dt><dd>100 × the mean of the three plane scores. Its bands (low, moderate, high, very high) are descriptive, not a calibrated probability.</dd></div>
       <div><dt>REWARD HACKING</dt><dd>Lowering a score without fixing what the score was meant to detect.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label" id="src">Sources</p>
+    <details class="more"><summary class="label" id="src">Sources</summary>
     <ul class="sources">
       <li><a href="https://arxiv.org/abs/2610.00531">Science or Slop?: Benchmarking and Mitigating Scientific Slop in AI-Generated Papers</a> <span class="k">arXiv 2610.00531: abstract, measures, index, Tables 2, 3, 12</span></li>
       <li><a href="https://scislop.open-galapagos.com">Science Slop Index</a> <span class="k">public site that scores a submitted paper</span></li>
     </ul>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

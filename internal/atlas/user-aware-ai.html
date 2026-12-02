@@ -19,10 +19,10 @@
     <div class="txt">
       <h1>User-Aware AI</h1>
       <p class="lede">Head-camera videos of scientists doing real lab work, and a test of whether AI can tell why they do each step.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://github.com/minnesotanlp/cognitive-vqa" target="_blank" rel="noopener"><b>Code</b>cognitive-vqa</a></nav>
       <div class="facts">
         <div><span class="label">Team</span><span class="v">Karin de Langis, Khanh Chi Le, Ruizi Wang, Shirley Anugrah Hayati, Andy J. Phu</span><span class="s">PI: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Active</span><span class="s">first questions released</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/cognitive-vqa">Benchmark repo</a> · <a href="kolab.html">Kolab</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="User-Aware AI emblem: a session timeline with the current clip in the middle and two arcs reaching back to an earlier cue and forward to a later proof"></svg>
@@ -95,14 +95,14 @@
   </figure>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label">Why it is hard</p>
+    <details class="more"><summary class="label">Why it is hard</summary>
     <h3 id="hard">The reason sits far away, and words give answers away</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Same action, many intents. A model that sees only the current clip has to guess. The evidence may be many minutes away, before or after.</p></div>
       <div><span class="n">II.</span><p>Language leaks. General science knowledge is often enough to pick the right answer without watching the video: about half of the generated questions could be answered blind. This is why the blind filter exists.</p></div>
       <div><span class="n">III.</span><p>Only the scientist knows. Computer scientists cannot reliably label a chemist's intent, so the experimenter's own words and interview are the reference.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stand">
     <p class="label">Where it stands</p>
@@ -114,7 +114,7 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label">Still open</p>
+    <details class="more"><summary class="label">Still open</summary>
     <h3 id="open">Four questions</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Are the labels good enough? How closely do automatically extracted actions match what actually happened?</p></div>
@@ -122,10 +122,10 @@
       <div><span class="n">III.</span><p>Who sets the human baseline? Only people from the same field (chemistry, biology) can answer these questions fairly, and they are hard to recruit.</p></div>
       <div><span class="n">IV.</span><p>Where does AI fit at the bench, as opposed to at the desk? A related atlas page: <a href="co-science.html">Co-Science</a>.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>INTENT CERTIFICATE</dt><dd>For a clip of an action, the smallest set of moments in the video that is both necessary and enough to convince a human checker what the person meant to do.</dd></div>
       <div><dt>VQA</dt><dd>Video question answering: a model watches video and answers questions about it. Here the questions are multiple choice with three answers.</dd></div>
@@ -135,15 +135,15 @@
       <div><dt>HEAD CAMERA</dt><dd>A small camera worn on the head, so the video shows what the person sees (also called egocentric video).</dd></div>
       <div><dt>DIARIZATION</dt><dd>Marking which speaker says each part of a transcript.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li><a href="https://github.com/minnesotanlp/cognitive-vqa">minnesotanlp/cognitive-vqa</a>, README and data/README.md (pipeline, question kinds, blind filter, released counts). <span class="k">public repo, commit of 8 Oct 2026</span></li>
       <li><a href="https://github.com/minnesotanlp/user_aware_ai_web">minnesotanlp/user_aware_ai_web</a> (source of the project site: team, participation steps, worked annotation example). <span class="k">public repo</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

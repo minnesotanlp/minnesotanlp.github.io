@@ -23,12 +23,12 @@
     <div class="txt">
       <h1>Meta<sup>n</sup></h1>
       <p class="lede">A stack of agent layers in which each new layer writes code that changes how the layer below it works.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2608.24735" target="_blank" rel="noopener"><b>Paper</b>arXiv 2608.24735</a><a class="chip" href="https://github.com/minnesotanlp/meta-n" target="_blank" rel="noopener"><b>Code</b>meta-n</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Zae Myung Kim</span><span class="s">first author, code</span></div>
         <div><span class="label">Team</span><span class="v">Young-Jun Lee, Seungyeon Jwa, Dongyeop Kang</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Accepted, NeurIPS 2026</span><span class="s">arXiv 2608.24735</span></div>
         <div><span class="label">Started</span><span class="v">2026</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/meta-n">meta-n</a> · <a href="https://arxiv.org/abs/2608.24735">arXiv</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Meta^n emblem: four layers stacked on a base solver, a ring beside them reading traces upward and writing the newest layer on top"></svg>
@@ -102,14 +102,14 @@
   </figure>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label">Why it is hard</p>
+    <details class="more"><summary class="label">Why it is hard</summary>
     <h3 id="hard">More layers can mean more ways to break</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>A meta-layer must <i>construct</i>, not only judge. Writing code that helps a solver it does not control is harder than accepting or rejecting an answer.</p></div>
       <div><span class="n">II.</span><p>Stacks regress. A deeper layer can undo a good change, as in the lineage above.</p></div>
       <div><span class="n">III.</span><p>Fair comparison is costly. Every round spends model calls, so a comparison with baselines such as OpenEvolve and Gödel Agent has to match token budgets.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stand">
     <p class="label">Where it stands</p>
@@ -121,17 +121,17 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label">Still open</p>
+    <details class="more"><summary class="label">Still open</summary>
     <h3 id="open">Three questions</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Are the roles real? The paper names roles such as remediator, librarian and router. How stable the roles are across tasks is still a question.</p></div>
       <div><span class="n">II.</span><p>How much of the gain is search? Some of the lift may come from trying many candidates. Separating that from what the layers add needs more best-of-N controls.</p></div>
       <div><span class="n">III.</span><p>What should a meta-layer see? The code library, the outer context and depth beyond one layer are all candidates. Which signal matters most per task is not settled.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>Ω (META-OPERATION)</dt><dd>One fixed prompt and parser that reads traces and writes code for a new layer. It is the same at every depth.</dd></div>
       <div><dt>META-LAYER</dt><dd>A wrapper around the layers below. It runs injected code before and around the solver.</dd></div>
@@ -141,14 +141,14 @@
       <div><dt>ARCHIVE</dt><dd>Every scored stack, kept so the search can return to the best one.</dd></div>
       <div><dt>BEST-OF-N</dt><dd>Running a solver N times and keeping the best try. A baseline that any search must beat.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li>Kim, Lee, Jwa, Kang. Meta^n: Recursive Self-Improvement through Emergent Depth. <a href="https://arxiv.org/abs/2608.24735">arXiv 2608.24735</a>. <span class="k">preprint, Aug 2026; accepted at NeurIPS 2026</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>
