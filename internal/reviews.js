@@ -39,10 +39,11 @@
     select.appendChild(new Option(names.length ? "Choose your name" : "Type your name below", ""));
     names.forEach(n => select.appendChild(new Option(n, n)));
     select.appendChild(new Option("Someone else…", OTHER));
-    const sync = () => { other.hidden = select.value !== OTHER; other.required = !other.hidden; };
+    const sync = () => { other.hidden = select.value !== OTHER; };
     select.onchange = sync;
     if (current && names.includes(current)) select.value = current;
-    else if (current || !names.length) { select.value = OTHER; other.value = current || ""; }
+    else if (current) { select.value = OTHER; other.value = current; }
+    else if (!names.length) select.value = OTHER;
     sync();
   }
   function readName(select, other) {

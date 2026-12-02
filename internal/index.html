@@ -99,13 +99,13 @@ footer.site .wrap{padding:16px 24px;}
   <form class="login" id="login" autocomplete="on">
     <h1>Lab internal</h1>
     <p class="sub">For Minnesota NLP members only.</p>
-    <label for="who">Your name</label>
-    <select id="who" required><option value="">Loading lab members…</option></select>
-    <input type="text" id="who-other" placeholder="Your full name" hidden autocomplete="name">
     <label for="uid">ID</label>
     <input type="text" id="uid" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
     <label for="pw">Password</label>
     <input type="password" id="pw" name="password" autocomplete="current-password" required>
+    <label for="who">Your name <span style="font-weight:400;color:var(--mute)">(for interview sign-ups; you can set it later)</span></label>
+    <select id="who"><option value="">Loading lab members…</option></select>
+    <input type="text" id="who-other" placeholder="Your full name" hidden autocomplete="name">
     <label class="remember"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
     <button type="submit" id="go">Sign in</button>
     <div class="msg" id="msg" role="alert"></div>
@@ -206,9 +206,8 @@ footer.site .wrap{padding:16px 24px;}
       let html;
       try { html = await decrypt(raw, p); }
       catch(err) { $("msg").textContent = "ID or password is not correct."; $("pw").select(); return; }
-      if (!MNLP.readLoginName()) { $("msg").textContent = "Pick your name."; return; }
       saveKey(raw, $("remember").checked);
-      MNLP.saveName(MNLP.readLoginName(), $("remember").checked);
+      if (MNLP.readLoginName()) MNLP.saveName(MNLP.readLoginName(), $("remember").checked);
       $("pw").value = "";
       render(html);
     } catch(err) {
