@@ -88,7 +88,7 @@ footer.site .wrap{padding:16px 24px;}
 <body>
 <header class="site"><div class="wrap">
   <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal</small></a>
-  <div class="hright"><a class="hbtn" id="atlaslink" href="atlas/" hidden style="text-decoration:none;margin-right:10px">Lab atlas · preview</a><button class="hbtn" id="logout" hidden>Sign out</button></div>
+  <div class="hright"><button class="hbtn" id="logout" hidden>Sign out</button></div>
 </div></header>
 
 <main>
@@ -175,17 +175,48 @@ footer.site .wrap{padding:16px 24px;}
       sec.classList.add("panel"); sec.id = "tab-" + id;
       panels.appendChild(sec);
     });
+    addAtlasTab(bar, panels);
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
-    $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false; $("atlaslink").hidden = false;
+    $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
     MNLP.enhance(panels);
     const want = location.hash.slice(1);
-    show(sections.some(s => s.dataset.tab === want) ? want : (sections[0] && sections[0].dataset.tab));
+    show(sections.some(s => s.dataset.tab === want) || want === "atlas" ? want : (sections[0] && sections[0].dataset.tab));
+  }
+
+  // The lab atlas (internal/atlas/) is its own set of pages, not part of the encrypted content.
+  // It gets a tab right after Intern and opens in a frame that grows with the page inside it.
+  function addAtlasTab(bar, panels){
+    const b = document.createElement("button");
+    b.type = "button"; b.role = "tab"; b.dataset.tab = "atlas"; b.textContent = "Atlas";
+    b.onclick = () => { location.hash = "atlas"; show("atlas"); };
+    const intern = [...bar.children].find(x => /intern/i.test(x.textContent));
+    if (intern) intern.after(b); else bar.appendChild(b);
+    const sec = document.createElement("section");
+    sec.dataset.tab = "atlas"; sec.className = "panel atlas-panel"; sec.id = "tab-atlas";
+    sec.innerHTML = '<iframe id="atlasframe" title="Lab atlas" style="width:100%;border:0;display:block;min-height:70vh;background:var(--bg)"></iframe>';
+    panels.appendChild(sec);
+  }
+  function fitAtlas(){
+    const fr = $("atlasframe");
+    try { const d = fr.contentDocument; fr.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + "px"; } catch(e) {}
+  }
+  function openAtlas(){
+    const fr = $("atlasframe"); if (!fr || fr.dataset.ready) return;
+    fr.dataset.ready = "1";
+    fr.addEventListener("load", () => {
+      fitAtlas();
+      try { new ResizeObserver(fitAtlas).observe(fr.contentDocument.body); } catch(e) {}
+      const top = $("tabbar").getBoundingClientRect().top + scrollY;
+      if (scrollY > top) scrollTo(0, top);
+    });
+    fr.src = "atlas/";
   }
 
   function show(id){
     document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
     document.querySelectorAll("#panels > section").forEach(s => s.hidden = s.dataset.tab !== id);
+    if (id === "atlas") openAtlas();
   }
 
   window.addEventListener("hashchange", () => { if (!$("portal").hidden) show(location.hash.slice(1)); });

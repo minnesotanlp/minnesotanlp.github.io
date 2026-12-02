@@ -23,6 +23,11 @@
 .list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .list li a.main { display: flex; flex-direction: column; gap: 2px; text-decoration: none; min-width: 0; }
 .list li a.main:hover .nm { text-decoration: underline; text-decoration-color: var(--accent); }
+.list .nmrow { display: flex; align-items: center; gap: 10px; }
+.list .fx { display: inline-flex; flex: none; }
+.list .fx img, .list .fx i { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--paper); margin-left: -7px; background: var(--paper-2); display: inline-flex; align-items: center; justify-content: center; font: 500 9.5px/1 var(--font-mono); font-style: normal; color: var(--ink-2); }
+.list .fx > :first-child { margin-left: 0; outline: 1.5px solid var(--accent); outline-offset: -1px; }
+.stage-cap .cface { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; align-self: center; border: 1px solid var(--line); }
 .list .nm { font: 400 16.5px/1.25 var(--font-display); }
 .list .on { font-size: 13px; color: var(--ink-2); }
 .list .ld { font: 400 11px/1.4 var(--font-mono); color: var(--ink-2); }
@@ -131,7 +136,7 @@
       if (me) g.insertAdjacentHTML('beforeend', `<path d="${scribble(st.seed, st.r * 1.42, st.r * 1.24)}" class="sta ring" pathLength="1" stroke-width="1.8"></path>`);
     });
     atlas.querySelectorAll('.bedlbl').forEach(t => t.setAttribute('fill-opacity', !slug || t.dataset.bed === bed ? 1 : .3));
-    cap.innerHTML = s ? `<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
+    cap.innerHTML = s ? `${(s.people || [])[0] && s.people[0].f ? `<img class="cface" src="people/${esc(s.people[0].f)}" alt="">` : ''}<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
   };
   atlas.querySelectorAll('.stone').forEach(a => {
     a.addEventListener('mouseenter', () => show(a.dataset.slug)); a.addEventListener('mouseleave', () => show(null));
@@ -141,7 +146,9 @@
   }
   // list view (always present; the only view on phones)
   const chips = p => (p.res || []).map(r => `<a class="chip" href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.k)}</b>${esc(r.t)}</a>`).join('');
-  const row = (p, extra) => `<li><a class="main" href="${p.slug}.html"><span class="nm">${esc(p.name)}</span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || '')}${extra || ''}</span></a><span class="chips">${chips(p)}<a class="chip go" href="${p.slug}.html">Open →</a></span></li>`;
+  const face = x => x.f ? `<img src="people/${esc(x.f)}" alt="${esc(x.n)}" title="${esc(x.n)}" loading="lazy">` : `<i title="${esc(x.n)}">${esc(x.n.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase())}</i>`;
+  const faces = p => (p.people || []).length ? `<span class="fx">${p.people.slice(0, 4).map(face).join('')}</span>` : '';
+  const row = (p, extra) => `<li><a class="main" href="${p.slug}.html"><span class="nmrow">${faces(p)}<span class="nm">${esc(p.name)}</span></span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || '')}${extra || ''}</span></a><span class="chips">${chips(p)}<a class="chip go" href="${p.slug}.html">Open →</a></span></li>`;
   document.getElementById('list').innerHTML = BEDS.map(b => {
     const mine = PROJECTS.filter(p => p.bed === b.id); if (!mine.length) return '';
     return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => row(p)).join('') + `</ul></section>`;
