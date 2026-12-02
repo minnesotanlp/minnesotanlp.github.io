@@ -1,29 +1,27 @@
 /**
  * Intern interest + interview reviews for minnesotanlp.github.io/internal.
  *
- * Paste into the applicant spreadsheet: Extensions > Apps Script > Code.gs.
+ * A standalone Apps Script web app. It writes to a results spreadsheet (RESULTS_SHEET_ID) that the
+ * lab can read: tab "Interest" (one row per applicant and lab member), tab "Reviews" (one row per
+ * review), and tab "Summary" (one row per applicant, filled by formulas).
  * Deploy > New deployment > Web app; Execute as: Me; Who has access: Anyone.
- * Full steps: internal/admin.html, section 5.
  *
- * Storage (tabs are created on first use, in this spreadsheet):
- *   "Site interest"  one row per (applicant row, lab member): Interested TRUE/FALSE
- *   "Site reviews"   one row per submitted review (append-only)
- * The "Site interview" and "Site reviews" columns of "Form Responses 1" get a short summary.
- *
- * Every request must carry API_SECRET. The same value sits inside the encrypted portal
- * content, so only people who can sign in to the portal can read or write here.
+ * Every request must carry API_SECRET. The same value sits inside the encrypted portal content,
+ * so only people who can sign in to the portal can read or write here.
  * Keep the filled-in copy of this file out of the public repository.
  */
 const API_SECRET = '__API_SECRET__';
-const NOTIFY_EMAIL = '';      // empty: the account that deployed the script (DK)
+const RESULTS_SHEET_ID = '__RESULTS_SHEET_ID__';
+const NOTIFY_EMAIL = '';      // empty: the account that deployed the script
 const SLACK_WEBHOOK_URL = ''; // optional: a Slack "Incoming Webhook" URL
 const PORTAL_URL = 'https://minnesotanlp.github.io/internal/';
-const RESPONSES = 'Form Responses 1';
-const INTEREST = 'Site interest';
-const REVIEWS = 'Site reviews';
-const INTEREST_HEAD = ['Row', 'Applicant', 'Lab member', 'Interested', 'Updated'];
-const REVIEW_HEAD = ['Submitted', 'Row', 'Applicant', 'Reviewer', 'Interview date', 'Recommendation',
+const INTEREST = 'Interest';
+const REVIEWS = 'Reviews';
+const SUMMARY = 'Summary';
+const INTEREST_HEAD = ['Applicant ID', 'Applicant', 'Lab member', 'Interested', 'Updated'];
+const REVIEW_HEAD = ['Submitted', 'Applicant ID', 'Applicant', 'Reviewer', 'Interview date', 'Recommendation',
   'Score (1-5)', 'Strengths', 'Concerns', 'Suggested project / mentor', 'Review ID'];
+const SUMMARY_HEAD = ['Applicant ID', 'Applicant', 'DK eval', 'Interested to interview', 'Reviews', 'Recommendations', 'Average score'];
 const RECS = ['Strong yes', 'Yes', 'Maybe', 'No'];
 
 function doGet() {
@@ -33,7 +31,7 @@ function doGet() {
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'Bad request.' }); }
-  if (!API_SECRET || API_SECRET.indexOf('__') === 0 || req.secret !== API_SECRET) {
+  if (API_SECRET.indexOf('__') === 0 || RESULTS_SHEET_ID.indexOf('__') === 0 || req.secret !== API_SECRET) {
     return json_({ ok: false, error: 'Not authorized.' });
   }
   const lock = LockService.getScriptLock();
@@ -67,41 +65,42 @@ function state_() {
 }
 
 function setInterest_(req) {
-  const row = applicantRow_(req.row), who = name_(req.name);
+  const row = applicantRow_(req.row), who = name_(req.name), applicant = applicant_(req.applicant);
   const sh = tab_(INTEREST, INTEREST_HEAD), data = rows_(sh), on = !!req.interested;
   const i = data.findIndex(r => Number(r[0]) === row && String(r[2]) === who);
-  const line = [row, applicantName_(row), who, on, new Date()];
+  const line = [row, applicant, who, on, new Date()];
   if (i >= 0) sh.getRange(i + 2, 1, 1, line.length).setValues([line]);
   else sh.appendRow(line);
-  summarize_(row);
+  ensureSummary_(row, applicant);
   return Object.assign({ ok: true }, state_());
 }
 
 function addReview_(req) {
-  const row = applicantRow_(req.row), who = name_(req.name), r = req.review || {};
+  const row = applicantRow_(req.row), who = name_(req.name), applicant = applicant_(req.applicant), r = req.review || {};
   if (RECS.indexOf(r.rec) < 0) throw new Error('Pick a recommendation.');
   const score = r.score === '' || r.score == null ? '' : Number(r.score);
   if (score !== '' && !(score >= 1 && score <= 5)) throw new Error('Score must be 1 to 5.');
   const text = s => String(s || '').slice(0, 5000);
   if (!text(r.strengths).trim() && !text(r.concerns).trim()) throw new Error('Write at least strengths or concerns.');
-  const applicant = applicantName_(row);
   const id = Utilities.getUuid();
   tab_(REVIEWS, REVIEW_HEAD).appendRow([new Date(), row, applicant, who, text(r.date).slice(0, 10), r.rec, score,
     text(r.strengths), text(r.concerns), text(r.project), id]);
-  summarize_(row);
+  ensureSummary_(row, applicant);
   notify_(applicant, who, r, score);
   return Object.assign({ ok: true }, state_());
 }
 
-// Short summary in the responses sheet so the sheet shows what the portal shows.
-function summarize_(row) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(RESPONSES);
-  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
-  const s = state_();
-  const set = (title, value) => { const c = head.indexOf(title); if (c >= 0) sh.getRange(row, c + 1).setValue(value); };
-  set('Site interview', (s.interest[row] || []).join(', '));
-  const rv = s.reviews[row] || [];
-  set('Site reviews', rv.map(x => `${x.reviewer}: ${x.rec}${x.score ? ' (' + x.score + '/5)' : ''}`).join('\n'));
+// The Summary tab has one row per applicant, computed by formulas. Add a row for a new applicant.
+function ensureSummary_(row, applicant) {
+  const sh = tab_(SUMMARY, SUMMARY_HEAD);
+  if (rows_(sh).some(r => Number(r[0]) === row)) return;
+  const n = sh.getLastRow() + 1, a = 'A' + n;
+  sh.getRange(n, 1, 1, 2).setValues([[row, applicant]]);
+  sh.getRange(n, 4, 1, 4).setFormulas([[
+    `=IFERROR(TEXTJOIN(", ",TRUE,FILTER(Interest!C:C,Interest!A:A=${a},Interest!D:D=TRUE)),"")`,
+    `=COUNTIF(Reviews!B:B,${a})`,
+    `=IFERROR(TEXTJOIN(", ",TRUE,FILTER(Reviews!D:D&": "&Reviews!F:F,Reviews!B:B=${a})),"")`,
+    `=IFERROR(AVERAGEIFS(Reviews!G:G,Reviews!B:B,${a},Reviews!G:G,"<>"),"")`]]);
 }
 
 function notify_(applicant, who, r, score) {
@@ -124,15 +123,16 @@ function notify_(applicant, who, r, score) {
   }
 }
 
+// Applicant ID = the applicant's row number in the (private) form responses sheet.
 function applicantRow_(v) {
   const row = Number(v);
-  const sh = SpreadsheetApp.getActive().getSheetByName(RESPONSES);
-  if (!(row >= 2 && row <= sh.getLastRow() && Math.floor(row) === row)) throw new Error('Unknown applicant.');
+  if (!(row >= 2 && row <= 100000 && Math.floor(row) === row)) throw new Error('Unknown applicant.');
   return row;
 }
-function applicantName_(row) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(RESPONSES);
-  return String(sh.getRange(row, 2).getValue()).trim();
+function applicant_(v) {
+  const s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!s) throw new Error('Unknown applicant.');
+  return s;
 }
 function name_(v) {
   const s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -140,7 +140,7 @@ function name_(v) {
   return s;
 }
 function tab_(title, head) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(RESULTS_SHEET_ID);
   let sh = ss.getSheetByName(title);
   if (!sh) { sh = ss.insertSheet(title); sh.appendRow(head); sh.setFrozenRows(1); }
   return sh;

@@ -100,9 +100,9 @@ footer.site .wrap{padding:16px 24px;}
 
   <section class="card">
     <h2>4. Connect interest and reviews (once)</h2>
-    <p class="what">Cards have an <em>Interested in interviewing</em> button and a review form. They are saved in two new tabs of the
-    applicant spreadsheet (<em>Site interest</em>, <em>Site reviews</em>) through a small Google Apps Script, which also emails you each new review.
-    Do this once, signed in to Google with the account that owns the spreadsheet (dongyeop@umn.edu).</p>
+    <p class="what">Cards have an <em>Interested in interviewing</em> button and a review form. They are saved in the lab's interview results
+    spreadsheet (linked inside the portal) through a small Google Apps Script, which also emails you each new review.
+    Do this once, signed in to Google with the account that owns the results spreadsheet.</p>
     <form id="fApi" class="grid" autocomplete="off">
       <div><label for="aId">Portal ID</label><input type="text" id="aId" required autocapitalize="off" spellcheck="false"></div>
       <div><label for="aPw">Portal password</label><input type="password" id="aPw" required></div>
@@ -111,7 +111,7 @@ footer.site .wrap{padding:16px 24px;}
         <textarea class="code" id="code" readonly hidden></textarea></div>
     </form>
     <ol class="steps" style="margin-top:14px">
-      <li>Open the <a href="https://docs.google.com/spreadsheets/d/1YCwB9dfa7jRoGo8KNwl8hAFk6GheuMHHaBM_UDsKRf0/edit" target="_blank" rel="noopener">applicant spreadsheet</a>, then <em>Extensions → Apps Script</em>.</li>
+      <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.</li>
       <li>Delete what is in <code>Code.gs</code>, paste the copied code, and save. The code holds a secret: do not put this filled-in copy anywhere public.</li>
       <li>Optional, for Slack: in Slack create an <em>Incoming Webhook</em> for your DM or a private channel, and paste its URL into <code>SLACK_WEBHOOK_URL</code>. Email goes to you either way; change <code>NOTIFY_EMAIL</code> to send it elsewhere.</li>
       <li><em>Deploy → New deployment</em>, type <em>Web app</em>. Execute as: <em>Me</em>. Who has access: <em>Anyone</em>. Deploy, allow the permissions, and copy the <em>Web app URL</em>.</li>
@@ -188,7 +188,9 @@ footer.site .wrap{padding:16px 24px;}
       if (!secret) return say(m, "This content has no reviews secret. Ask whoever built the Intern tab to regenerate it.");
       const r = await fetch("../tools/intern-reviews.gs", {cache: "no-store"});
       if (!r.ok) throw new Error("Could not load tools/intern-reviews.gs (" + r.status + ").");
-      const code = (await r.text()).replace("'__API_SECRET__'", "'" + secret + "'");
+      const sheet = (html.match(/data-results-sheet="([^"]*)"/) || [])[1] || "";
+      if (!sheet) return say(m, "This content has no results spreadsheet. Ask whoever built the Intern tab to regenerate it.");
+      const code = (await r.text()).replace("'__API_SECRET__'", "'" + secret + "'").replace("'__RESULTS_SHEET_ID__'", "'" + sheet + "'");
       $("code").value = code; $("code").hidden = false;
       try { await navigator.clipboard.writeText(code); say(m, "Copied. Paste it into Code.gs (step 2 below).", true); }
       catch (e) { $("code").select(); say(m, "Select all in the box below and copy it.", true); }

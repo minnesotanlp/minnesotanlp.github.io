@@ -132,7 +132,7 @@
         onclick: async e => {
           if (!getName()) return askName();
           const b = e.currentTarget; b.disabled = true; msg.textContent = "Saving…";
-          try { await call("interest", { row: Number(row), interested: !mine }); paint(); }
+          try { await call("interest", { row: Number(row), applicant: card.dataset.name, interested: !mine }); paint(); }
           catch (err) { msg.textContent = err.message; b.disabled = false; }
         } }, mine ? "✓ You are interested in interviewing" : "Interested in interviewing"),
       h("span", { class: "rv-who" }, people.length ? "Interested: " + people.join(", ") : "No one has signed up to interview yet."),
@@ -164,7 +164,7 @@
         score: f.score.value, strengths: f.strengths.value, concerns: f.concerns.value, project: f.project.value };
       if (!review.strengths.trim() && !review.concerns.trim()) { msg.textContent = "Write at least strengths or concerns."; return; }
       btn.disabled = true; msg.textContent = "Submitting…";
-      try { await call("review", { row: Number(row), review }); paint(); }
+      try { await call("review", { row: Number(row), applicant, review }); paint(); }
       catch (err) { msg.textContent = err.message; btn.disabled = false; }
     } },
       h("div", { class: "rv-grid" },
