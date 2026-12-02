@@ -100,12 +100,11 @@ footer.site .wrap{padding:16px 24px;}
 
   <section class="card">
     <h2>4. Interest and interview reviews</h2>
-    <p class="what">Lab members add their interest and reviews in the lab's interview sheet in Google Sheets. The portal links to it from every card.
-    To get an email for new entries, the sheet's owner turns on <em>Tools → Notification settings → Edit notifications → Any changes are made</em>.</p>
+    <p class="what">Applicants, interview interest and reviews live in the lab dashboard's intern database (its <em>Interns</em> page), where each lab member signs in with their own account. The portal's Intern tab shows a read-only copy that the dashboard publishes every couple of minutes, encrypted with the portal password.</p>
     <ol class="steps">
-      <li>To let a new lab member write there, open the sheet from the portal and use <em>Share</em> to add their Google account as an editor.</li>
-      <li>Do not turn on "Anyone with the link": the sheet holds reviews of applicants.</li>
-      <li>For a new applicant, add a row in the Interest tab. The Reviews tab's applicant list follows it.</li>
+      <li>Vote and write reviews on the dashboard's Interns page; each applicant in the portal links there.</li>
+      <li>New applicants are imported on the dashboard's host: <code>node lab/scripts/interns-import.js</code> (see the top of that file).</li>
+      <li>After changing the portal password here, update <code>INTERNAL_PORTAL_ID</code> / <code>INTERNAL_PORTAL_PW</code> in the dashboard's <code>lab/.env</code>, or the Intern and Compute tabs stop updating.</li>
     </ol>
   </section>
 
