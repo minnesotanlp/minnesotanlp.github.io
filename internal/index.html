@@ -92,7 +92,7 @@ footer.site .wrap{padding:16px 24px;}
 <body>
 <header class="site"><div class="wrap">
   <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal</small></a>
-  <div class="hright"><span class="whoami" id="whoami" hidden></span><button class="hbtn" id="logout" hidden>Sign out</button></div>
+  <div class="hright"><a class="hbtn" id="atlaslink" href="atlas.html" hidden style="text-decoration:none;margin-right:10px">Lab atlas · preview</a><span class="whoami" id="whoami" hidden></span><button class="hbtn" id="logout" hidden>Sign out</button></div>
 </div></header>
 
 <main>
@@ -111,7 +111,7 @@ footer.site .wrap{padding:16px 24px;}
     <div class="msg" id="msg" role="alert"></div>
     <div class="help">
       <p><strong>No ID or password?</strong> Ask Dongyeop Kang or your lab mentor. They are shared only in person or by direct message.</p>
-      <p>Managers: <a href="admin.html">change the password or edit the content</a>.</p>
+      <p>Managers: <a href="admin.html">change the password or edit the content</a>, or <a href="atlas-admin.html">encrypt the lab atlas</a>.</p>
     </div>
   </form>
 
@@ -184,7 +184,7 @@ footer.site .wrap{padding:16px 24px;}
     });
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
-    $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
+    $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false; $("atlaslink").hidden = false;
     MNLP.enhance(panels);
     const want = location.hash.slice(1);
     show(sections.some(s => s.dataset.tab === want) ? want : (sections[0] && sections[0].dataset.tab));
