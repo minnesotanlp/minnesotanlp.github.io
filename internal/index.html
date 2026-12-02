@@ -36,6 +36,11 @@ main{flex:1;}
 .msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--err);}
 .help{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:13.5px;color:var(--mute);}
 .help p{margin:0 0 6px;}
+.login select,.login input#who-other{width:100%;font-size:16px;padding:10px 12px;border:1px solid #ccc;border-radius:6px;background:#fff;}
+.login input#who-other{margin-top:8px;}
+.whoami{color:#fff;font-size:14px;opacity:.9;margin-right:12px;}
+.whoami button{background:none;border:0;color:var(--gold);cursor:pointer;font-size:14px;padding:0 0 0 6px;text-decoration:underline;}
+.hright{display:flex;align-items:center;}
 
 /* portal */
 .tabs{background:#fff;border-bottom:1px solid var(--line);}
@@ -47,18 +52,56 @@ main{flex:1;}
 .panel[hidden]{display:none;}
 footer.site{background:var(--maroon);color:rgba(255,255,255,.85);font-size:13px;}
 footer.site .wrap{padding:16px 24px;}
+/* interest + reviews (reviews.js) */
+.rv-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);background:#fffdf6;font-size:14px;}
+.rv-int{background:#fff;color:var(--maroon);border:1px solid var(--maroon);border-radius:6px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;}
+.rv-int.on{background:var(--maroon);color:#fff;}
+.rv-int[disabled]{opacity:.6;cursor:wait;}
+.rv-who{color:#444;}
+.rv-off{color:var(--mute);font-style:italic;}
+.rv-msg{color:var(--err);font-size:13.5px;}
+.rv-box{border-top:1px solid var(--line);padding:6px 20px 18px;}
+.rv-box h4{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--maroon);margin:14px 0 8px;}
+.rv-none{color:var(--mute);font-style:italic;font-size:14px;margin:0 0 8px;}
+.rv-item{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;}
+.rv-item p{margin:6px 0 0;white-space:pre-line;}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.rv-rec{border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;border:1px solid #999;}
+.rv-strongyes{background:#0f766e;color:#fff;border-color:#0f766e;}
+.rv-yes{color:#0f766e;border-color:#0f766e;}
+.rv-maybe{color:#a16207;border-color:#a16207;}
+.rv-no{color:var(--err);border-color:var(--err);}
+.rv-date{color:var(--mute);font-size:12.5px;margin-left:auto;}
+.rv-write summary{cursor:pointer;color:var(--maroon);font-weight:600;font-size:14.5px;margin-top:4px;}
+.rv-form{margin-top:10px;display:grid;gap:10px;max-width:760px;}
+.rv-form label{display:grid;gap:4px;font-size:13px;font-weight:600;}
+.rv-form input[type=text],.rv-form input[type=date],.rv-form select,.rv-form textarea{font:inherit;font-size:14.5px;font-weight:400;padding:7px 9px;border:1px solid #ccc;border-radius:6px;}
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rv-form fieldset{border:1px solid var(--line);border-radius:6px;padding:6px 10px 8px;margin:0;font-size:13px;}
+.rv-form legend{font-weight:600;padding:0 4px;}
+.rv-radio{display:inline-flex!important;align-items:center;gap:5px;margin-right:16px;font-weight:400!important;font-size:14.5px!important;}
+.rv-note{color:var(--mute);font-size:12.5px;margin:0;}
+.rv-form button[type=submit]{justify-self:start;background:var(--maroon);color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:14.5px;font-weight:600;cursor:pointer;}
+.rv-form button[disabled]{opacity:.6;cursor:wait;}
+.rv-askname{background:#fff8e1;border:1px solid #f3d77a;border-radius:8px;padding:12px 14px;margin:0 0 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;}
+.rv-askname select,.rv-askname input{font-size:14.5px;padding:6px 8px;border:1px solid #ccc;border-radius:6px;}
+.rv-askname button{background:var(--maroon);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer;}
+@media (max-width:640px){.rv-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 <header class="site"><div class="wrap">
   <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal</small></a>
-  <button class="hbtn" id="logout" hidden>Sign out</button>
+  <div class="hright"><span class="whoami" id="whoami" hidden></span><button class="hbtn" id="logout" hidden>Sign out</button></div>
 </div></header>
 
 <main>
   <form class="login" id="login" autocomplete="on">
     <h1>Lab internal</h1>
     <p class="sub">For Minnesota NLP members only.</p>
+    <label for="who">Your name</label>
+    <select id="who" required><option value="">Loading lab members…</option></select>
+    <input type="text" id="who-other" placeholder="Your full name" hidden autocomplete="name">
     <label for="uid">ID</label>
     <input type="text" id="uid" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
     <label for="pw">Password</label>
@@ -80,6 +123,7 @@ footer.site .wrap{padding:16px 24px;}
 
 <footer class="site"><div class="wrap">Minnesota NLP · Computer Science &amp; Engineering, University of Minnesota</div></footer>
 
+<script src="reviews.js"></script>
 <script>
 /*
  * The portal content is AES-GCM encrypted in content.enc.json.
@@ -141,6 +185,7 @@ footer.site .wrap{padding:16px 24px;}
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
     $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
+    MNLP.enhance(panels);
     const want = location.hash.slice(1);
     show(sections.some(s => s.dataset.tab === want) ? want : (sections[0] && sections[0].dataset.tab));
   }
@@ -161,7 +206,9 @@ footer.site .wrap{padding:16px 24px;}
       let html;
       try { html = await decrypt(raw, p); }
       catch(err) { $("msg").textContent = "ID or password is not correct."; $("pw").select(); return; }
+      if (!MNLP.readLoginName()) { $("msg").textContent = "Pick your name."; return; }
       saveKey(raw, $("remember").checked);
+      MNLP.saveName(MNLP.readLoginName(), $("remember").checked);
       $("pw").value = "";
       render(html);
     } catch(err) {
@@ -169,7 +216,8 @@ footer.site .wrap{padding:16px 24px;}
     } finally { go.disabled = false; }
   });
 
-  $("logout").onclick = () => { clearKey(); location.hash = ""; location.reload(); };
+  $("logout").onclick = () => { clearKey(); MNLP.clearName(); location.hash = ""; location.reload(); };
+  MNLP.fillLoginNames($("who"), $("who-other"));
 
   (async () => {
     const k = loadKey();
