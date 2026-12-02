@@ -2,16 +2,16 @@
    Line art in ink on cool paper; ONE accent (maroon) marks what the eye should follow. */
 :root {
   color-scheme: light;
-  --paper: #FCFCFA;
-  --paper-2: #F1F1EE;
-  --ink: #1C1A1F;
-  --ink-2: #5B5862;
-  --faint: rgba(28, 26, 31, .24);
-  --line: rgba(28, 26, 31, .13);
-  --accent: #8A1538;
-  --accent-soft: #F0D9DF;
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --paper: #f7f6f4;
+  --paper-2: #efede9;
+  --ink: #222222;
+  --ink-2: #666666;
+  --faint: rgba(34, 34, 34, .24);
+  --line: #e2e2e2;
+  --accent: #7a0019;
+  --accent-soft: #f4e4e7;
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -119,3 +119,17 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::before { content: "+"; font: 500 13px/1 var(--font-mono); color: var(--accent); width: 12px; }
 details.more[open] > summary::before { content: "–"; }
 details.more[open] > summary { margin-bottom: 14px; }
+
+/* who works on it: faces under the links */
+.people { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.pp { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-2); }
+.pp img, .pp i { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: var(--paper-2); flex: none; }
+.pp i { display: inline-flex; align-items: center; justify-content: center; font: 500 10.5px/1 var(--font-mono); font-style: normal; color: var(--ink-2); }
+.pp.lead img, .pp.lead i { width: 36px; height: 36px; border: 2px solid var(--accent); }
+.pp.lead > span { color: var(--ink); }
+
+/* match the internal portal: system type for headings, labels and the one-liner; maroon accent */
+h1 { font-weight: 600; letter-spacing: -.01em; }
+h2.q, h3, .list .nm, .grid2 .n, .status .k { font-weight: 600; }
+.label { font-family: var(--font-body); font-weight: 600; letter-spacing: .06em; }
+.lede { font-family: var(--font-body); color: var(--ink-2); }
