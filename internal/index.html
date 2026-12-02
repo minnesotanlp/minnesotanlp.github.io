@@ -36,10 +36,6 @@ main{flex:1;}
 .msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--err);}
 .help{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:13.5px;color:var(--mute);}
 .help p{margin:0 0 6px;}
-.login select,.login input#who-other{width:100%;font-size:16px;padding:10px 12px;border:1px solid #ccc;border-radius:6px;background:#fff;}
-.login input#who-other{margin-top:8px;}
-.whoami{color:#fff;font-size:14px;opacity:.9;margin-right:12px;}
-.whoami button{background:none;border:0;color:var(--gold);cursor:pointer;font-size:14px;padding:0 0 0 6px;text-decoration:underline;}
 .hright{display:flex;align-items:center;}
 
 /* portal */
@@ -54,7 +50,7 @@ footer.site{background:var(--maroon);color:rgba(255,255,255,.85);font-size:13px;
 footer.site .wrap{padding:16px 24px;}
 /* interest + reviews (reviews.js) */
 .rv-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);background:#fffdf6;font-size:14px;}
-.rv-int{background:#fff;color:var(--maroon);border:1px solid var(--maroon);border-radius:6px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;}
+.rv-int{display:inline-block;text-decoration:none;background:#fff;color:var(--maroon);border:1px solid var(--maroon);border-radius:6px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;}
 .rv-int.on{background:var(--maroon);color:#fff;}
 .rv-int[disabled]{opacity:.6;cursor:wait;}
 .rv-who{color:#444;}
@@ -92,7 +88,7 @@ footer.site .wrap{padding:16px 24px;}
 <body>
 <header class="site"><div class="wrap">
   <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal</small></a>
-  <div class="hright"><span class="whoami" id="whoami" hidden></span><button class="hbtn" id="logout" hidden>Sign out</button></div>
+  <div class="hright"><button class="hbtn" id="logout" hidden>Sign out</button></div>
 </div></header>
 
 <main>
@@ -103,9 +99,6 @@ footer.site .wrap{padding:16px 24px;}
     <input type="text" id="uid" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
     <label for="pw">Password</label>
     <input type="password" id="pw" name="password" autocomplete="current-password" required>
-    <label for="who">Your name <span style="font-weight:400;color:var(--mute)">(for interview sign-ups; you can set it later)</span></label>
-    <select id="who"><option value="">Loading lab members…</option></select>
-    <input type="text" id="who-other" placeholder="Your full name" hidden autocomplete="name">
     <label class="remember"><input type="checkbox" id="remember"> Keep me signed in on this device</label>
     <button type="submit" id="go">Sign in</button>
     <div class="msg" id="msg" role="alert"></div>
@@ -207,7 +200,6 @@ footer.site .wrap{padding:16px 24px;}
       try { html = await decrypt(raw, p); }
       catch(err) { $("msg").textContent = "ID or password is not correct."; $("pw").select(); return; }
       saveKey(raw, $("remember").checked);
-      if (MNLP.readLoginName()) MNLP.saveName(MNLP.readLoginName(), $("remember").checked);
       $("pw").value = "";
       render(html);
     } catch(err) {
@@ -215,8 +207,7 @@ footer.site .wrap{padding:16px 24px;}
     } finally { go.disabled = false; }
   });
 
-  $("logout").onclick = () => { clearKey(); MNLP.clearName(); location.hash = ""; location.reload(); };
-  MNLP.fillLoginNames($("who"), $("who-other"));
+  $("logout").onclick = () => { clearKey(); location.hash = ""; location.reload(); };
 
   (async () => {
     const k = loadKey();

@@ -99,31 +99,14 @@ footer.site .wrap{padding:16px 24px;}
   </section>
 
   <section class="card">
-    <h2>4. Connect interest and reviews (once)</h2>
-    <p class="what">Cards have an <em>Interested in interviewing</em> button and a review form. They are saved in the lab's interview results
-    spreadsheet (linked inside the portal) through a small Google Apps Script, which also emails you each new review.
-    Do this once, signed in to Google with the account that owns the results spreadsheet.</p>
-    <form id="fApi" class="grid" autocomplete="off">
-      <div><label for="aId">Portal ID</label><input type="text" id="aId" required autocapitalize="off" spellcheck="false"></div>
-      <div><label for="aPw">Portal password</label><input type="password" id="aPw" required></div>
-      <div class="full"><button type="button" id="getCode">Copy the Apps Script code</button>
-        <div class="msg" id="mCode" role="status"></div>
-        <textarea class="code" id="code" readonly hidden></textarea></div>
-    </form>
-    <ol class="steps" style="margin-top:14px">
-      <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>.</li>
-      <li>Delete what is in <code>Code.gs</code>, paste the copied code, and save. The code holds a secret: do not put this filled-in copy anywhere public.</li>
-      <li>Optional, for Slack: in Slack create an <em>Incoming Webhook</em> for your DM or a private channel, and paste its URL into <code>SLACK_WEBHOOK_URL</code>. Email goes to you either way; change <code>NOTIFY_EMAIL</code> to send it elsewhere.</li>
-      <li><em>Deploy → New deployment</em>, type <em>Web app</em>. Execute as: <em>Me</em>. Who has access: <em>Anyone</em>. Deploy, allow the permissions, and copy the <em>Web app URL</em>.</li>
-      <li>Paste the URL below and make the new <code>content.enc.json</code>, then upload it (step 5).</li>
+    <h2>4. Interest and interview reviews</h2>
+    <p class="what">Lab members add their interest and reviews in the lab's interview sheet in Google Sheets. The portal links to it from every card.
+    New reviews are emailed to DK by a scheduled check.</p>
+    <ol class="steps">
+      <li>To let a new lab member write there, open the sheet from the portal and use <em>Share</em> to add their Google account as an editor.</li>
+      <li>Do not turn on "Anyone with the link": the sheet holds reviews of applicants.</li>
+      <li>For a new applicant, add a row in the Interest tab. The Reviews tab's applicant list follows it.</li>
     </ol>
-    <form id="fUrl" class="grid" autocomplete="off" style="margin-top:12px">
-      <div class="full"><label for="apiUrl">Web app URL</label><input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/…/exec" required spellcheck="false"></div>
-      <div class="full"><button type="submit">Make content.enc.json with this URL</button>
-        <div class="msg" id="mUrl" role="status"></div></div>
-    </form>
-    <p class="what" style="margin-top:12px">If you change the code later, use <em>Deploy → Manage deployments → Edit → New version</em> so the URL stays the same.
-    People's names are picked at sign-in and are not checked; anyone with the portal password can pick any name.</p>
   </section>
 
   <section class="card">
@@ -178,41 +161,6 @@ footer.site .wrap{padding:16px 24px;}
   }
   function say(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
   async function busy(btn, fn){ btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
-
-  const secretOf = html => { const m = html.match(/data-reviews-secret="([^"]*)"/); return m ? m[1] : ""; };
-  $("getCode").onclick = () => busy($("getCode"), async () => {
-    const m = $("mCode");
-    try {
-      const html = await decrypt($("aId").value, $("aPw").value);
-      const secret = secretOf(html);
-      if (!secret) return say(m, "This content has no reviews secret. Ask whoever built the Intern tab to regenerate it.");
-      const r = await fetch("../tools/intern-reviews.gs", {cache: "no-store"});
-      if (!r.ok) throw new Error("Could not load tools/intern-reviews.gs (" + r.status + ").");
-      const sheet = (html.match(/data-results-sheet="([^"]*)"/) || [])[1] || "";
-      if (!sheet) return say(m, "This content has no results spreadsheet. Ask whoever built the Intern tab to regenerate it.");
-      const code = (await r.text()).replace("'__API_SECRET__'", "'" + secret + "'").replace("'__RESULTS_SHEET_ID__'", "'" + sheet + "'");
-      $("code").value = code; $("code").hidden = false;
-      try { await navigator.clipboard.writeText(code); say(m, "Copied. Paste it into Code.gs (step 2 below).", true); }
-      catch (e) { $("code").select(); say(m, "Select all in the box below and copy it.", true); }
-    } catch(err) { say(m, err.message); }
-  });
-  $("fUrl").addEventListener("submit", e => {
-    e.preventDefault();
-    busy(e.submitter || e.target.querySelector("button[type=submit]"), async () => {
-      const m = $("mUrl"), url = $("apiUrl").value.trim();
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return say(m, "This does not look like a Web app URL (https://script.google.com/macros/s/…/exec).");
-      if (!$("aId").value || !$("aPw").value) return say(m, "Fill in the portal ID and password above first.");
-      try {
-        const html = await decrypt($("aId").value, $("aPw").value);
-        if (!/data-reviews-api="[^"]*"/.test(html)) return say(m, "This content has no reviews block. Ask whoever built the Intern tab to regenerate it.");
-        const test = await fetch(url, {method: "POST", body: JSON.stringify({secret: secretOf(html), action: "state"})}).then(r => r.json()).catch(() => null);
-        if (!test || !test.ok) return say(m, "The URL did not answer correctly" + (test && test.error ? ": " + test.error : "") + ". Check the deployment (Execute as Me, access Anyone) and that the pasted code is the copied one.");
-        const out = html.replace(/data-reviews-api="[^"]*"/, 'data-reviews-api="' + url + '"');
-        save("content.enc.json", await encrypt($("aId").value, $("aPw").value, out), "application/json");
-        say(m, "The script answered. Downloaded content.enc.json with the URL. Now do step 5.", true);
-      } catch(err) { say(m, err.message); }
-    });
-  });
 
   $("gen").onclick = () => {
     const abc = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
