@@ -19,12 +19,12 @@
     <div class="txt">
       <h1>SanSi</h1>
       <p class="lede">A small model that answers a fixed question by giving a probability to each option, and may think the question over up to eight times before it commits, without writing a word.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2610.07730" target="_blank" rel="noopener"><b>Paper</b>arXiv 2610.07730</a><a class="chip" href="https://github.com/minnesotanlp/Sansi" target="_blank" rel="noopener"><b>Code</b>Sansi</a><a class="chip" href="https://minnesotanlp.github.io/Sansi/" target="_blank" rel="noopener"><b>Page</b>Sansi</a><a class="chip" href="https://huggingface.co/minnesotanlp/SanSi" target="_blank" rel="noopener"><b>Data</b>Hugging Face</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Shuyu Gan</span><span class="s">PhD student</span></div>
         <div><span class="label">Team</span><span class="v">Shuyu Gan, Young-Jun Lee</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Preprint, arXiv 2610.07730</span><span class="s">Oct 2026</span></div>
         <div><span class="label">Started</span><span class="v">September 2026</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/Sansi">Sansi</a> · <a href="https://arxiv.org/abs/2610.07730">Paper</a> · <a href="https://minnesotanlp.github.io/Sansi/">Project page</a> · <a href="https://huggingface.co/minnesotanlp/SanSi">Models</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="SanSi emblem: one stack of layers with a loop arrow running back over it, read out into option bars, the chosen one marked"></svg>
@@ -71,14 +71,14 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label">Why it is hard</p>
+    <details class="more"><summary class="label">Why it is hard</summary>
     <h3 id="hard">Loops buy accuracy with computation, and the bill is not obvious</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>The test is broad: 10,027 decisions from 59 sources, split into items like the training data, near transfer, far transfer, and an outside benchmark (JevBench). A gain on one kind of item can hide a loss on another.</p></div>
       <div><span class="n">II.</span><p>Each loop is a full pass through the stack. Eight loops of the 1.4B model cost about 7.7 times one pass, more than one pass of a model three times its size (2.4 times).</p></div>
       <div><span class="n">III.</span><p>A loop can also break a right answer. In the paper's data, 21% of answerable items are fixed after loop 1, but 7% are broken, and answers that settle late are more often wrong than right.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <figure aria-labelledby="figHow2">
     <p class="label" id="figLabel2">What the loops buy, and what they cost · real numbers from the paper</p>
@@ -117,17 +117,17 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label">Still open</p>
+    <details class="more"><summary class="label">Still open</summary>
     <h3 id="open">Three questions</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Self-doubt. Looping sharpens the probabilities, but confidence rises on wrong answers too. Calibration is best at loop 3, and spotting its own errors barely improves.</p></div>
       <div><span class="n">II.</span><p>More loops than trained. Running past the eight trained loops lowers accuracy (72.0% at loop 8, 70.1% at loop 16). A looped model can be read early, but not stretched.</p></div>
       <div><span class="n">III.</span><p>Depth beyond training. Loops extend the solvable depth past what the model saw, but depths 9 to 16 stay far from solved (72.6% on liar chains, 63.7% on object swaps).</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>TYPED DECISION MODEL</dt><dd>A model that answers a stated question by giving one probability per listed option, in one forward pass, without generating text.</dd></div>
       <div><dt>LOOP</dt><dd>One more run of the same stack of layers over the model's own hidden state. It costs computation, not parameters.</dd></div>
@@ -138,16 +138,16 @@
       <div><dt>HARD ANSWER</dt><dd>A confidence of (1 + 1/K) / 2 or more for K options. For an item with no supported option, giving one counts as wrong.</dd></div>
       <div><dt>FAR TRANSFER</dt><dd>Test sources unlike anything in the training data.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li><a href="https://arxiv.org/abs/2610.07730">"SanSi: A Looped Typed Decision Model for System 1.5 Thinking"</a>, Gan, Lee, Kang. <span class="k">arXiv 2610.07730: method, main table, depth tasks, metrics</span></li>
       <li><a href="https://minnesotanlp.github.io/Sansi/">SanSi project page</a>: test items with per-loop probabilities, per-loop accuracy, cost, answer dynamics, verifier runs. <span class="k">project page, Oct 2026</span></li>
       <li><a href="https://huggingface.co/minnesotanlp/SanSi">minnesotanlp/SanSi</a> and <a href="https://huggingface.co/minnesotanlp/SanSi-2.6B">SanSi-2.6B</a>. <span class="k">Hugging Face models</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

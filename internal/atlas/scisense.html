@@ -19,12 +19,12 @@
     <div class="txt">
       <h1>SciSense</h1>
       <p class="lede">Teaching language models to plan research the way researchers make sense of prior work: in eight structured steps, grounded in the papers they cite.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2605.00557" target="_blank" rel="noopener"><b>Paper</b>arXiv 2605.00557</a><a class="chip" href="https://github.com/minnesotanlp/SciSense" target="_blank" rel="noopener"><b>Code</b>SciSense</a><a class="chip" href="https://huggingface.co/collections/minnesotanlp/scisense" target="_blank" rel="noopener"><b>Data</b>Hugging Face</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">James Mooney</span><span class="s">project lead</span></div>
         <div><span class="label">Team</span><span class="v">Zae Myung Kim, Young-Jun Lee</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">Preprint, arXiv May 2026</span><span class="s">"Structure Liberates"</span></div>
         <div><span class="label">Started</span><span class="v">2025</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/SciSense">SciSense</a> · <a href="https://arxiv.org/abs/2605.00557">Paper</a> · <a href="https://huggingface.co/collections/minnesotanlp/scisense">Models &amp; data</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="SciSense emblem: two cited papers on the left; three paths with stage ticks fan out from them to three distinct new ideas, one path highlighted"></svg>
@@ -71,14 +71,14 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label">Why it is hard</p>
+    <details class="more"><summary class="label">Why it is hard</summary>
     <h3 id="hard">Nobody can grade a research idea quickly</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>There is no answer key for a good idea. The team checked its judge against three human annotators on 100 plans: agreement (Krippendorff's alpha) was 0.70 among humans and 0.69 with the judge added.</p></div>
       <div><span class="n">II.</span><p>Quality and variety usually trade off. A model that writes safe, high-scoring plans tends to write the same plan again. The surprise here is that Target gets both.</p></div>
       <div><span class="n">III.</span><p>The real test is downstream and slow. Running a coding agent per plan is expensive, so that check covers 5 hand-picked citation sets whose plans can be run by computer alone.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stand">
     <p class="label">Where it stands</p>
@@ -122,17 +122,17 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label">Still open</p>
+    <details class="more"><summary class="label">Still open</summary>
     <h3 id="open">Three questions</h3>
     <div class="grid2">
       <div><span class="n">I.</span><p>Judges all the way down. Plan quality, novelty and artifact quality are all scored by language models. The human check covers 100 plans; a stronger human or execution-based measure would make the claim firmer.</p></div>
       <div><span class="n">II.</span><p>Why does Infer stay better grounded? Open-ended plans cite and use the given papers more. A model that is varied, high quality and well grounded is not there yet.</p></div>
       <div><span class="n">III.</span><p>Beyond computing. Downstream plans had to be runnable by computer. Whether structured planning helps in wet-lab or field sciences is untested.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>SENSEMAKING</dt><dd>How people turn scattered information into a framework that explains it (Pirolli and Card, 2005). Here: eight ordered stages of research planning.</dd></div>
       <div><dt>CITATION NEIGHBOURHOOD</dt><dd>The set of papers a given paper cites. SciSense plans only from these.</dd></div>
@@ -143,15 +143,15 @@
       <div><dt>EMBEDDING SIMILARITY</dt><dd>How close two texts are as vectors. Low similarity between a model's repeated plans means the plans differ.</dd></div>
       <div><dt>KRIPPENDORFF'S ALPHA</dt><dd>A measure of how much graders agree beyond chance; 1 is perfect, 0 is chance.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li>Mooney, Kim, Lee, Kang. <a href="https://arxiv.org/abs/2605.00557">Structure Liberates: How Constrained Sensemaking Produces More Novel Research Output</a>. <span class="k">arXiv 2605.00557: method, experiments, appendix tables (dataset statistics, diversity by family, rubric scores, downstream protocol)</span></li>
       <li>and <a href="https://huggingface.co/collections/minnesotanlp/scisense">Hugging Face collection</a>. <span class="k">public release, 8 May 2026</span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

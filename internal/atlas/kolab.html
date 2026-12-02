@@ -19,11 +19,11 @@
     <div class="txt">
       <h1>Kolab</h1>
       <p class="lede">Screen recordings of professionals working with AI agents, and a test of whether AI can tell which of its outputs they kept.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2610.21109" target="_blank" rel="noopener"><b>Paper</b>arXiv 2610.21109</a><a class="chip" href="https://github.com/minnesotanlp/kolab" target="_blank" rel="noopener"><b>Code</b>kolab</a><a class="chip" href="https://minnesotanlp.github.io/kolab/" target="_blank" rel="noopener"><b>Page</b>kolab</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Shirley Anugrah Hayati</span><span class="s">PhD candidate</span></div>
         <div><span class="label">Team</span><span class="v">Patricia Anugrah Setiani, Ruizi Wang, Zhouyi Li, Khanh Chi Le, Young-Jun Lee, Dongyeop Kang</span><span class="s">plus an annotator team</span></div>
         <div><span class="label">Status</span><span class="v">Preprint</span><span class="s">arXiv, Oct 2026</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/minnesotanlp/kolab">kolab</a> · <a href="https://minnesotanlp.github.io/kolab/">Project page</a> · <a href="https://arxiv.org/abs/2610.21109">arXiv</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="Kolab emblem: a person asks, the agent returns an output, and the output is kept, changed or thrown away."></svg>
@@ -68,14 +68,14 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label" id="hard">Why it is hard</p>
+    <details class="more"><summary class="label" id="hard">Why it is hard</summary>
     <div class="grid2">
       <div><span class="n">I.</span><h3>The answer is often off-screen for the chat</h3><p>People use or drop an output in other tools. In the paper, chat-only input made models worse at spotting rejections than video input.</p></div>
       <div><span class="n">II.</span><h3>Rejections are rare</h3><p>About two in three outputs are adopted. A model that mostly says "adopt" gets a fair overall score and still misses the cases that matter most.</p></div>
       <div><span class="n">III.</span><h3>People rate most steps highly</h3><p>Ratings skew to 5, so always guessing the most common rating beat every model on average error.</p></div>
       <div><span class="n">IV.</span><h3>More history did not help much</h3><p>Giving models the previous steps, or the whole workflow, changed forecasting scores by little, and sometimes made them worse.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stands">
     <p class="label" id="stands">Where it stands</p>
@@ -114,16 +114,16 @@
   </figure>
 
   <section class="col" aria-labelledby="open">
-    <p class="label" id="open">Still open</p>
+    <details class="more"><summary class="label" id="open">Still open</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>Human-curated graphs helped weaker models. Would a simple step log that users write themselves help as much? The team has not tested this yet.</p></div>
       <div><span class="n">II.</span><p>How should teams count outputs that are never used and never discussed? Kolab counts an output as rejected once the person has reviewed it and not used it. Most usage logs miss that case.</p></div>
       <div><span class="n">III.</span><p>Can models learn this skill? The paper proposes training data and practice environments with simulated users as next steps.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label" id="words">Words used here</p>
+    <details class="more"><summary class="label" id="words">Words used here</summary>
     <dl class="gloss">
       <div><dt>Agent</dt><dd>An AI system that takes actions on a task, such as writing files or calling tools, not only answering in chat.</dd></div>
       <div><dt>Long-horizon workflow</dt><dd>Work with many connected steps, where early outputs feed later ones.</dd></div>
@@ -134,15 +134,15 @@
       <div><dt>F1</dt><dd>A score from 0 to 1 that balances how many guesses of a label were right and how many true cases were found. Here it is averaged over the three labels.</dd></div>
       <div><dt>Spearman ρ</dt><dd>A rank correlation from −1 to 1. Near 0 means the model's ratings do not follow people's ratings.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label" id="src">Sources</p>
+    <details class="more"><summary class="label" id="src">Sources</summary>
     <ul class="sources">
       <li><a href="https://arxiv.org/abs/2610.21109">Kolab: Benchmarking Human-Agent Collaboration in Long-Horizon Workflows</a> <span class="k">· paper, arXiv 2610.21109, Oct 2026</span></li>
       <li><a href="https://minnesotanlp.github.io/kolab/">Kolab project page</a> <span class="k">· dataset numbers and benchmark tables (arXiv version)</span></li>
     </ul>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

@@ -19,13 +19,13 @@
     <div class="txt">
       <h1>Evolution Fine-Tuning</h1>
       <p class="lede">A practice phase that teaches small open models how to evolve a solution, using the logs of past searches as training data. The models are called Finch.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://arxiv.org/abs/2606.29082" target="_blank" rel="noopener"><b>Paper</b>arXiv 2606.29082</a><a class="chip" href="https://github.com/Open-Galapagos/evolution-fine-tuning" target="_blank" rel="noopener"><b>Code</b>evolution-fine-tuning</a><a class="chip" href="https://open-galapagos.github.io/evolution_finetuning/" target="_blank" rel="noopener"><b>Page</b>evolution finetuning</a><a class="chip" href="https://huggingface.co/datasets/minnesotanlp/Finch-Collection" target="_blank" rel="noopener"><b>Data</b>Hugging Face</a></nav>
       <p><span class="tag acc">Published · NeurIPS 2026</span></p>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span><span class="s">first author</span></div>
         <div><span class="label">Team</span><span class="v">Seungone Kim, Minki Kang, Alistair Cheong, Zerui Chen, Seungho Han, Taehee Jung</span><span class="s">advisor: Dongyeop Kang</span></div>
         <div><span class="label">Status</span><span class="v">NeurIPS 2026</span><span class="s">also an oral at the CAIS 2026 AID-Wild workshop</span></div>
         <div><span class="label">Released</span><span class="v">June 2026</span><span class="s">paper, data, models</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://github.com/Open-Galapagos/evolution-fine-tuning">evolution-fine-tuning</a> · <a href="https://arxiv.org/abs/2606.29082">Paper</a> · <a href="https://huggingface.co/datasets/minnesotanlp/Finch-Collection">Dataset</a> · <a href="https://open-galapagos.github.io/evolution_finetuning/">Project page</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="EFT emblem: three rising staircases, the logs of past searches, feed an arrow into a circle that holds its own accent staircase"></svg>
@@ -83,7 +83,7 @@
   </section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label">Words used here</p>
+    <details class="more"><summary class="label">Words used here</summary>
     <dl class="gloss" id="words">
       <div><dt>MUTATION OPERATOR</dt><dd>The model that proposes the next version of a solution inside the search.</dd></div>
       <div><dt>TRAJECTORY</dt><dd>One parent-to-child step of a search run, with the score before and after.</dd></div>
@@ -92,17 +92,17 @@
       <div><dt>KTO</dt><dd>A preference-training method that learns from examples marked good or bad.</dd></div>
       <div><dt>TEST-TIME RL</dt><dd>Updating the model's weights while it works on one target task.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label">Sources</p>
+    <details class="more"><summary class="label">Sources</summary>
     <ol class="sources" id="src">
       <li><a href="https://open-galapagos.github.io/evolution_finetuning/">EFT project page</a>: abstract, collection statistics, results tables, KTO, test-time RL, scaling. <span class="k">project page, read 2 Dec 2026</span></li>
       <li><a href="https://arxiv.org/abs/2606.29082">Evolution Fine-Tuning: Learning to Discover Across 371 Optimization Tasks</a>. <span class="k">arXiv 2606.29082</span></li>
       <li><a href="https://huggingface.co/datasets/minnesotanlp/Finch-Collection">Finch Collection</a>, the released training data. <span class="k">Hugging Face dataset</span></li>
       <li>Venues (NeurIPS 2026; CAIS 2026 AID-Wild, oral). <span class="k"><a href="https://dykang.github.io/">Dongyeop Kang's publication list</a></span></li>
     </ol>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

@@ -20,11 +20,11 @@
     <div class="txt">
       <h1>SciVeri-Bench</h1>
       <p class="lede">A benchmark that asks whether AI can judge research the way domain scientists do.</p>
+      <nav class="res" aria-label="Paper, code and links"><a class="chip" href="https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/" target="_blank" rel="noopener"><b>Page</b>sciveri bench page</a></nav>
       <div class="facts">
         <div><span class="label">Lead</span><span class="v">Young-Jun Lee</span><span class="s">project lead</span></div>
         <div><span class="label">Team</span><span class="v">Seungone Kim, Jinheon Baek, Soojung Yang, Yoonho Lee, DK (PI)</span></div>
         <div><span class="label">Status</span><span class="v">In progress</span><span class="s">introduction v1.1 is public</span></div>
-        <div><span class="label">Links</span><span class="v"><a href="https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/">Introduction</a></span></div>
       </div>
     </div>
     <svg class="bigstone" id="bigstone" role="img" aria-label="SciVeri-Bench emblem: a paper under a lens, one line flagged"></svg>
@@ -95,14 +95,14 @@
   </section>
 
   <section class="col" aria-labelledby="hard">
-    <p class="label" id="hard">Why it is hard</p>
+    <details class="more"><summary class="label" id="hard">Why it is hard</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>Open-ended science has no reference answer. What counts as good only becomes clear once results come in, so the rubric has to change with them.</p></div>
       <div><span class="n">II.</span><p>Most scientists do not run agents or write task code. The team built a harness so that scientists only propose, read and judge, all in OpenReview, while AI researchers handle execution.</p></div>
       <div><span class="n">III.</span><p>Judging open-ended science takes domain experts. Reviewers are needed in physics, engineering, life sciences, mathematics and Earth science, not only in CS and AI.</p></div>
       <div><span class="n">IV.</span><p>The reference judgments must stay human. Scientists may not use AI to write weaknesses, revise rubrics or rank outcomes.</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="stands">
     <p class="label" id="stands">Where it stands</p>
@@ -112,16 +112,16 @@
   </section>
 
   <section class="col" aria-labelledby="open">
-    <p class="label" id="open">Still open</p>
+    <details class="more"><summary class="label" id="open">Still open</summary>
     <div class="grid2">
       <div><span class="n">I.</span><p>How to score a critique: when does a weakness the AI writes count as the same one the scientist wrote?</p></div>
       <div><span class="n">II.</span><p>Scientists in one field can disagree. A held-out reviewer checks each finished task, but how much disagreement is acceptable in the reference?</p></div>
       <div><span class="n">III.</span><p>How can a benchmark like this recruit enough expert reviewers outside CS?</p></div>
     </div>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="words">
-    <p class="label" id="words">Words used here</p>
+    <details class="more"><summary class="label" id="words">Words used here</summary>
     <dl class="gloss">
       <div><dt>OPEN-ENDED TASK</dt><dd>A research question with no reference answer, whose results one number cannot judge well.</dd></div>
       <div><dt>OUTCOME</dt><dd>What an agent hands in: a paper plus task artifacts such as code, logs and data.</dd></div>
@@ -133,15 +133,15 @@
       <div><dt>SCIENTIST-IN-THE-LOOP HARNESS</dt><dd>The team's software that links task proposal, review, agent runs and feedback rounds through OpenReview.</dd></div>
       <div><dt>HARBOR</dt><dd>A format and runner for agent tasks: a container, instructions and a checker.</dd></div>
     </dl>
-  </section>
+  </details></section>
 
   <section class="col" aria-labelledby="src">
-    <p class="label" id="src">Sources</p>
+    <details class="more"><summary class="label" id="src">Sources</summary>
     <ul class="sources">
       <li><a href="https://open-galapagos.github.io/sciveri_bench_page/research/scientific-verification/">SciVeri-Bench: Can AI Agents Verify Good Science?</a> <span class="k">Introduction v1.1, research page, Nov 5, 2026</span></li>
       <li><a href="https://github.com/Open-Galapagos/sciveri_bench_page">Open-Galapagos/sciveri_bench_page</a> <span class="k">public repo for the project's pages</span></li>
     </ul>
-  </section>
+  </details></section>
 
 </div>
 <script src="kit.js"></script>

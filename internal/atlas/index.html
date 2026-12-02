@@ -13,19 +13,22 @@
 .stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 1100 / 640; }
 .stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stage svg { overflow: visible; }
-.stage-cap { min-height: 26px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+.stage-cap { min-height: 24px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 10px; }
 .stage-cap .who { color: var(--ink); }
 .stage-cap .what { color: var(--ink-2); }
 .stage-cap .go { margin-left: auto; }
 .list { display: flex; flex-direction: column; gap: 40px; }
 .list section { display: flex; flex-direction: column; gap: 4px; }
 .list ul { list-style: none; margin: 0; padding: 0; }
-.list li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.list li a:hover .nm { text-decoration: underline; text-decoration-color: var(--accent); }
-.list .nm { font: 400 20px/1.2 var(--font-display); }
-.list .ld { font: 400 12px/1.4 var(--font-mono); color: var(--ink-2); grid-column: 1; }
-.list .on { font-size: 14.5px; color: var(--ink-2); grid-column: 1; }
-.list .op { grid-row: 1; grid-column: 2; align-self: baseline; }
+.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list li a.main { display: flex; flex-direction: column; gap: 2px; text-decoration: none; min-width: 0; }
+.list li a.main:hover .nm { text-decoration: underline; text-decoration-color: var(--accent); }
+.list .nm { font: 400 16.5px/1.25 var(--font-display); }
+.list .on { font-size: 13px; color: var(--ink-2); }
+.list .ld { font: 400 11px/1.4 var(--font-mono); color: var(--ink-2); }
+.list .chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.list .chip.go { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 640px) { .list li { grid-template-columns: 1fr; } .list .chips { justify-content: flex-start; } }
 @media (max-width: 640px) { .stage-wrap { display: none; } }
 .older summary { cursor: pointer; padding: 10px 0; list-style: revert; }
 .older[open] summary { margin-bottom: 4px; }
@@ -137,11 +140,13 @@
 
   }
   // list view (always present; the only view on phones)
+  const chips = p => (p.res || []).map(r => `<a class="chip" href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.k)}</b>${esc(r.t)}</a>`).join('');
+  const row = (p, extra) => `<li><a class="main" href="${p.slug}.html"><span class="nm">${esc(p.name)}</span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || '')}${extra || ''}</span></a><span class="chips">${chips(p)}<a class="chip go" href="${p.slug}.html">Open →</a></span></li>`;
   document.getElementById('list').innerHTML = BEDS.map(b => {
     const mine = PROJECTS.filter(p => p.bed === b.id); if (!mine.length) return '';
-    return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => `<li><a href="${p.slug}.html"><span class="nm">${esc(p.name)}</span><span class="label acc op">Open →</span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || 'Minnesota NLP')}${p.dormant ? ' · dormant' : ''}</span></a></li>`).join('') + `</ul></section>`;
+    return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => row(p)).join('') + `</ul></section>`;
   }).join('');
-  if (OLDER.length) document.getElementById('list').insertAdjacentHTML('beforeend', `<details class="older"><summary class="label">Older projects (${OLDER.length}) · no activity since ${esc(A.cutoffLabel || CUT)}</summary><ul>` + OLDER.slice().sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(p => `<li><a href="${p.slug}.html"><span class="nm">${esc(p.name)}</span><span class="label acc op">Open →</span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || '')}${p.lead ? ' · ' : ''}last active ${esc((p.last || '').slice(0, 7))}</span></a></li>`).join('') + `</ul></details>`);
+  if (OLDER.length) document.getElementById('list').insertAdjacentHTML('beforeend', `<details class="older"><summary class="label">Older projects (${OLDER.length}) · no activity since ${esc(A.cutoffLabel || CUT)}</summary><ul>` + OLDER.slice().sort((a, b) => (b.last || '').localeCompare(a.last || '')).map(p => row(p, `${p.lead ? ' · ' : ''}last active ${esc((p.last || '').slice(0, 7))}`)).join('') + `</ul></details>`);
 
   // river: steady current bent around each stone (flow past a cylinder)
   const canvas = document.getElementById('flow'), ctx = canvas.getContext('2d');
