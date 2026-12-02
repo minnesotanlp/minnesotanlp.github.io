@@ -35,9 +35,10 @@
 .list .chip.go { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 640px) { .list li { grid-template-columns: 1fr; } .list .chips { justify-content: flex-start; } }
 @media (max-width: 640px) { .stage-wrap { display: none; } }
-.bedbox { fill: var(--paper); fill-opacity: .8; stroke: var(--line); stroke-width: 1; }
+.island { fill: var(--paper-2); fill-opacity: .72; stroke: var(--ink); stroke-opacity: .32; stroke-width: 1; }
+.island2 { fill: none; stroke: var(--ink); stroke-opacity: .12; stroke-width: .8; }
 .bedg { transition: opacity .3s ease; } .bedg.dim { opacity: .4; }
-.bfring { fill: var(--paper); stroke: var(--line); stroke-width: .8; } .bfi { fill: var(--paper-2); }
+.bfring { fill: var(--paper); stroke: var(--paper); stroke-width: .5; } .bfi { fill: var(--paper-2); stroke: var(--line); stroke-width: .8; }
 .older summary { cursor: pointer; padding: 10px 0; list-style: revert; }
 .older[open] summary { margin-bottom: 4px; }
 
@@ -77,42 +78,42 @@
   const IN = A.projects.filter(p => A.beds.some(b => b.id === p.bed));
   const PROJECTS = IN.filter(p => !isOld(p)), OLDER = IN.filter(isOld);
   const BEDS = A.beds.filter(b => PROJECTS.some(p => p.bed === b.id));
-  // each area is a box; boxes sit in rows, and stones sit in a loose grid inside their box
-  const W = 1100, PAD = 18, GAP = 16, HEAD = 50, CW = 108, CH = 116, MINW = 250, R0 = 30;
-  const BC = BEDS.length <= 2 ? BEDS.length : BEDS.length === 4 ? 2 : 3;
   const leadsOf = p => (p.leads && p.leads.length ? p.leads : p.lead ? [p.lead] : []).filter(n => n && !/not confirmed/i.test(n));
-  BEDS.forEach(b => { b.items = PROJECTS.filter(p => p.bed === b.id); b.c = 1; b.nl = Math.min(8, new Set(b.items.flatMap(leadsOf)).size); });
-  const nr = b => Math.ceil(b.items.length / b.c);
-  let y = PAD;
-  for (let i = 0; i < BEDS.length; i += BC) {
-    const row = BEDS.slice(i, i + BC), avail = W - 2 * PAD - (row.length - 1) * GAP, budget = Math.floor(avail / CW);
-    for (;;) {
-      const worst = row.reduce((a, b) => nr(b) > nr(a) ? b : a), now = nr(worst);
-      let c = worst.c + 1; while (c < worst.items.length && Math.ceil(worst.items.length / c) === now) c++;
-      if (now <= 1 || row.reduce((a, b) => a + b.c, 0) - worst.c + c > budget) break;
-      worst.c = c;
-    }
-    const need = row.map(b => Math.max(MINW, b.c * CW + 24, b.name.length * 7.6 + (b.nl ? 22 + (b.nl - 1) * 15 : 0) + 72)), k = avail / need.reduce((a, v) => a + v, 0);
-    const h = HEAD + Math.max(...row.map(nr)) * CH + 6;
-    let x = PAD;
-    const lines = Math.max(...row.map(nr));
-    row.forEach((b, j) => { b.x0 = x; b.y0 = y; b.w = need[j] * k; b.h = h; b.dy = (lines - nr(b)) * CH / 2; x += b.w + GAP; });
-    y += h + GAP;
-  }
-  const H = Math.round(y - GAP + PAD);
+  const N = PROJECTS.length, W = 1100;
+  const cols = BEDS.length <= 3 ? BEDS.length : BEDS.length <= 6 ? 3 : 4, rows = Math.ceil(BEDS.length / cols);
+  const R0 = N <= 10 ? 50 : N <= 20 ? 42 : 38;
+  const perBed = Math.max(...BEDS.map(b => PROJECTS.filter(p => p.bed === b.id).length));
+  const rowH = Math.max(300, 140 + perBed * R0 * .95);
+  let H = Math.round(40 + rows * rowH);
   document.getElementById('stage').style.aspectRatio = `${W} / ${H}`;
   document.getElementById('atlas').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const stones = [];
-  BEDS.forEach(b => {
-    const n = b.items.length, cw = Math.min(150, (b.w - 16) / b.c);
-    b.items.forEach((p, k) => {
-      const r = Math.floor(k / b.c), c = k % b.c, inRow = Math.min(b.c, n - r * b.c), seed = seedOf(p.slug), rnd = mulberry32(seed);
-      stones.push({ ...p, seed, r: R0 * (.92 + .16 * rnd()),
-        x: b.x0 + b.w / 2 + (c - (inRow - 1) / 2) * cw + (rnd() - .5) * 10,
-        y: b.y0 + b.dy + HEAD + r * CH + R0 + 10 + (c % 2 ? 8 : 0) + (rnd() - .5) * 6 });
-    });
+  BEDS.forEach((b, i) => {
+    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, BEDS.length - r * cols);
+    b.x = (c + .5) * W / inRow + (r % 2 ? 24 : -24) * (inRow > 1 ? 1 : 0);
+    b.y = 40 + (r + .5) * rowH + (c % 2 ? 26 : -10);
   });
+  // lay stones around their area centre, then push apart: stones of one area stay close, areas keep a channel between them
+  const golden = Math.PI * (3 - Math.sqrt(5)), count = {};
+  const stones = PROJECTS.map(p => {
+    const b = BEDS.find(x => x.id === p.bed), k = count[p.bed] = (count[p.bed] ?? -1) + 1;
+    const seed = seedOf(p.slug), r = R0 * (.9 + .2 * mulberry32(seed)()), d = 1.9 * R0 * Math.sqrt(k + .35);
+    return { ...p, seed, r, x: b.x + Math.cos(k * golden + 1) * d, y: b.y + Math.sin(k * golden + 1) * d };
+  });
+  for (let it = 0; it < 220; it++) {
+    for (let i = 0; i < stones.length; i++) {
+      for (let j = i + 1; j < stones.length; j++) {
+        const a = stones[i], c = stones[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || .01, min = a.r + c.r + 50 + (a.bed === c.bed ? 0 : 104 + 70 * Math.abs(dy) / d);
+        if (d < min) { const m = (min - d) / 2; a.x -= dx / d * m; a.y -= dy / d * m; c.x += dx / d * m; c.y += dy / d * m; }
+      }
+      const s = stones[i], b = BEDS.find(x => x.id === s.bed);
+      s.x += (b.x - s.x) * .015; s.y += (b.y - s.y) * .015;
+      s.x = Math.min(W - s.r - 52, Math.max(s.r + 52, s.x)); s.y = Math.max(s.r + 80, s.y);
+    }
+  }
 
+  H = Math.round(Math.max(...stones.map(s => s.y + s.r * 1.12 + 70)));
+  document.getElementById('stage').style.aspectRatio = `${W} / ${H}`;
+  document.getElementById('atlas').setAttribute('viewBox', `0 0 ${W} ${H}`);
   const load = src => new Promise(res => { const e = document.createElement('script'); e.src = src; e.onload = e.onerror = res; document.head.appendChild(e); });
   Promise.all(PROJECTS.map(p => load(`emblems/${p.slug}.js`))).then(draw);
   function draw() {
@@ -121,24 +122,52 @@
   let html = '';
   const ini = n => n.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
   html += '<defs><clipPath id="cfc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"></circle></clipPath></defs>';
+  // each area is an island: a smoothed hull around its stones and their names
+  const hull = P => {
+    P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+    for (const p of P) { while (lo.length >= 2 && cr(lo.at(-2), lo.at(-1), p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of P.slice().reverse()) { while (up.length >= 2 && cr(up.at(-2), up.at(-1), p) <= 0) up.pop(); up.push(p); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  };
+  const resample = (Q, n) => {
+    const seg = Q.map((p, i) => Math.hypot(Q[(i + 1) % Q.length][0] - p[0], Q[(i + 1) % Q.length][1] - p[1])), L = seg.reduce((a, v) => a + v, 0), out = [];
+    let i = 0, acc = 0;
+    for (let k = 0; k < n; k++) {
+      const t = k * L / n; while (acc + seg[i] < t) { acc += seg[i]; i++; }
+      const f = (t - acc) / (seg[i] || 1), a = Q[i], b = Q[(i + 1) % Q.length];
+      out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+    }
+    return out;
+  };
   BEDS.forEach(b => {
-    const L = new Map();
-    b.items.forEach(p => leadsOf(p).forEach(n => { if (!L.has(n)) { const m = (p.people || []).find(x => x.n === n); L.set(n, m && m.f ? m.f : ''); } }));
-    const list = [...L].slice(0, 8), FR = 10, step = 15, cy = b.y0 + 24;
-    const faces = list.map(([n, f], j) => {
-      const cx = b.x0 + b.w - 16 - FR - (list.length - 1 - j) * step;
-      return `<g class="bf"><title>${esc(n)}</title><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${FR + 1.6}" class="bfring"></circle>` +
-        (f ? `<image href="people/${esc(f)}" x="${f2(cx - FR)}" y="${f2(cy - FR)}" width="${2 * FR}" height="${2 * FR}" clip-path="url(#cfc)" preserveAspectRatio="xMidYMid slice"></image>`
-           : `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${FR}" class="bfi"></circle><text x="${f2(cx)}" y="${f2(cy + 3)}" class="t mid" style="font-size:8px;letter-spacing:0">${esc(ini(n))}</text>`) + `</g>`;
-    }).join('');
-    html += `<g class="bedg" data-bed="${b.id}"><rect x="${f2(b.x0)}" y="${f2(b.y0)}" width="${f2(b.w)}" height="${f2(b.h)}" rx="14" class="bedbox"></rect>` +
-      `<text x="${f2(b.x0 + 16)}" y="${f2(b.y0 + 24)}" class="t big ink">${esc(b.name)}</text>` +
-      `<text x="${f2(b.x0 + 16)}" y="${f2(b.y0 + 39)}" class="t" style="letter-spacing:.02em">${b.items.length} project${b.items.length > 1 ? 's' : ''}</text>${faces}</g>`;
+    const mine = stones.filter(s => s.bed === b.id); if (!mine.length) return;
+    const P = [];
+    mine.forEach(s => {
+      for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * Math.PI, R = s.r + 22; P.push([s.x + Math.cos(a) * R, s.y + Math.sin(a) * R]); }
+      const ly = s.y + s.r * 1.12 + 36; P.push([s.x - 58, ly], [s.x + 58, ly]);
+    });
+    const top = Math.min(...P.map(p => p[1])), cx = mine.reduce((a, s) => a + s.x, 0) / mine.length, half = b.name.length * 3.9 + 14;
+    P.push([cx - half, top - 26], [cx + half, top - 26]);
+    const ccx = P.reduce((a, p) => a + p[0], 0) / P.length, ccy = P.reduce((a, p) => a + p[1], 0) / P.length, sd = seedOf(b.id) % 100;
+    const wob = k => (i, n) => 5 * Math.sin(i / n * 2 * Math.PI * 3 + sd + k) + 3 * Math.sin(i / n * 2 * Math.PI * 7 + sd * 1.7 + k);
+    const shape = (k, grow) => { const Q = resample(hull(P), 44); return closed(Q.map(([x, y], i) => { const dx = x - ccx, dy = y - ccy, d = Math.hypot(dx, dy) || 1, w = wob(k)(i, Q.length) + grow; return [x + dx / d * w, y + dy / d * w]; })); };
+    html += `<g class="bedg" data-bed="${b.id}"><path d="${shape(0, 0)}" class="island"></path><path d="${shape(2.1, 5)}" class="island2"></path>` +
+      `<text x="${f2(cx)}" y="${f2(top - 6)}" class="t big mid ink bedlbl">${esc(b.name)}</text></g>`;
   });
+  const leadFaces = s => {
+    const L = leadsOf(s).slice(0, 3), FR = Math.max(7.5, s.r * .22), step = FR * 1.4;
+    return L.map((n, j) => {
+      const m = (s.people || []).find(x => x.n === n), f = m && m.f, cx = s.r * .42 - (L.length - 1 - j) * step, cy = s.r * .46;
+      return `<g class="lf"><title>${esc(n)}</title><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(FR + 1.6)}" class="bfring"></circle>` +
+        (f ? `<image href="people/${esc(f)}" x="${f2(cx - FR)}" y="${f2(cy - FR)}" width="${f2(2 * FR)}" height="${f2(2 * FR)}" clip-path="url(#cfc)" preserveAspectRatio="xMidYMid slice"></image>`
+           : `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(FR)}" class="bfi"></circle><text x="${f2(cx)}" y="${f2(cy + 3)}" class="t mid" style="font-size:7.5px;letter-spacing:0">${esc(ini(n))}</text>`) + `</g>`;
+    }).join('');
+  };
   stones.forEach(s => {
     const words = s.name.split(' '), lines = s.name.length > 12 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [s.name];
     html += `<a href="${s.slug}.html" class="stone" data-slug="${s.slug}" aria-label="${esc(s.name)}${s.lead ? ', led by ' + esc(s.lead) : ''}. ${esc(s.one)}">` +
-      `<g transform="translate(${f2(s.x)} ${f2(s.y)})">${stoneSVG(s.slug, s.r, { seed: s.seed, dashed: !!s.dormant })}` +
+      `<g transform="translate(${f2(s.x)} ${f2(s.y)})">${stoneSVG(s.slug, s.r, { seed: s.seed, dashed: !!s.dormant })}${leadFaces(s)}` +
       `<text x="0" y="${f2(s.r * 1.12 + 17)}" class="t ink mid halo" style="font-size:12.5px;letter-spacing:.03em">` +
       lines.map((l, i) => `<tspan x="0" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('') + `</text></g></a>`;
   });
