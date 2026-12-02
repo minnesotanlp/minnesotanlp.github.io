@@ -1,12 +1,11 @@
-// Augmented reading: an open book, and an AI note attached in the margin of one line (accent).
+// AI-augmented reading: an open page, a margin note and a small speech mark (the AI help).
 window.EMBLEMS['augmented-reading'] = () => {
-  const { line, poly } = Kit;
+  const { line, rect } = Kit;
   return [
-    { d: poly([[-.7, -.42], [-.02, -.3], [.66, -.42], [.66, .46], [-.02, .58], [-.7, .46]], true), w: 1.3 }, // the book
-    { d: line(-.02, -.3, -.02, .58), w: 1.1 },                                                         // the spine
-    { d: line(-.58, -.18, -.14, -.12) + line(-.58, .02, -.14, .08) + line(-.58, .22, -.24, .27), o: .5 }, // left page text
-    { d: line(.1, -.12, .54, -.18) + line(.1, .28, .5, .22), o: .5 },                                  // right page text
-    { d: line(.1, .08, .54, .02), w: 1.6 },                                                           // the line being read
-    { d: poly([[.32, .04], [.4, -.62], [.78, -.62], [.78, -.36], [.48, -.36]]), acc: true, w: 1.5 },     // the AI's margin note
+    { d: 'M-.7,-.5 Q-.35,-.62 0,-.5 Q.35,-.62 .7,-.5 L.7,.5 Q.35,.38 0,.5 Q-.35,.38 -.7,.5 Z', w: 1.2 },
+    { d: line(0, -.5, 0, .5), o: .6 },
+    { d: line(-.58, -.28, -.12, -.28) + line(-.58, -.1, -.12, -.1) + line(-.58, .08, -.2, .08) + line(.12, -.28, .58, -.28) + line(.12, .26, .5, .26), o: .7 },
+    { d: line(.12, -.06, .58, -.06), acc: true, w: 1.8 },
+    { d: 'M.2,.02 h.34 a.06,.06 0 0 1 .06,.06 v.08 a.06,.06 0 0 1 -.06,.06 h-.22 l-.08,.07 v-.07 h-.04 a.06,.06 0 0 1 -.06,-.06 v-.08 a.06,.06 0 0 1 .06,-.06 z', acc: true, w: 1.2, fill: false },
   ];
 };

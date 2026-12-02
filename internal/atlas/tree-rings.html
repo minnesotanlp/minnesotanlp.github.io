@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tree Rings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+.wanted { border: 1.5px dashed var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 16px 20px; }
+.wanted h2 { margin: 0 0 6px; font: 400 22px/1.2 var(--font-display); }
+.wanted ol { margin: 8px 0 10px; }
+.wanted p { margin: 6px 0; }
+.facts .v.want { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">← Lab atlas</a><span>Checking what AI does</span></nav>
+
+  <header class="phead">
+    <div class="txt">
+      <h1>Tree Rings</h1>
+      <p class="lede">Read a model&#x27;s training history back from its weights.</p>
+      <div class="people" aria-label="People"><span class="pp" title="PI"><img src="people/dongyeop-kang.jpg" alt="" loading="lazy"><span>Dongyeop Kang</span></span></div>
+      <div class="facts">
+        <div><span class="label">Lead</span><span class="v want">Wanted</span><span class="s">talk to DK</span></div>
+        <div><span class="label">Team</span><span class="v">Dongyeop Kang</span><span class="s">PI</span></div>
+        <div><span class="label">Status</span><span class="v">New idea</span><span class="s">reading list and a first plan below</span></div>
+        <div><span class="label">Try it on</span><span class="v">Pythia and OLMo checkpoints</span><span class="s">exact ground truth for data order</span></div>
+      </div>
+    </div>
+    <svg class="bigstone" id="bigstone" role="img" aria-label="Tree Rings emblem: concentric rings, the outer one dashed"></svg>
+  </header>
+
+  <section class="col" aria-labelledby="q">
+    <p class="label">The problem</p>
+    <h2 class="q" id="q">Given only a model&#x27;s weights, can we tell what it was trained on, how, in what order and when?</h2>
+    <p>Open-weight models often come with thin or wrong model cards, yet training leaves traces in the weights, the way a tree keeps a ring for each year. Past work reads one trace at a time: whether a document was in the training data, which base model a fine-tune came from, or whether LoRA was used. This project (나이테, &quot;tree rings&quot;) asks for the whole history at once: the data, the methods, their order and the model&#x27;s age.</p>
+  </section>
+
+  <figure aria-labelledby="figHow">
+    <div class="fig-box">
+      <div class="fig-scroll">
+        <svg id="fig" viewBox="0 0 1100 430" role="img" aria-label="Concentric rings for a model&#x27;s training history: pretraining at the core, then supervised fine-tuning, preference tuning, and a LoRA adapter on the outside. Buttons pick a ring; the readout says what trace it may leave in the weights and how one could read it."></svg>
+      </div>
+      <div class="controls">
+        <button type="button" data-c="0" aria-pressed="false">Pretraining</button>
+        <button type="button" data-c="1" aria-pressed="false">Supervised fine-tuning</button>
+        <button type="button" data-c="2" aria-pressed="false">Preference tuning</button>
+        <button type="button" data-c="3" aria-pressed="false">LoRA adapter</button>
+        <span class="readout" id="readout" aria-live="polite"></span>
+      </div>
+    </div>
+    <figcaption>
+      <span class="how" id="figHow">Pick a ring to see what it may leave behind in the weights.</span>
+      <span class="what">Each training stage may leave its own trace in the weights, the way a tree keeps a ring for each year. The project asks how much of a model&#x27;s history can be read back from weights alone: the data, the methods, their order, and roughly when.</span>
+      <span class="note">An illustration, not real data.</span>
+    </figcaption>
+  </figure>
+
+  <section class="col" aria-labelledby="how">
+    <p class="label" id="how">How it works</p>
+    <ol>
+      <li>Build a model zoo with known recipes: many small fine-tunes of OLMo and Pythia checkpoints that vary the data, the method (SFT, DPO, RL, distillation), LoRA or full tuning, and the order of stages.</li>
+      <li>Describe each model by its change from the base model: spectra and new directions per layer, layer-wise drift, sparsity and rank.</li>
+      <li>Train a meta-model that predicts each part of the recipe from those features; add activation differences and tokenizer statistics as extra signals.</li>
+      <li>Date models and stages with time-stamped text and the order in which data was memorized.</li>
+      <li>Test on open Hugging Face fine-tunes whose recipes are documented.</li>
+    </ol>
+    <p><b>What exists now.</b> A reading list and a first plan (below). No code yet.</p>
+  </section>
+
+  <section class="col" aria-labelledby="want">
+    <div class="wanted">
+      <p class="label acc" id="want">Lead wanted</p>
+      <h2>Want to take this on?</h2>
+      <p>Open questions a new lead could start from:</p>
+      <ol>
+        <li>Which traces in the weights mark each method, and do they survive later training on top?</li>
+        <li>Can the data mixture, specific datasets or the data&#x27;s age be read from the change against the base model, without querying the model?</li>
+        <li>Are the rings in order? Can stacked stages (SFT, then DPO, then RL) be told apart and dated?</li>
+      </ol>
+      <p>Send DK a one-page plan (which question first, and how you would test it), and a small demo if you have one.</p>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="src">
+    <details class="more"><summary class="label" id="src">Sources</summary>
+    <ul class="sources">
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noopener">Carlini et al., USENIX Security 2021. Extracting training data from language models</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2406.06443" target="_blank" rel="noopener">Maini et al., NeurIPS 2024. LLM dataset inference</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2407.16607" target="_blank" rel="noopener">Hayase et al., NeurIPS 2024. Data mixture inference from BPE tokenizers</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2002.05688" target="_blank" rel="noopener">Eilertsen et al., ECAI 2020. Classifying the classifier: training settings from weights</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2410.04207" target="_blank" rel="noopener">Putterman et al., 2024. Learning on LoRAs: properties of fine-tunes from LoRA weights</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2405.18432" target="_blank" rel="noopener">Horwitz, Shul, Hoshen, ICLR 2025. Unsupervised model tree heritage recovery</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2410.21228" target="_blank" rel="noopener">Shuttleworth et al., 2024. LoRA vs full fine-tuning: intruder dimensions</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2510.13900" target="_blank" rel="noopener">Minder et al., ICLR 2026. Narrow fine-tuning leaves readable traces in activation differences</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2510.19796" target="_blank" rel="noopener">Kuditipudi et al., 2025. Palimpsestic membership inference: data order leaves traces</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2403.12958" target="_blank" rel="noopener">Cheng et al., COLM 2024. Dated data: tracing knowledge cutoffs</a></li>
+      <li><span class="k">Paper</span> · <a href="https://arxiv.org/abs/2304.01373" target="_blank" rel="noopener">Biderman et al., 2023. Pythia: checkpoints with known data order</a></li>
+    </ul>
+  </details></section>
+
+</div>
+<script src="kit.js"></script>
+<script src="emblems/tree-rings.js"></script>
+<script>
+Kit.bigStone(document.getElementById('bigstone'), 'tree-rings');
+
+(() => {
+  'use strict';
+  const { T, f2 } = Kit;
+  const RINGS = [
+    ['PRETRAINING', 'DATA MIXTURE AND KNOWLEDGE CUTOFF', 'probe which domains and dates the model knows best'],
+    ['SUPERVISED FINE-TUNING', 'WHICH TASKS AND FORMATS WERE TAUGHT', 'compare activations with the base model on narrow prompts'],
+    ['PREFERENCE TUNING', 'DPO OR RLHF, AND WHAT WAS PREFERRED', 'read the shape of the weight change from the SFT model'],
+    ['LORA ADAPTER', 'A LOW-RANK PATCH, ADDED LAST', 'look for new directions in the spectrum of each layer'],
+  ];
+  const svg = document.getElementById('fig'), out = document.getElementById('readout'), CX = 230, CY = 220;
+  let k = 0;
+  function draw() {
+    let h = T(40, 40, 'A MODEL\'S TRAINING, AS RINGS', 'ink big');
+    for (let i = 3; i >= 0; i--) {
+      const r = 50 + i * 42, on = i === k;
+      h += `<circle cx="${CX}" cy="${CY}" r="${r}" ${on ? 'class="sta" fill="var(--accent-soft)" stroke-width="2.4"' : 'class="st" fill="var(--paper)"'}${i === 3 ? ' stroke-dasharray="4 3"' : ''}></circle>`;
+    }
+    h += `<circle cx="${CX}" cy="${CY}" r="6" fill="var(--ink)"></circle>`;
+    const R = RINGS[k];
+    h += T(500, 110, 'STAGE', '') + T(500, 134, R[0], 'acc big');
+    h += T(500, 190, 'WHAT IT MAY LEAVE IN THE WEIGHTS', '') + T(500, 214, R[1], 'ink');
+    h += T(500, 270, 'ONE WAY TO READ IT', '') + T(500, 294, R[2].toUpperCase(), 'ink');
+    h += `<path d="M${f2(CX + 50 + k * 42)},${CY}H480" class="sta" stroke-dasharray="3 3"></path>`;
+    svg.innerHTML = h;
+    out.textContent = `ring ${k + 1} of 4 · ${R[0].toLowerCase()}`;
+    document.querySelectorAll('.controls button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === k)));
+  }
+  document.querySelectorAll('.controls button').forEach(b => b.addEventListener('click', () => { k = +b.dataset.c; draw(); }));
+  draw();
+})();
+
+</script>
+</body>
+</html>

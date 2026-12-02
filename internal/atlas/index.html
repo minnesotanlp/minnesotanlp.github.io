@@ -45,6 +45,7 @@
 .older summary { cursor: pointer; padding: 10px 0; list-style: revert; }
 .older[open] summary { margin-bottom: 4px; }
 
+.list .ld .want { color: var(--accent); font-weight: 500; }
 </style>
 
 </head>
@@ -160,6 +161,9 @@
       `<text x="${f2(cx)}" y="${f2(top - 6)}" class="t big mid ink bedlbl">${esc(b.name)}</text></g>`;
   });
   const leadFaces = s => {
+    if (s.wanted) { const FR = Math.max(7.5, s.r * .22), cx = s.r * .42, cy = s.r * .46;
+      return `<g class="lf"><title>Lead wanted</title><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(FR + 1.6)}" class="bfring"></circle><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(FR)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 2"></circle>` +
+        `<text x="${f2(cx)}" y="${f2(cy + FR * .38)}" class="t mid acc" style="font-size:${f2(FR * 1.1)}px;letter-spacing:0;font-weight:500">?</text></g>`; }
     const L = leadsOf(s).slice(0, 3), FR = Math.max(7.5, s.r * .22), step = FR * 1.4;
     return L.map((n, j) => {
       const m = (s.people || []).find(x => x.n === n), f = m && m.f, cx = s.r * .42 - (L.length - 1 - j) * step, cy = s.r * .46;
@@ -170,10 +174,10 @@
   };
   stones.forEach(s => {
     const words = s.name.split(' '), lines = s.name.length > 12 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [s.name];
-    html += `<a href="${s.slug}.html" class="stone" data-slug="${s.slug}" aria-label="${esc(s.name)}${s.lead ? ', led by ' + esc(s.lead) : ''}. ${esc(s.one)}">` +
+    html += `<a href="${s.slug}.html" class="stone" data-slug="${s.slug}" aria-label="${esc(s.name)}${s.wanted ? ', lead wanted' : s.lead ? ', led by ' + esc(s.lead) : ''}. ${esc(s.one)}">` +
       `<g transform="translate(${f2(s.x)} ${f2(s.y)})">${stoneSVG(s.slug, s.r, { seed: s.seed, dashed: !!s.dormant })}${leadFaces(s)}` +
       `<text x="0" y="${f2(s.r * 1.12 + 17)}" class="t ink mid halo" style="font-size:12.5px;letter-spacing:.03em">` +
-      lines.map((l, i) => `<tspan x="0" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('') + `</text></g></a>`;
+      lines.map((l, i) => `<tspan x="0" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join('') + (s.wanted ? `<tspan x="0" dy="13" fill="var(--accent)" style="font-size:9.5px;letter-spacing:.12em;font-family:var(--font-mono)">LEAD WANTED</tspan>` : '') + `</text></g></a>`;
   });
   atlas.innerHTML = html;
 
@@ -187,7 +191,7 @@
       if (me) g.insertAdjacentHTML('beforeend', `<path d="${scribble(st.seed, st.r * 1.42, st.r * 1.24)}" class="sta ring" pathLength="1" stroke-width="1.8"></path>`);
     });
     atlas.querySelectorAll('.bedg').forEach(g => g.classList.toggle('dim', !!slug && g.dataset.bed !== bed));
-    cap.innerHTML = s ? `${(s.people || [])[0] && s.people[0].f ? `<img class="cface" src="people/${esc(s.people[0].f)}" alt="">` : ''}<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
+    cap.innerHTML = s ? `${(s.people || [])[0] && s.people[0].f ? `<img class="cface" src="people/${esc(s.people[0].f)}" alt="">` : ''}<span class="who">${esc(s.name)}</span><span class="what">${esc(s.one)}${s.wanted ? ' · lead wanted' : s.lead ? ' · ' + esc(s.lead) : ''}${s.dormant ? ' · dormant' : ''}</span><span class="label acc go">Open →</span>` : '<span class="what">Point at a stone.</span>';
   };
   atlas.querySelectorAll('.stone').forEach(a => {
     a.addEventListener('mouseenter', () => show(a.dataset.slug)); a.addEventListener('mouseleave', () => show(null));
@@ -199,7 +203,7 @@
   const chips = p => (p.res || []).map(r => `<a class="chip" href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.k)}</b>${esc(r.t)}</a>`).join('');
   const face = x => x.f ? `<img src="people/${esc(x.f)}" alt="${esc(x.n)}" title="${esc(x.n)}" loading="lazy">` : `<i title="${esc(x.n)}">${esc(x.n.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase())}</i>`;
   const faces = p => (p.people || []).length ? `<span class="fx">${p.people.slice(0, 4).map(face).join('')}</span>` : '';
-  const row = (p, extra) => `<li><a class="main" href="${p.slug}.html"><span class="nmrow">${faces(p)}<span class="nm">${esc(p.name)}</span></span><span class="on">${esc(p.one)}</span><span class="ld">${esc(p.lead || '')}${extra || ''}</span></a><span class="chips">${chips(p)}<a class="chip go" href="${p.slug}.html">Open →</a></span></li>`;
+  const row = (p, extra) => `<li><a class="main" href="${p.slug}.html"><span class="nmrow">${faces(p)}<span class="nm">${esc(p.name)}</span></span><span class="on">${esc(p.one)}</span><span class="ld">${p.wanted ? '<b class="want">Lead wanted</b>' : esc(p.lead || '')}${extra || ''}</span></a><span class="chips">${chips(p)}<a class="chip go" href="${p.slug}.html">Open →</a></span></li>`;
   document.getElementById('list').innerHTML = BEDS.map(b => {
     const mine = PROJECTS.filter(p => p.bed === b.id); if (!mine.length) return '';
     return `<section><p class="label">${esc(b.name)}</p><ul>` + mine.map(p => row(p)).join('') + `</ul></section>`;
