@@ -1,7 +1,7 @@
 window.ATLAS = {
  "kicker": "Minnesota NLP · Lab atlas",
  "heading": "Our projects, by the problems they chase.",
- "lede": "Every project in the lab, drawn as stones in one river. Point at a stone to see what it is; click to open it. Pages show public material only; details of unpublished work are shared inside the lab.",
+ "lede": "Every project in the lab, drawn as stones in one river. Point at a stone to see what it is; click to open it. Pages show public material only; details of unpublished work are shared inside the lab. The map shows work active since October 2026; older projects are listed at the bottom.",
  "beds": [
   {
    "id": "how-ai-gets-better",
@@ -35,7 +35,8 @@ window.ATLAS = {
    "lead": "Shuyu Gan",
    "bed": "how-ai-gets-better",
    "one": "A model that rebuilds its own architecture and keeps what it learned",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-30"
   },
   {
    "slug": "routing",
@@ -43,7 +44,8 @@ window.ATLAS = {
    "lead": "James Mooney",
    "bed": "building-agent-systems",
    "one": "When should a small agent call in a big model, and for how long?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "wetlab",
@@ -51,7 +53,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "ai-that-does-science",
    "one": "An LLM runs lab experiments in a loop: pour, read, decide, repeat",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "sciveri",
@@ -59,7 +62,8 @@ window.ATLAS = {
    "lead": "Young-Jun Lee",
    "bed": "ai-that-does-science",
    "one": "Tests if AI can judge research quality the way scientists do",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-21"
   },
   {
    "slug": "sciflow",
@@ -67,7 +71,8 @@ window.ATLAS = {
    "lead": "Khanh Chi Le (Chi)",
    "bed": "ai-that-does-science",
    "one": "Records how research really unfolds over months, across tools",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-30"
   },
   {
    "slug": "kolab",
@@ -75,7 +80,8 @@ window.ATLAS = {
    "lead": "Shirley Anugrah Hayati",
    "bed": "people-and-agents-together",
    "one": "Can AI tell which of its outputs professionals actually kept?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-13"
   },
   {
    "slug": "nunchi",
@@ -83,7 +89,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "people-and-agents-together",
    "one": "A meeting assistant that reads the room and picks its moment to help",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-02"
   },
   {
    "slug": "rsi-boundary",
@@ -91,7 +98,8 @@ window.ATLAS = {
    "lead": "Ziyang Zhang",
    "bed": "how-ai-gets-better",
    "one": "Does self-improvement teach new problems, or only old ones?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "ts-rsi",
@@ -99,7 +107,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "how-ai-gets-better",
    "one": "Can a model that chooses among forecasts learn to choose better?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-29"
   },
   {
    "slug": "meta-n",
@@ -107,7 +116,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "how-ai-gets-better",
    "one": "Layers that rewrite the layer below; depth stops when gains stop",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-09-24"
   },
   {
    "slug": "evoduet",
@@ -115,7 +125,8 @@ window.ATLAS = {
    "lead": "Young-Jun Lee",
    "bed": "how-ai-gets-better",
    "one": "Evolves programs and web searches together, each steering the other",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-06"
   },
   {
    "slug": "eft",
@@ -123,7 +134,8 @@ window.ATLAS = {
    "lead": "Young-Jun Lee",
    "bed": "how-ai-gets-better",
    "one": "Trains small models on past search logs so they learn to evolve code",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-07-01"
   },
   {
    "slug": "galapagos",
@@ -131,7 +143,8 @@ window.ATLAS = {
    "lead": "Young-Jun Lee",
    "bed": "how-ai-gets-better",
    "one": "A shared platform for comparing LLM-driven evolutionary search",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-08-26"
   },
   {
    "slug": "rubric-evolve",
@@ -139,7 +152,8 @@ window.ATLAS = {
    "lead": "Jingcheng Liang",
    "bed": "how-ai-gets-better",
    "one": "Evolve the grading rubric while the search uses it",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-28"
   },
   {
    "slug": "darwin-finch",
@@ -147,7 +161,8 @@ window.ATLAS = {
    "lead": "Young-Jun Lee",
    "bed": "how-ai-gets-better",
    "one": "Many candidates per search step, keep the best two (early test)",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-05-18"
   },
   {
    "slug": "mpo",
@@ -155,7 +170,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "how-ai-gets-better",
    "one": "A second model keeps rewriting the grader's rubric during RL",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-06"
   },
   {
    "slug": "scaling-unverifiable",
@@ -163,7 +179,8 @@ window.ATLAS = {
    "lead": "Shuyu Gan",
    "bed": "how-ai-gets-better",
    "one": "Spend compute across pipeline stages; cut weak branches early",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-08"
   },
   {
    "slug": "sansi",
@@ -171,7 +188,8 @@ window.ATLAS = {
    "lead": "Shuyu Gan",
    "bed": "checking-what-ai-does",
    "one": "A small judge that loops its layers before it decides",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-10-08"
   },
   {
    "slug": "jevolve",
@@ -179,7 +197,8 @@ window.ATLAS = {
    "lead": "Dongyeop Kang",
    "bed": "checking-what-ai-does",
    "one": "A small calibrated AI judge as a cheap check inside code search",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-09-23"
   },
   {
    "slug": "circuit-to-language",
@@ -187,7 +206,8 @@ window.ATLAS = {
    "lead": "Shady Ali",
    "bed": "checking-what-ai-does",
    "one": "Can experts judge AI legal reasoning by reading its internals?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-12"
   },
   {
    "slug": "construct-validity",
@@ -195,7 +215,8 @@ window.ATLAS = {
    "lead": "Shady Ali",
    "bed": "checking-what-ai-does",
    "one": "Do benchmarks test what they claim? Look at which model features fire",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-07-09"
   },
   {
    "slug": "behaviorscope",
@@ -203,7 +224,8 @@ window.ATLAS = {
    "lead": "Seungyeon Jwa",
    "bed": "checking-what-ai-does",
    "one": "Comparing AI agents by how they behave, not just by score",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-22"
   },
   {
    "slug": "ads-detectors",
@@ -211,7 +233,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "checking-what-ai-does",
    "one": "Where did an AI discovery system's search go wrong?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "sciaudit",
@@ -219,7 +242,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "checking-what-ai-does",
    "one": "Automatic checks for AI scientists that cut corners in reports",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "principle-benchmark",
@@ -227,7 +251,8 @@ window.ATLAS = {
    "lead": "Shirley Anugrah Hayati",
    "bed": "checking-what-ai-does",
    "one": "Write task principles down, then use them to make tests and grade models",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-09-30"
   },
   {
    "slug": "science-slop",
@@ -235,7 +260,8 @@ window.ATLAS = {
    "lead": "Yerim Oh",
    "bed": "ai-that-does-science",
    "one": "Measuring 'scientific slop' in AI-written papers, 0–100",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-23"
   },
   {
    "slug": "scisense",
@@ -243,7 +269,8 @@ window.ATLAS = {
    "lead": "James Mooney",
    "bed": "ai-that-does-science",
    "one": "Training on known outcomes makes AI research plans more varied",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-10-23"
   },
   {
    "slug": "co-science",
@@ -251,7 +278,8 @@ window.ATLAS = {
    "lead": "Shirley Anugrah Hayati",
    "bed": "people-and-agents-together",
    "one": "How researchers who work across fields split work between AI tools",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-06"
   },
   {
    "slug": "scisyceval",
@@ -259,7 +287,8 @@ window.ATLAS = {
    "lead": "Yiyuan Zhang",
    "bed": "ai-that-does-science",
    "one": "Will AI build on a wrong science claim if you push?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-07-15"
   },
   {
    "slug": "sysdesignbench",
@@ -267,7 +296,8 @@ window.ATLAS = {
    "lead": "James Mooney",
    "bed": "building-agent-systems",
    "one": "Can coding agents keep a system's design and code in step?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-09-30"
   },
   {
    "slug": "proactivity-gym",
@@ -275,7 +305,8 @@ window.ATLAS = {
    "lead": "Dongyeop Kang",
    "bed": "people-and-agents-together",
    "one": "How to judge an AI agent that helps a whole team unasked",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "user-aware-ai",
@@ -283,7 +314,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "people-and-agents-together",
    "one": "Can AI tell why a scientist does each step at the bench?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-30"
   },
   {
    "slug": "cogburden",
@@ -291,7 +323,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "people-and-agents-together",
    "one": "Estimates mental load from work activity and offers timely relief",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "lab-avatars",
@@ -299,7 +332,8 @@ window.ATLAS = {
    "lead": "Su Yeon Han",
    "bed": "people-and-agents-together",
    "one": "How much of a researcher an AI clone actually captures",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-19"
   },
   {
    "slug": "dual-loop",
@@ -307,7 +341,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "people-and-agents-together",
    "one": "Humans steer LLM evolutionary search out of plateaus",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-18"
   },
   {
    "slug": "health-world-model",
@@ -315,7 +350,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "people-and-agents-together",
    "one": "How a health assistant could forecast where a condition is heading",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-11-25"
   },
   {
    "slug": "salpy",
@@ -323,7 +359,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "people-and-agents-together",
    "one": "Open decision model that learns when a second thought is worth it",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-10-29"
   },
   {
    "slug": "serum",
@@ -331,7 +368,8 @@ window.ATLAS = {
    "lead": "Andy Phu",
    "bed": "people-and-agents-together",
    "one": "First-person video turned into state maps of actions and intents",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-10-06"
   },
   {
    "slug": "latent-profiling",
@@ -339,7 +377,8 @@ window.ATLAS = {
    "lead": "James Mooney",
    "bed": "people-and-agents-together",
    "one": "Do simulated people act on the views they report in a survey?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-10-23"
   },
   {
    "slug": "aar",
@@ -347,7 +386,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "building-agent-systems",
    "one": "1,400 scavenger-hunt puzzles: strong tool users, weak navigators",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-06"
   },
   {
    "slug": "ttu",
@@ -355,7 +395,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "building-agent-systems",
    "one": "How should an agent spend a fixed token budget while it works?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-05-26"
   },
   {
    "slug": "policyttt",
@@ -363,7 +404,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "building-agent-systems",
    "one": "Can test-time training keep what a search found inside the model?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-02-23"
   },
   {
    "slug": "sherlock",
@@ -371,7 +413,8 @@ window.ATLAS = {
    "lead": "Dongyeop Kang",
    "bed": "building-agent-systems",
    "one": "Rebuilding an agent's hidden harness code from its traces",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-08-08"
   },
   {
    "slug": "cu-detector",
@@ -379,7 +422,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "checking-what-ai-does",
    "one": "Tell people from computer-use agents by mouse and key events",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-08-18"
   },
   {
    "slug": "econ-ai",
@@ -387,7 +431,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "ai-in-learning-and-work",
    "one": "Find the 'can't-fail' tasks that decide when AI automates a job",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-12-01"
   },
   {
    "slug": "augmented-reading",
@@ -395,7 +440,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "ai-in-learning-and-work",
    "one": "Which kinds of AI reading help actually help readers?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-05"
   },
   {
    "slug": "k12-classroom",
@@ -403,7 +449,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "ai-in-learning-and-work",
    "one": "What automated feedback changes in teaching, and what it doesn't",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-07-30"
   },
   {
    "slug": "co-taxonomy",
@@ -411,7 +458,8 @@ window.ATLAS = {
    "lead": "Minhwa Lee",
    "bed": "ai-in-learning-and-work",
    "one": "Experts and LLMs build taxonomies together for open-ended tasks",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-07-15"
   },
   {
    "slug": "ai-in-class",
@@ -419,7 +467,8 @@ window.ATLAS = {
    "lead": "",
    "bed": "ai-in-learning-and-work",
    "one": "What happens when a course uses AI for grading and Q&A?",
-   "dormant": false
+   "dormant": false,
+   "last": "2025-12-28"
   },
   {
    "slug": "reading-behavior",
@@ -427,7 +476,8 @@ window.ATLAS = {
    "lead": "Karin de Langis",
    "bed": "ai-in-learning-and-work",
    "one": "Mouse-tracked reading processes enrich preference labels",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-05-14"
   },
   {
    "slug": "narrative-coherence",
@@ -435,7 +485,8 @@ window.ATLAS = {
    "lead": "Karin de Langis",
    "bed": "ai-in-learning-and-work",
    "one": "Do LLMs notice incoherence in stories?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-01-25"
   },
   {
    "slug": "epistemic-llm",
@@ -443,7 +494,8 @@ window.ATLAS = {
    "lead": "Zae Myung Kim",
    "bed": "checking-what-ai-does",
    "one": "When to think vs. when to look; its benchmark became AAR",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-06-05"
   },
   {
    "slug": "agent-skills",
@@ -451,7 +503,8 @@ window.ATLAS = {
    "lead": "Shuyu Gan",
    "bed": "building-agent-systems",
    "one": "Can a computer-use agent mine reusable skills from its own runs?",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-04-27"
   },
   {
    "slug": "cogbench",
@@ -459,7 +512,8 @@ window.ATLAS = {
    "lead": "Karin de Langis",
    "bed": "checking-what-ai-does",
    "one": "Classic psychology tests on LLMs: strong memory, weak control",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-02-11"
   },
   {
    "slug": "trace-your-thinking",
@@ -467,7 +521,10 @@ window.ATLAS = {
    "lead": "",
    "bed": "people-and-agents-together",
    "one": "Interviews that map one person's reasons as a causal web",
-   "dormant": false
+   "dormant": false,
+   "last": "2026-09-30"
   }
- ]
+ ],
+ "cutoff": "2026-10-01",
+ "cutoffLabel": "October 2026"
 };
