@@ -16,6 +16,10 @@ window.ATLAS = {
    "name": "AI THAT DOES SCIENCE"
   },
   {
+   "id": "efficiency",
+   "name": "EFFICIENCY"
+  },
+  {
    "id": "people-and-agents-together",
    "name": "PEOPLE AND AGENTS TOGETHER"
   },
@@ -52,7 +56,7 @@ window.ATLAS = {
    "slug": "routing",
    "name": "Routing",
    "lead": "James Mooney",
-   "bed": "building-agent-systems",
+   "bed": "efficiency",
    "one": "When should a small agent call in a big model, and for how long?",
    "dormant": false,
    "last": "2026-12-01",
@@ -586,7 +590,7 @@ window.ATLAS = {
    "slug": "sansi",
    "name": "SanSi",
    "lead": "Shuyu Gan",
-   "bed": "checking-what-ai-does",
+   "bed": "how-ai-gets-better",
    "one": "A small judge that loops its layers before it decides",
    "dormant": false,
    "last": "2026-10-08",
@@ -1153,7 +1157,7 @@ window.ATLAS = {
    "slug": "econ-ai",
    "name": "Econ-AI: o-ring tasks",
    "lead": "Shivashish Khanna",
-   "bed": "ai-in-learning-and-work",
+   "bed": "efficiency",
    "one": "Find the 'can't-fail' tasks that decide when AI automates a job",
    "dormant": false,
    "last": "2026-12-01",
