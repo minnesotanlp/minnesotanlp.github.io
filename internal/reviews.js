@@ -82,6 +82,8 @@
   .ix-form button{font:inherit;font-weight:600;font-size:14px;background:var(--maroon);color:#fff;border:0;border-radius:999px;padding:6px 16px;cursor:pointer}
   .ix-msg{font-size:13.5px;color:var(--maroon);margin-top:8px}
   .ix-rv .h .ix-fc{width:24px;height:24px}
+  .ix-cur h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--maroon);margin:8px 0 10px}
+  .ix-cur .ix-tile{cursor:default} .ix-cur .ix-tile:hover{transform:none;box-shadow:none;border-color:var(--line)}
   .ix-full table{border-collapse:collapse} .ix-full td,.ix-full th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
   `;
 
@@ -180,7 +182,8 @@
       <div class="ix-grid">${sorted().map(c => `<button type="button" class="ix-tile" data-id="${esc(c.id)}" title="Open ${esc(c.name)}">${face(c)}
         <span class="ix-nm">${esc(c.name)}</span><span class="ix-sub">${esc(c.headline)}</span>
         ${live ? `<span class="ix-chips">${STATUS[c.status] ? `<span class="ix-chip st">${esc(STATUS[c.status])}</span>` : ""}<span class="ix-chip up">${THUMB(false)} ${c.votes.up}</span><span class="ix-chip dn">${THUMB(true)} ${c.votes.down}</span><span class="ix-chip">✎ ${c.reviews.length}</span></span>
-        <span class="ix-faces">${c.votes.voters.map(v => fc(v, v.vote === "up" ? "up" : "dn")).join("")}</span>` : ""}</button>`).join("")}</div>`;
+        <span class="ix-faces">${c.votes.voters.map(v => fc(v, v.vote === "up" ? "up" : "dn")).join("")}</span>` : ""}</button>`).join("")}</div>
+      ${live && (meta.joined || []).length ? `<section class="ix-cur"><h3>Current interns · ${meta.joined.length}</h3><div class="ix-grid">${meta.joined.map(j => `<div class="ix-tile">${face({ name: j.name, photo: j.photo || ghPhoto(j.github) })}<span class="ix-nm">${esc(j.name)}</span>${j.headline ? `<span class="ix-sub">${esc(j.headline)}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
     const sel = root.querySelector("[data-sort]");
     if (![...sel.options].some(o => o.value === sortBy)) sortBy = sel.options[0].value;
     sel.value = sortBy;
