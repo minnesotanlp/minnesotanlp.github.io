@@ -107,6 +107,20 @@
   .cp-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
   .cp-tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--mute)}
   .cp-tag.open{color:var(--err);border-color:var(--err)}
+  .cp-tag.resolved{color:var(--ok);border-color:var(--ok)} .cp-tag.answered{color:#0f766e;border-color:#0f766e} .cp-tag.waiting{color:#b45309;border-color:#b45309}
+  .cp-hb{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr) 112px;gap:6px 10px;align-items:center;font-size:13.5px;margin:4px 0}
+  .cp-hb .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cp-hb .b{height:12px;border-radius:3px;background:#f3e6e9;overflow:hidden} .cp-hb .b i{display:block;height:100%;background:var(--maroon);border-radius:3px}
+  .cp-hb .b i.p{background:#0f766e}
+  .cp-hb .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--mute);font-size:12.5px} .cp-hb .v b{color:var(--ink,#222);font-weight:600}
+  .cp-mt{font-size:12px;color:var(--mute);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+  .cp-conv{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+  .cp-conv:first-child{border-top:0}
+  .cp-conv .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+  .cp-conv .h .d{margin-left:auto;color:var(--mute);font-size:12px;white-space:nowrap}
+  .cp-q{font-size:14px;line-height:1.45;padding:6px 10px;border-radius:8px;background:#faf7f3;overflow-wrap:anywhere}
+  .cp-q.labops{background:#f6eef0} .cp-q small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+  .cp-fu{font-size:13px;color:var(--mute)} .cp-fu b{color:var(--ok)}
   `;
 
   async function decryptWith(file) {
@@ -163,12 +177,19 @@
       <div>${order.map(row).join("")}</div>`;
   }
   const KIND = { case: "idle GPU", request: "request", channel: "#server-admins", notice: "notice" };
+  const STATUS_L = { resolved: "resolved", open: "open", answered: "answered", waiting: "no answer yet", sent: "sent" };
+  const tag = st => st && st !== "sent" ? `<span class="cp-tag ${esc(st)}">${esc(STATUS_L[st] || st)}</span>` : "";
+  // horizontal bars, largest first: [name, value]; label(value) is the number shown at the end
+  const hbars = (list, n, label, cls = "") => {
+    const L = (list || []).filter(x => x.spend > 0).slice(0, n), max = Math.max(1e-9, ...L.map(x => x.spend)), tot = (list || []).reduce((a, x) => a + (x.spend || 0), 0);
+    return L.length ? L.map(x => `<div class="cp-hb" title="${esc(x.name)}: ${esc(money(x.spend))} · ${compact(x.requests)} requests"><span class="k">${esc(x.name)}</span><span class="b"><i class="${cls}" style="width:${Math.max(2, x.spend / max * 100).toFixed(1)}%"></i></span><span class="v"><b>${esc(money(x.spend))}</b>${tot ? ` · ${Math.round(x.spend / tot * 100)}%` : ""}</span></div>`).join("") : '<p class="cp-muted" style="margin:4px 0">Nothing yet.</p>';
+  };
   function labopsCard(L) {
     if (!L || L.error) return `<div class="cp-sum">${esc((L && L.error) || "No Lab Ops reading yet.")}</div>`;
     if (!L.threads.length) return '<div class="cp-sum">No Lab Ops conversations yet.</div>';
     const T = L.totals;
-    return `<div class="cp-sum"><b>${T.threads}</b> threads · <b>${T.open}</b> open idle-GPU ${T.open === 1 ? "case" : "cases"} · ${T.replies} replies</div>
-      <div>${L.threads.slice(0, 6).map(t => `<div class="cp-lrow"><span class="cp-name">${esc(ago(t.last).replace(" ago", ""))}</span><span class="cp-muted">${esc(KIND[t.kind] || t.kind)}</span><span class="cp-who">${esc(t.person || "")}</span><span class="cp-muted">${esc(t.outcome || t.stage || (t.replies ? plural(t.replies, "reply").replace("replys", "replies") : ""))}</span></div>`).join("")}</div>`;
+    return `<div class="cp-sum"><b>${T.threads}</b> threads · <b>${T.resolved || 0}</b> resolved · <b>${T.waiting || 0}</b> open or unanswered${(L.followups || []).length ? ` · follow-ups <b>${L.followups.filter(f => f.done).length}/${L.followups.length}</b> done` : ""}</div>
+      <div>${L.threads.slice(0, 6).map(t => `<div class="cp-lrow"><span class="cp-name">${esc(ago(t.last).replace(" ago", ""))}</span><span class="cp-muted">${esc(KIND[t.kind] || t.kind)}</span><span class="cp-who">${esc(t.person || "")}</span><span>${tag(t.status) || `<span class="cp-muted">${esc(t.outcome || "")}</span>`}</span></div>`).join("")}</div>`;
   }
   function creditsCard(C) {
     if (!C || C.error) return `<div class="cp-sum">${esc((C && C.error) || "No AI Gateway reading yet.")}</div>`;
@@ -179,6 +200,8 @@
     return `<div><span class="cp-big">${esc(money(b.period_spend))}</span> <span class="cp-muted">${b.max ? `of ${esc(money(b.max))} this period` : "this period"}</span></div>
       ${pct === null ? "" : `<div class="cp-bar"><i class="${pct >= 90 ? "hot" : ""}" style="width:${pct.toFixed(2)}%"></i></div>`}
       <div class="cp-sum">${pct === null ? "" : `${pct.toFixed(1)}% used`}${reset ? ` · resets ${esc(reset)}` : ""}${C.team ? ` · team ${esc(C.team)}` : ""}</div>
+      <div class="cp-mt">By project</div>${hbars(C.projects, 4)}
+      ${C.users ? `<div class="cp-mt">By person</div>${hbars(C.users, 4, null, "p")}` : ""}
       ${C.today ? `<div class="cp-today">Today (UTC) <b>${esc(money(t.spend))}</b> · ${esc(compact(t.requests))} requests${t.requests ? ` · <span class="${failed >= 20 ? "cp-warn" : ""}">${failed}% failed</span>` : ""} · ${esc(compact(t.tokens))} tokens</div>` : ""}`;
   }
 
@@ -221,7 +244,6 @@
         <div class="cp-gpus">${n.gpus.map(g => tile(g, n)).join("") || '<span class="cp-muted">No GPU records.</span>'}</div>
         ${n.storage.length ? `<div style="margin-top:10px">${n.storage.map(s => `<div class="cp-stor"><span class="p" title="${esc(s.path)}">${esc(s.path)}</span><span class="cp-bar" style="margin:0"><i class="${s.pct >= warn ? "hot" : ""}" style="width:${Math.min(100, s.pct || 0)}%"></i></span><span class="n">${s.pct == null ? "—" : s.pct + "%"}</span></div>`).join("")}</div>` : ""}</div>`;
     };
-    const ev = (G.events || []).slice(0, 15);
     return `<div class="cp-stats">
         ${stat("Total GPUs", gpus.length, `on ${plural(nodes.length, "node")}`)}
         ${stat("In use", busy.length, plural(people.size, "person").replace("persons", "people"))}
@@ -230,10 +252,7 @@
         ${stat(`Storage ≥ ${warn}%`, full.length, full.length ? esc(full.map(s => s.node + ":" + s.path).join(", ")) : "no volume near full")}
       </div>
       ${G.history ? `<div class="cp-box"><h4>GPU usage over time <span>GPUs held, and average compute / memory, every node · last ${G.history.range === "1d" ? "24 hours" : "hour"}</span></h4>${lineChart(G.history)}</div>` : ""}
-      <div class="cp-two">
-        <div class="cp-box"><h4>Storage by volume <span>fullest first</span></h4>${vols.length ? [...vols].sort((a, b) => b.pct - a.pct).slice(0, 14).map(v => `<div class="cp-stor"><span class="p" title="${esc(v.node + ":" + v.path)}">${esc(v.node)}:${esc(v.path)}</span><span class="cp-bar" style="margin:0"><i class="${v.pct >= warn ? "hot" : ""}" style="width:${Math.min(100, v.pct || 0)}%"></i></span><span class="n">${v.pct}%${v.size ? ` <span class="cp-muted">of ${esc(v.size)}</span>` : ""}</span></div>`).join("") : '<p class="cp-muted">No volumes read.</p>'}</div>
-        <div class="cp-box"><h4>Recent changes <span>GPUs taken and released, nodes down and back</span></h4>${ev.length ? `<table class="cp-t"><tbody>${ev.map(e => `<tr><td class="cp-muted" style="white-space:nowrap">${esc(when(e.ts))}</td><td>${e.kind === "node" ? "node " + esc(e.state || "") : "GPU " + esc(e.state || "")}</td><td class="cp-name">${esc(e.node)}${e.gpu != null ? ":" + esc(e.gpu) : ""}</td><td>${esc(e.user || "")}</td></tr>`).join("")}</tbody></table>` : '<p class="cp-muted">No changes recorded.</p>'}</div>
-      </div>
+      <div class="cp-box"><h4>Storage by volume <span>fullest first</span></h4>${vols.length ? [...vols].sort((a, b) => b.pct - a.pct).slice(0, 14).map(v => `<div class="cp-stor"><span class="p" title="${esc(v.node + ":" + v.path)}">${esc(v.node)}:${esc(v.path)}</span><span class="cp-bar" style="margin:0"><i class="${v.pct >= warn ? "hot" : ""}" style="width:${Math.min(100, v.pct || 0)}%"></i></span><span class="n">${v.pct}%${v.size ? ` <span class="cp-muted">of ${esc(v.size)}</span>` : ""}</span></div>`).join("") : '<p class="cp-muted">No volumes read.</p>'}</div>
       <div class="cp-nodes">${nodes.map(node).join("")}</div>
       <p class="cp-muted" style="font-size:12.5px;margin-top:10px">Read from each server${G.everySeconds ? ` every ${Math.round(G.everySeconds / 60)} min` : ""} · ${esc(when(G.at))}. A GPU is open when it has no process; bars show memory (maroon) and compute (green) right now.</p>`;
   }
@@ -247,12 +266,14 @@
         ${stat("Threads", T.threads, "conversations with the Lab Ops bot")}
         ${stat("Open idle-GPU cases", T.open, "warned, not yet resolved")}
         ${stat("Idle-GPU cases", cases.length, Object.entries(outcomes).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") || "none")}
-        ${stat("Replies", T.replies, `from ${plural(new Set(L.threads.map(t => t.person).filter(Boolean)).size, "person").replace("persons", "people")}`)}
+        ${stat("Resolved", T.resolved || 0, `${T.waiting || 0} open or unanswered · ${T.replies} replies`)}
       </div>
-      <div class="cp-box"><h4>Conversations <span>newest first · what the bot asked and how it ended; message text stays in Slack</span></h4>
-        <div style="overflow:auto"><table class="cp-t"><thead><tr><th>Last</th><th>Kind</th><th>Person</th><th>Stage</th><th>Outcome</th><th class="num">Sent</th><th class="num">Replies</th><th>Started</th></tr></thead><tbody>
-        ${L.threads.map(t => `<tr><td style="white-space:nowrap">${esc(when(t.last))}</td><td>${esc(KIND[t.kind] || t.kind)}</td><td>${esc(t.person || "")}</td><td class="cp-muted">${esc(t.stage || "")}</td><td>${t.outcome ? `<span class="cp-tag ${t.outcome === "open" ? "open" : ""}">${esc(t.outcome)}</span>` : ""}</td><td class="num">${t.sent}</td><td class="num">${t.replies}</td><td class="cp-muted" style="white-space:nowrap">${esc(when(t.first))}</td></tr>`).join("")}
-        </tbody></table></div></div>
+      ${(L.followups || []).length ? `<div class="cp-box"><h4>Follow-up actions <span>what Lab Ops promised to do, and whether it is done</span></h4><table class="cp-t"><tbody>${L.followups.map(f => `<tr><td>${f.done ? '<span class="cp-tag resolved">done</span>' : '<span class="cp-tag open">open</span>'}</td><td>${esc(f.what)}</td><td class="cp-name">${esc(f.host)}</td><td class="cp-muted" style="white-space:nowrap">${f.done ? esc(when(f.done)) : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <div class="cp-box"><h4>Conversations <span>newest first · what was asked, the answer, and whether it is resolved</span></h4>
+        ${L.threads.filter(t => t.ask && t.ask.text).map(t => `<div class="cp-conv"><div class="h">${tag(t.status)}<b>${esc(KIND[t.kind] || t.kind)}</b>${t.person ? `<span>${esc(t.person)}</span>` : ""}${t.kind === "case" && t.outcome ? `<span class="cp-muted">${esc(t.outcome)}</span>` : ""}<span class="d">${esc(when(t.first))}</span></div>
+          <div class="cp-q ${t.ask.by}"><small>${t.ask.by === "labops" ? "Lab Ops" : esc(t.person || "Member")}</small>${esc(t.ask.text)}</div>
+          ${t.answer ? `<div class="cp-q ${t.answer.by}"><small>${t.answer.by === "labops" ? "Lab Ops" : esc(t.person || "Member")} · ${esc(when(t.answer.at))}</small>${esc(t.answer.text)}</div>` : `<div class="cp-fu">${t.kind === "notice" ? "No reply needed." : "No answer yet."}</div>`}
+          ${(t.followups || []).map(f => `<div class="cp-fu">Follow-up: ${esc(f.what)} — ${f.done ? `<b>done ${esc(when(f.done))}</b>` : "open"}</div>`).join("")}</div>`).join("") || '<p class="cp-muted">No conversations yet.</p>'}</div>
       <p class="cp-muted" style="font-size:12.5px">Lab Ops watches the GPU servers: it messages whoever holds an idle GPU, answers requests, and posts to #server-admins.</p>`;
   }
 
@@ -275,8 +296,9 @@
         ${stat("Failed", compact(sum("failed")), sum("requests") ? `${Math.round(sum("failed") / sum("requests") * 100)}% of requests` : "—")}
       </div>
       <div class="cp-box"><h4>Spend per day <span>UTC days</span><span class="cp-chips">${[[30, "1M"], [90, "90D"], [365, "1Y"]].map(([d, l]) => `<button type="button" data-range="${d}" class="${d === range ? "on" : ""}">${l}</button>`).join("")}</span></h4>${rows.length ? chart : '<p class="cp-muted">No usage in this range.</p>'}</div>
-      <div class="cp-two">${tbl("By project", C.projects, "a key's project, else its alias · whole window")}${tbl("By model", C.models, "whole window")}</div>
-      ${C.users ? tbl("By person", C.users, "the key's owner · whole window") : ""}
+      <div class="cp-two"><div class="cp-box"><h4>By project <span>a key's project, else its alias · whole window</span></h4>${hbars(C.projects, 15)}</div>
+        ${C.users ? `<div class="cp-box"><h4>By person <span>the key's owner · whole window</span></h4>${hbars(C.users, 15, null, "p")}</div>` : ""}</div>
+      ${tbl("By model", C.models, "whole window")}
       <p class="cp-muted" style="font-size:12.5px">The lab team's credit on the UMN AI Gateway (LiteLLM). Read ${esc(ago(C.liveAt || C.fetchedAt))}${C.window ? ` · window ${esc(C.window.start)} to ${esc(C.window.end)}` : ""}.</p>`;
   }
 

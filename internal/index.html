@@ -12,13 +12,24 @@
 html,body{height:100%;}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;display:flex;flex-direction:column;}
 a{color:var(--maroon);}
-header.site{background:var(--maroon);}
-header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:1200px;margin:0 auto;padding:0 24px;}
-.brand{font-size:18px;font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap;}
-.brand img{width:28px;height:28px;}
-.brand small{font-weight:400;opacity:.75;font-size:14px;}
-.hbtn{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:6px;padding:5px 12px;font-size:14px;cursor:pointer;}
-.hbtn:hover{border-color:var(--gold);color:var(--gold);}
+/* header: the same as the lab website's (../index.html), plus Sign out */
+header.site{position:sticky;top:0;z-index:30;background:var(--maroon);}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;max-width:1440px;margin:0 auto;padding:0 24px;}
+.brand{font-size:18px;font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none;}
+.brand:hover{text-decoration:none;}
+.brand img{width:28px;height:28px;display:block;}
+.nlinks{display:flex;gap:22px;align-items:center;}
+.nlinks a,.nlinks .hbtn{color:#fff;font-size:15px;text-decoration:none;}
+.nlinks a:hover,.nlinks .hbtn:hover{color:var(--gold);text-decoration:none;}
+.hbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer;}
+.nav-toggle{display:none;background:none;border:0;font-size:22px;color:#fff;cursor:pointer;line-height:1;}
+@media(max-width:560px){
+  .nav-toggle{display:block;}
+  .nlinks{display:none;position:absolute;top:56px;left:0;right:0;background:var(--maroon);flex-direction:column;align-items:stretch;gap:0;padding:0 24px 8px;}
+  .nlinks.open{display:flex;}
+  .nlinks a,.nlinks .hbtn{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.2);text-align:left;}
+  .nlinks > :last-child{border-bottom:0;}
+}
 main{flex:1;}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
 
@@ -36,7 +47,6 @@ main{flex:1;}
 .msg{min-height:20px;font-size:14px;margin-top:12px;color:var(--err);}
 .help{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:13.5px;color:var(--mute);}
 .help p{margin:0 0 6px;}
-.hright{display:flex;align-items:center;}
 
 /* portal */
 .tabs{background:#fff;border-bottom:1px solid var(--line);}
@@ -54,8 +64,16 @@ footer.site .wrap{padding:16px 24px;}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="">Minnesota NLP <small>· Internal</small></a>
-  <div class="hright"><button class="hbtn" id="logout" hidden>Sign out</button></div>
+  <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="Minnesota NLP logo">Minnesota NLP</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <nav class="nlinks" id="navLinks">
+    <a href="../#people">People</a>
+    <a href="../#life">Lab Life</a>
+    <a href="../#publications">Papers</a>
+    <a href="../#news">News</a>
+    <a href="https://dykang.github.io/project.html">Gallery</a>
+    <button class="hbtn" id="logout" hidden>Sign out</button>
+  </nav>
 </div></header>
 
 <main>
@@ -145,12 +163,13 @@ footer.site .wrap{padding:16px 24px;}
     });
     addAtlasTab(bar, panels);
     addComputeTab(bar, panels);
+    bar.prepend(...[...bar.children].filter(b => b.dataset.tab === "atlas" || b.dataset.tab === "compute").sort((a, b) => (a.dataset.tab === "atlas" ? -1 : 1)));
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
     $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
     MNLP.enhance(panels);
     const want = location.hash.slice(1);
-    show(sections.some(s => s.dataset.tab === want) || want === "atlas" || want === "compute" ? want : (sections[0] && sections[0].dataset.tab));
+    show(sections.some(s => s.dataset.tab === want) || want === "atlas" || want === "compute" ? want : "atlas");
   }
 
   // The lab atlas (internal/atlas/) is its own set of pages, not part of the encrypted content.
@@ -220,6 +239,8 @@ footer.site .wrap{padding:16px 24px;}
   });
 
   $("logout").onclick = () => { clearKey(); location.hash = ""; location.reload(); };
+  $("navToggle").addEventListener("click", () => { const o = $("navLinks").classList.toggle("open"); $("navToggle").setAttribute("aria-expanded", o); });
+  $("navLinks").addEventListener("click", e => { if (e.target.closest("a,button")) $("navLinks").classList.remove("open"); });
 
   (async () => {
     const k = loadKey();
