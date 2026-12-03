@@ -78,7 +78,7 @@
   const { f2, esc, mulberry32, pebble, closed, scribble, stoneSVG, seedOf } = Kit;
   const A = window.ATLAS;
   document.getElementById('kicker').textContent = A.kicker;
-  document.getElementById('heading').textContent = A.heading;
+  document.getElementById('heading').textContent = A.heading; document.getElementById('heading').hidden = !A.heading;
   document.getElementById('ledeTxt').textContent = A.lede;
   if (A.note) { const n = document.getElementById('noteTxt'); n.textContent = A.note; n.hidden = false; }
   const CUT = A.cutoff || '', isOld = p => !!(p.closed || (CUT && p.last && p.last < CUT));
