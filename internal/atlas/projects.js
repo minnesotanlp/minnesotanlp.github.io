@@ -1,8 +1,8 @@
 window.ATLAS = {
  "kicker": "Minnesota NLP · Lab atlas",
- "heading": "Our projects, by the problems they chase.",
- "lede": "Every project in the lab, drawn as stones in one river. Point at a stone to see what it is; click to open it. Pages show public material only; details of unpublished work are shared inside the lab. The map shows work active since October 2026; older projects are listed at the bottom.",
- "note": "Lead wanted: the projects in the Lead Wanted area need someone to lead them. If you want one, talk to DK. Have a project to add to the atlas? Send it to DK with a one-pager.",
+ "heading": "",
+ "lede": "Lab projects by the problem they chase. Click a stone to open it; projects before October 2026 are listed at the bottom.",
+ "note": "Lead wanted: the Lead Wanted projects need a lead; talk to DK. To add a project, send DK a one-pager.",
  "beds": [
   {
    "id": "how-ai-gets-better",
