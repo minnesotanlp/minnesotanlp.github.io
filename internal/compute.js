@@ -35,7 +35,8 @@
   .cp-head h2{margin:0;font-size:22px}
   .cp-head .cp-meta{color:var(--mute);font-size:13.5px}
   .cp-head button{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:13.5px;cursor:pointer;color:var(--text)}
-  .cp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .cp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .cp-card[data-view="gpus"]{grid-row:span 2}
   @media (max-width:900px){.cp-cards{grid-template-columns:1fr}}
   .cp-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;transition:border-color .15s,box-shadow .15s}
   .cp-card:hover{border-color:#c9a7ae;box-shadow:0 1px 6px rgba(122,0,25,.08)}
@@ -121,6 +122,13 @@
   .cp-q{font-size:14px;line-height:1.45;padding:6px 10px;border-radius:8px;background:#faf7f3;overflow-wrap:anywhere}
   .cp-q.labops{background:#f6eef0} .cp-q small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
   .cp-fu{font-size:13px;color:var(--mute)} .cp-fu b{color:var(--ok)}
+  .cp-one{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px}
+  .cp-one:first-child{border-top:0} .cp-one .g{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cp-one .d{color:var(--mute);font-size:12px;white-space:nowrap}
+  .cp-one .g i{font-style:normal;color:var(--mute)}
+  details.cp-more{margin-top:8px} details.cp-more summary{cursor:pointer;font-size:13.5px;color:var(--maroon);font-weight:600}
+  details.cp-x summary{list-style:none;cursor:pointer} details.cp-x summary::-webkit-details-marker{display:none}
+  details.cp-x[open] .cp-one{border-bottom:0} details.cp-x .cp-q{margin:4px 0 6px}
+  .cp-spark{display:block;width:100%;height:64px;margin:6px 0 2px}
   `;
 
   async function decryptWith(file) {
@@ -184,25 +192,25 @@
     const L = (list || []).filter(x => x.spend > 0).slice(0, n), max = Math.max(1e-9, ...L.map(x => x.spend)), tot = (list || []).reduce((a, x) => a + (x.spend || 0), 0);
     return L.length ? L.map(x => `<div class="cp-hb" title="${esc(x.name)}: ${esc(money(x.spend))} · ${compact(x.requests)} requests"><span class="k">${esc(x.name)}</span><span class="b"><i class="${cls}" style="width:${Math.max(2, x.spend / max * 100).toFixed(1)}%"></i></span><span class="v"><b>${esc(money(x.spend))}</b>${tot ? ` · ${Math.round(x.spend / tot * 100)}%` : ""}</span></div>`).join("") : '<p class="cp-muted" style="margin:4px 0">Nothing yet.</p>';
   };
+  const who = t => t.person || (t.kind === "channel" ? "#server-admins" : "someone");
+  const gist = (x, n) => { const t = (x && x.text) || ""; return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  const needs = L => L.threads.filter(t => t.kind !== "notice" && (t.status === "waiting" || t.status === "open"));
   function labopsCard(L) {
     if (!L || L.error) return `<div class="cp-sum">${esc((L && L.error) || "No Lab Ops reading yet.")}</div>`;
     if (!L.threads.length) return '<div class="cp-sum">No Lab Ops conversations yet.</div>';
-    const T = L.totals;
-    return `<div class="cp-sum"><b>${T.threads}</b> threads · <b>${T.resolved || 0}</b> resolved · <b>${T.waiting || 0}</b> open or unanswered${(L.followups || []).length ? ` · follow-ups <b>${L.followups.filter(f => f.done).length}/${L.followups.length}</b> done` : ""}</div>
-      <div>${L.threads.slice(0, 6).map(t => `<div class="cp-lrow"><span class="cp-name">${esc(ago(t.last).replace(" ago", ""))}</span><span class="cp-muted">${esc(KIND[t.kind] || t.kind)}</span><span class="cp-who">${esc(t.person || "")}</span><span>${tag(t.status) || `<span class="cp-muted">${esc(t.outcome || "")}</span>`}</span></div>`).join("")}</div>`;
+    const N = needs(L), fu = L.followups || [];
+    return `<div class="cp-sum"><b class="${N.length ? "cp-warn" : ""}">${N.length}</b> need attention · <b>${L.totals.resolved || 0}</b> resolved${fu.length ? ` · follow-ups <b>${fu.filter(f => f.done).length}/${fu.length}</b> done` : ""}</div>
+      <div>${N.slice(0, 3).map(t => `<div class="cp-one">${tag(t.status)}<span class="g">${esc(who(t))}: ${esc(gist(t.ask, 70))}</span><span class="d">${esc(ago(t.last))}</span></div>`).join("") || '<p class="cp-muted" style="margin:6px 0 0">Nothing waiting.</p>'}</div>`;
   }
   function creditsCard(C) {
     if (!C || C.error) return `<div class="cp-sum">${esc((C && C.error) || "No AI Gateway reading yet.")}</div>`;
-    const b = C.budget || {}, t = C.today || {};
-    const pct = b.max ? Math.min(100, (b.period_spend || 0) / b.max * 100) : null;
-    const failed = t.requests ? Math.round(t.failed / t.requests * 100) : 0;
-    const reset = b.reset_at ? new Date(b.reset_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-    return `<div><span class="cp-big">${esc(money(b.period_spend))}</span> <span class="cp-muted">${b.max ? `of ${esc(money(b.max))} this period` : "this period"}</span></div>
-      ${pct === null ? "" : `<div class="cp-bar"><i class="${pct >= 90 ? "hot" : ""}" style="width:${pct.toFixed(2)}%"></i></div>`}
-      <div class="cp-sum">${pct === null ? "" : `${pct.toFixed(1)}% used`}${reset ? ` · resets ${esc(reset)}` : ""}${C.team ? ` · team ${esc(C.team)}` : ""}</div>
-      <div class="cp-mt">By project</div>${hbars(C.projects, 4)}
-      ${C.users ? `<div class="cp-mt">By person</div>${hbars(C.users, 4, null, "p")}` : ""}
-      ${C.today ? `<div class="cp-today">Today (UTC) <b>${esc(money(t.spend))}</b> · ${esc(compact(t.requests))} requests${t.requests ? ` · <span class="${failed >= 20 ? "cp-warn" : ""}">${failed}% failed</span>` : ""} · ${esc(compact(t.tokens))} tokens</div>` : ""}`;
+    const b = C.budget || {}, month = new Date().toISOString().slice(0, 7);
+    const days = (C.days || []).filter(d => String(d.name).startsWith(month)), spent = days.reduce((n, d) => n + (d.spend || 0), 0);
+    const W = 300, H = 64, max = Math.max(0.01, ...days.map(d => d.spend)), n = new Date(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 0).getDate(), bw = W / n;
+    const bars = days.map(d => { const k = Number(String(d.name).slice(8, 10)) - 1, h = Math.max(1, d.spend / max * (H - 4)); return `<rect x="${(k * bw + bw * .15).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${h.toFixed(1)}" fill="#7a0019"><title>${esc(d.name)}: ${esc(money(d.spend))}</title></rect>`; }).join("");
+    return `<div><span class="cp-big">${esc(money(spent))}</span> <span class="cp-muted">this month${b.max ? ` · ${esc(money(b.period_spend))} of ${esc(money(b.max))} this budget period` : ""}</span></div>
+      <svg class="cp-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Spend per day this month"><line x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}" stroke="#ddd"/>${bars}</svg>
+      <div class="cp-sum">${days.length ? `peak ${esc(money(max))} a day` : "no spend yet this month"} · open for projects and people</div>`;
   }
 
   // ---------- details ----------
@@ -269,11 +277,17 @@
         ${stat("Resolved", T.resolved || 0, `${T.waiting || 0} open or unanswered · ${T.replies} replies`)}
       </div>
       ${(L.followups || []).length ? `<div class="cp-box"><h4>Follow-up actions <span>what Lab Ops promised to do, and whether it is done</span></h4><table class="cp-t"><tbody>${L.followups.map(f => `<tr><td>${f.done ? '<span class="cp-tag resolved">done</span>' : '<span class="cp-tag open">open</span>'}</td><td>${esc(f.what)}</td><td class="cp-name">${esc(f.host)}</td><td class="cp-muted" style="white-space:nowrap">${f.done ? esc(when(f.done)) : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
-      <div class="cp-box"><h4>Conversations <span>newest first · what was asked, the answer, and whether it is resolved</span></h4>
-        ${L.threads.filter(t => t.ask && t.ask.text).map(t => `<div class="cp-conv"><div class="h">${tag(t.status)}<b>${esc(KIND[t.kind] || t.kind)}</b>${t.person ? `<span>${esc(t.person)}</span>` : ""}${t.kind === "case" && t.outcome ? `<span class="cp-muted">${esc(t.outcome)}</span>` : ""}<span class="d">${esc(when(t.first))}</span></div>
-          <div class="cp-q ${t.ask.by}"><small>${t.ask.by === "labops" ? "Lab Ops" : esc(t.person || "Member")}</small>${esc(t.ask.text)}</div>
-          ${t.answer ? `<div class="cp-q ${t.answer.by}"><small>${t.answer.by === "labops" ? "Lab Ops" : esc(t.person || "Member")} · ${esc(when(t.answer.at))}</small>${esc(t.answer.text)}</div>` : `<div class="cp-fu">${t.kind === "notice" ? "No reply needed." : "No answer yet."}</div>`}
-          ${(t.followups || []).map(f => `<div class="cp-fu">Follow-up: ${esc(f.what)} — ${f.done ? `<b>done ${esc(when(f.done))}</b>` : "open"}</div>`).join("")}</div>`).join("") || '<p class="cp-muted">No conversations yet.</p>'}</div>
+      ${(() => {
+        const row = t => `<details class="cp-x"><summary class="cp-one">${tag(t.status)}<span class="g"><b>${esc(who(t))}</b> · ${esc(KIND[t.kind] || t.kind)}: ${esc(gist(t.ask, 90))}${t.answer ? ` <i>→ ${esc(gist(t.answer, 70))}</i>` : ""}</span><span class="d">${esc(when(t.first))}</span></summary>
+            <div class="cp-q ${t.ask.by}"><small>${t.ask.by === "labops" ? "Lab Ops" : esc(t.person || "Member")}</small>${esc(t.ask.text)}</div>
+            ${t.answer ? `<div class="cp-q ${t.answer.by}"><small>${t.answer.by === "labops" ? "Lab Ops" : esc(t.person || "Member")} · ${esc(when(t.answer.at))}</small>${esc(t.answer.text)}</div>` : ""}
+            ${(t.followups || []).map(f => `<div class="cp-fu">Follow-up: ${esc(f.what)} — ${f.done ? `<b>done ${esc(when(f.done))}</b>` : "open"}</div>`).join("")}</details>`;
+        const conv = L.threads.filter(t => t.ask && t.ask.text && t.kind !== "notice"), N = conv.filter(t => t.status === "waiting" || t.status === "open"), rest = conv.filter(t => !N.includes(t));
+        const notices = L.threads.filter(t => t.kind === "notice").length;
+        return `<div class="cp-box"><h4>Needs attention <span>asked, not answered or not resolved yet · click a row for the messages</span></h4>${N.map(row).join("") || '<p class="cp-muted">Nothing waiting.</p>'}
+          ${rest.length ? `<details class="cp-more"><summary>Answered and resolved (${rest.length})</summary>${rest.map(row).join("")}</details>` : ""}
+          ${notices ? `<p class="cp-muted" style="font-size:12.5px;margin:8px 0 0">Plus ${notices} one-way notices from Lab Ops (idle GPUs, usage).</p>` : ""}</div>`;
+      })()}
       <p class="cp-muted" style="font-size:12.5px">Lab Ops watches the GPU servers: it messages whoever holds an idle GPU, answers requests, and posts to #server-admins.</p>`;
   }
 
