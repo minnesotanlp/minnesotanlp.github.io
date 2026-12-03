@@ -183,7 +183,7 @@
         <span class="ix-nm">${esc(c.name)}</span><span class="ix-sub">${esc(c.headline)}</span>
         ${live ? `<span class="ix-chips">${STATUS[c.status] ? `<span class="ix-chip st">${esc(STATUS[c.status])}</span>` : ""}<span class="ix-chip up">${THUMB(false)} ${c.votes.up}</span><span class="ix-chip dn">${THUMB(true)} ${c.votes.down}</span><span class="ix-chip">✎ ${c.reviews.length}</span></span>
         <span class="ix-faces">${c.votes.voters.map(v => fc(v, v.vote === "up" ? "up" : "dn")).join("")}</span>` : ""}</button>`).join("")}</div>
-      ${live && (meta.joined || []).length ? `<section class="ix-cur"><h3>Current interns · ${meta.joined.length}</h3><div class="ix-grid">${meta.joined.map(j => `<div class="ix-tile">${face({ name: j.name, photo: j.photo || ghPhoto(j.github) })}<span class="ix-nm">${esc(j.name)}</span>${j.headline ? `<span class="ix-sub">${esc(j.headline)}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
+      ${live && (meta.joined || []).length ? `<section class="ix-cur"><h3>Current interns · ${meta.joined.length}</h3><div class="ix-grid">${meta.joined.map(j => `<div class="ix-tile">${face({ name: j.name, photo: j.photo || ghPhoto(j.github) })}<span class="ix-nm">${esc(j.name)}</span>${j.headline ? `<span class="ix-sub">${esc(j.headline)}</span>` : ""}${j.setup && j.setup.total ? `<span class="ix-chip${j.setup.done === j.setup.total ? " up" : ""}">setup ${j.setup.done}/${j.setup.total}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
     const sel = root.querySelector("[data-sort]");
     if (![...sel.options].some(o => o.value === sortBy)) sortBy = sel.options[0].value;
     sel.value = sortBy;

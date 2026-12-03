@@ -18,6 +18,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .brand{font-size:18px;font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;white-space:nowrap;text-decoration:none;}
 .brand:hover{text-decoration:none;}
 .brand img{width:28px;height:28px;display:block;}
+.brand .tag-int{font-size:12px;font-weight:500;opacity:.8;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:1px 8px;margin-left:2px;}
 .nlinks{display:flex;gap:22px;align-items:center;}
 .nlinks a,.nlinks .hbtn{color:#fff;font-size:15px;text-decoration:none;}
 .nlinks a:hover,.nlinks .hbtn:hover{color:var(--gold);text-decoration:none;}
@@ -64,7 +65,7 @@ footer.site .wrap{padding:16px 24px;}
 </head>
 <body>
 <header class="site"><div class="wrap">
-  <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="Minnesota NLP logo">Minnesota NLP</a>
+  <a class="brand" href="../"><img src="../img/UMN_NLP_logo_final_circle.png" alt="Minnesota NLP logo">Minnesota NLP <small class="tag-int">Internal</small></a>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
   <nav class="nlinks" id="navLinks">
     <a href="../#people">People</a>
@@ -103,6 +104,7 @@ footer.site .wrap{padding:16px 24px;}
 
 <script src="reviews.js"></script>
 <script src="compute.js"></script>
+<script src="labtabs.js"></script>
 <script>
 /*
  * The portal content is AES-GCM encrypted in content.enc.json.
@@ -163,13 +165,14 @@ footer.site .wrap{padding:16px 24px;}
     });
     addAtlasTab(bar, panels);
     addComputeTab(bar, panels);
+    MNLPLab.add(bar, panels);
     bar.prepend(...[...bar.children].filter(b => b.dataset.tab === "atlas" || b.dataset.tab === "compute").sort((a, b) => (a.dataset.tab === "atlas" ? -1 : 1)));
     // Run inline <style> from content; scripts are not used.
     tpl.content.querySelectorAll("style").forEach(s => document.head.appendChild(s));
     $("login").hidden = true; $("portal").hidden = false; $("logout").hidden = false;
     MNLP.enhance(panels);
     const want = location.hash.slice(1);
-    show(sections.some(s => s.dataset.tab === want) || want === "atlas" || want === "compute" ? want : "atlas");
+    show(sections.some(s => s.dataset.tab === want) || want === "atlas" || want === "compute" || MNLPLab.ids.includes(want) ? want : "atlas");
   }
 
   // The lab atlas (internal/atlas/) is its own set of pages, not part of the encrypted content.
@@ -212,11 +215,13 @@ footer.site .wrap{padding:16px 24px;}
     fr.src = "atlas/";
   }
 
+  window.MNLPShow = id => show(id);
   function show(id){
     document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
     document.querySelectorAll("#panels > section").forEach(s => s.hidden = s.dataset.tab !== id);
     if (id === "atlas") openAtlas();
     if (id === "compute") MNLPCompute.start($("tab-compute"));
+    if (MNLPLab.ids.includes(id)) MNLPLab.start(id);
   }
 
   window.addEventListener("hashchange", () => { if (!$("portal").hidden) show(location.hash.slice(1)); });
