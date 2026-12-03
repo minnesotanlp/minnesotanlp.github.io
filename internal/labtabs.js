@@ -17,16 +17,16 @@
   let data = null, err = "", loading = null;
 
   const CSS = `
-  .lt h2{font-size:22px;margin:0 0 14px} .lt h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--maroon);margin:0 0 10px}
+  .lt h2{font-size:25.5px;margin:0 0 14px} .lt h3{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--maroon);margin:0 0 10px}
   .lt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:0 0 16px}
   .lt-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  .lt-box p{margin:0 0 6px;font-size:14.5px} .lt-muted{color:var(--mute);font-size:13.5px}
-  .lt-t{width:100%;border-collapse:collapse;font-size:14px} .lt-t td,.lt-t th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top} .lt-t th{font-size:12px;color:var(--mute);font-weight:600;border-top:0}
+  .lt-box p{margin:0 0 6px;font-size:16.5px} .lt-muted{color:var(--mute);font-size:15.5px}
+  .lt-t{width:100%;border-collapse:collapse;font-size:16px} .lt-t td,.lt-t th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top} .lt-t th{font-size:14px;color:var(--mute);font-weight:600;border-top:0}
   .lt-off{color:var(--mute);font-style:italic}
-  .lt-md{font-size:15px;line-height:1.6;overflow-wrap:anywhere} .lt-md h1,.lt-md h2,.lt-md h3,.lt-md h4{font-size:16px;margin:14px 0 6px;text-transform:none;letter-spacing:0;color:var(--text)}
+  .lt-md{font-size:17px;line-height:1.6;overflow-wrap:anywhere} .lt-md h1,.lt-md h2,.lt-md h3,.lt-md h4{font-size:18.5px;margin:14px 0 6px;text-transform:none;letter-spacing:0;color:var(--text)}
   .lt-md ul{padding-left:20px;margin:4px 0 8px} .lt-md p{margin:0 0 8px}
   details.lt-doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 12px}
-  details.lt-doc summary{cursor:pointer;font-weight:600;font-size:16px}
+  details.lt-doc summary{cursor:pointer;font-weight:600;font-size:18.5px}
   `;
 
   async function load() {
