@@ -1,22 +1,19 @@
 /*
- * Schedule, This week and Handbook tabs. Data: lab.enc.json on the `lab-status` branch, written every couple of
+ * Schedule and Handbook tabs. Data: lab.enc.json on the `lab-status` branch, written every couple of
  * minutes by self-workflow's lab/scripts/publish-compute.js (lib/portal_lab) and encrypted with the portal key.
  *   Schedule:  the group meeting, paper clinic and 1:1 slots, the next meeting and the coming presenters, teams,
  *              deadlines and who is away.
- *   This week: each member's GitHub and Drive work since the last group meeting, and how much they wrote on Slack
- *              (a count; no Slack text), to prepare the meeting.
  *   Handbook:  Start here, First reads and Starting a new project (from the lab Drive), and the key links.
  */
 (function () {
   const KEY_STORE = "mnlp-internal-key";
   const REPO = "minnesotanlp/minnesotanlp.github.io", BRANCH = "lab-status", FILE = "lab.enc.json";
   const SOURCES = [`https://api.github.com/repos/${REPO}/contents/${FILE}?ref=${BRANCH}`, `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${FILE}`];
-  const TABS = [["schedule", "Schedule"], ["week", "This week"], ["handbook", "Handbook"]];
+  const TABS = [["schedule", "Schedule"], ["handbook", "Handbook"]];
   const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safe = u => /^https:\/\//.test(u || "") ? u : "";
   const day = d => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
-  const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
   let data = null, err = "", loading = null;
 
   const CSS = `
@@ -26,12 +23,6 @@
   .lt-box p{margin:0 0 6px;font-size:14.5px} .lt-muted{color:var(--mute);font-size:13.5px}
   .lt-t{width:100%;border-collapse:collapse;font-size:14px} .lt-t td,.lt-t th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top} .lt-t th{font-size:12px;color:var(--mute);font-weight:600;border-top:0}
   .lt-off{color:var(--mute);font-style:italic}
-  .lt-pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-  .lt-p{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;font-size:14px}
-  .lt-p .h{display:flex;gap:10px;align-items:center} .lt-p .h b{font-size:15px}
-  .lt-ph{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f1e6e8;color:var(--maroon);display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex:none}
-  .lt-n{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)} .lt-n b{color:var(--text)}
-  .lt-p ul{margin:0;padding-left:18px;font-size:13.5px}
   .lt-md{font-size:15px;line-height:1.6;overflow-wrap:anywhere} .lt-md h1,.lt-md h2,.lt-md h3,.lt-md h4{font-size:16px;margin:14px 0 6px;text-transform:none;letter-spacing:0;color:var(--text)}
   .lt-md ul{padding-left:20px;margin:4px 0 8px} .lt-md p{margin:0 0 8px}
   details.lt-doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 12px}
@@ -64,7 +55,6 @@
     }
     return html + (list ? "</ul>" : "");
   }
-  const face = p => safe(p.photo) ? `<img class="lt-ph" src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lt-ph">${esc(initials(p.name))}</span>`;
 
   function schedule(S) {
     if (!S) return '<p class="lt-muted">No schedule read yet.</p>';
@@ -80,15 +70,6 @@
         <div class="lt-box"><h3>Away</h3>${(S.away || []).map(a => `<p>${esc(a.name || a.who || "")} <span class="lt-muted">${esc(day(a.from || a.start))}${a.to || a.end ? " – " + esc(day(a.to || a.end)) : ""}</span></p>`).join("") || '<p class="lt-muted">Nobody away.</p>'}</div>
       </div>`;
   }
-  function week(W) {
-    if (!W) return '<p class="lt-muted">No activity read yet.</p>';
-    const card = p => `<div class="lt-p"><div class="h">${face(p)}<div><b>${esc(p.name)}</b>${p.role ? `<div class="lt-muted">${esc(p.role)}</div>` : ""}</div></div>
-      <div class="lt-n">${p.commits ? `<span><b>${p.commits}</b> commits</span>` : ""}${p.prs ? `<span><b>${p.prs}</b> PRs</span>` : ""}${p.issues ? `<span><b>${p.issues}</b> issues</span>` : ""}${p.drive ? `<span><b>${p.drive}</b> Drive edits</span>` : ""}${p.slack ? `<span><b>${p.slack}</b> Slack messages</span>` : ""}</div>
-      ${p.repos.length ? `<div class="lt-muted">${p.repos.map(r => `${esc(r.repo)} (${r.n})`).join(" · ")}</div>` : ""}
-      ${p.titles.length ? `<ul>${p.titles.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</div>`;
-    return `<p class="lt-muted" style="margin:0 0 12px">Since the last group meeting (${esc(day(W.since))}) · ${W.people.length} people with activity · GitHub and Drive work, and a count of Slack messages</p>
-      <div class="lt-pp">${W.people.map(card).join("") || '<p class="lt-muted">No activity yet.</p>'}</div>`;
-  }
   function handbook(H) {
     if (!H) return '<p class="lt-muted">No handbook read yet.</p>';
     const doc = (d, open) => d ? `<details class="lt-doc"${open ? " open" : ""}><summary>${esc(d.title)}</summary><div class="lt-md">${md(d.markdown)}</div>${safe(d.url) ? `<p class="lt-muted"><a href="${esc(d.url)}" target="_blank" rel="noopener">Open in Drive →</a></p>` : ""}</details>` : "";
@@ -101,7 +82,7 @@
     const sec = document.getElementById("tab-" + id); if (!sec) return;
     const title = (TABS.find(t => t[0] === id) || [])[1];
     let body = err && !data ? `<p class="lt-muted">${esc(err)}</p>` : !data ? '<p class="lt-muted">Loading…</p>'
-      : id === "schedule" ? schedule(data.schedule) : id === "week" ? week(data.week) : handbook(data.handbook);
+      : id === "schedule" ? schedule(data.schedule) : handbook(data.handbook);
     sec.innerHTML = `<div class="lt"><h2>${esc(title)}</h2>${body}</div>`;
   }
   function add(bar, panels) {
