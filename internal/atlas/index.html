@@ -46,6 +46,7 @@
 .older[open] summary { margin-bottom: 4px; }
 
 .list .ld .want { color: var(--accent); font-weight: 500; }
+.lede.note{margin-top:10px;font-size:15px;color:#7a0019;}
 </style>
 
 </head>
@@ -55,6 +56,7 @@
     <p class="label" id="kicker"></p>
     <h1 id="heading"></h1>
     <p class="lede" id="ledeTxt"></p>
+    <p class="lede note" id="noteTxt" hidden></p>
   </header>
 
   <section class="stage-wrap" aria-label="Atlas">
@@ -78,6 +80,7 @@
   document.getElementById('kicker').textContent = A.kicker;
   document.getElementById('heading').textContent = A.heading;
   document.getElementById('ledeTxt').textContent = A.lede;
+  if (A.note) { const n = document.getElementById('noteTxt'); n.textContent = A.note; n.hidden = false; }
   const CUT = A.cutoff || '', isOld = p => !!(p.closed || (CUT && p.last && p.last < CUT));
   const IN = A.projects.filter(p => A.beds.some(b => b.id === p.bed));
   const PROJECTS = IN.filter(p => !isOld(p)), OLDER = IN.filter(isOld);

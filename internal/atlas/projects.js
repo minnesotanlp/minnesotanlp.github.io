@@ -2,6 +2,7 @@ window.ATLAS = {
  "kicker": "Minnesota NLP · Lab atlas",
  "heading": "Our projects, by the problems they chase.",
  "lede": "Every project in the lab, drawn as stones in one river. Point at a stone to see what it is; click to open it. Pages show public material only; details of unpublished work are shared inside the lab. The map shows work active since October 2026; older projects are listed at the bottom.",
+ "note": "Lead wanted: the projects in the Lead Wanted area need someone to lead them. If you want one, talk to DK. Have a project to add to the atlas? Send it to DK with a one-pager.",
  "beds": [
   {
    "id": "how-ai-gets-better",
@@ -30,6 +31,10 @@ window.ATLAS = {
   {
    "id": "ai-in-learning-and-work",
    "name": "AI IN LEARNING AND WORK"
+  },
+  {
+   "id": "lead-wanted",
+   "name": "LEAD WANTED"
   }
  ],
  "projects": [
@@ -672,7 +677,7 @@ window.ATLAS = {
    "slug": "construct-validity",
    "name": "Concept-IRT",
    "lead": "",
-   "bed": "checking-what-ai-does",
+   "bed": "lead-wanted",
    "one": "Explain why a benchmark item is hard by the concepts it triggers",
    "dormant": false,
    "last": "2026-12-02",
@@ -1188,7 +1193,7 @@ window.ATLAS = {
    "slug": "augmented-reading",
    "name": "AI-Augmented Reading",
    "lead": "",
-   "bed": "ai-in-learning-and-work",
+   "bed": "lead-wanted",
    "one": "A survey of AI tools that help people read, and what works for whom",
    "dormant": false,
    "last": "2026-12-02",
@@ -1374,30 +1379,6 @@ window.ATLAS = {
    "leads": [
     "Shuyu Gan"
    ]
-  },
-  {
-   "slug": "twenty-questions",
-   "name": "Twenty Questions",
-   "lead": "",
-   "bed": "building-agent-systems",
-   "one": "Ask the fewest questions to decide well when the context is in pieces",
-   "dormant": false,
-   "last": "2026-12-02",
-   "res": [
-    {
-     "k": "Reading",
-     "t": "list on the page",
-     "u": "twenty-questions.html#src"
-    }
-   ],
-   "people": [
-    {
-     "n": "Dongyeop Kang",
-     "f": "dongyeop-kang.jpg"
-    }
-   ],
-   "leads": [],
-   "wanted": true
   },
   {
    "slug": "cogbench",
