@@ -4,8 +4,10 @@
  *
  * Data: interns.enc.json on the `lab-status` branch of this repository, a read-only copy of the lab dashboard's intern
  * database (self-workflow lab/lib/interns) that lab/scripts/publish-compute.js writes every couple of minutes,
- * encrypted with the portal key. Interest and reviews are written in the lab dashboard (/interns), under each
- * member's own account; the button in each applicant opens it there. Nothing here uses a spreadsheet.
+ * encrypted with the portal key. Members vote and review right here: they pick their name from the lab roster once
+ * (kept on this device), and each vote or review goes to the lab dashboard's /api/portal/interns (at the snapshot's
+ * labUrl), sealed with the same portal key; the answer, sealed too, is the round as it stands, so the tab updates at
+ * once. Voters and reviewers show with their profile photos. Nothing here uses a spreadsheet.
  *
  * Until the first copy is published, the tiles come from the applicant cards in the portal content
  *   <article class="ic-card" data-row="<form row>" data-name="<applicant>"> <div class="ic-head">…</div> … </article>
@@ -65,10 +67,58 @@
   .ix-muted{color:var(--mute);font-size:14px}
   .ix-full{padding:0 20px 20px;overflow-wrap:anywhere}
   .ix-full > article.ic-card{margin:0;border-radius:10px}
+  .ix-me{display:inline-flex;gap:6px;align-items:center;font-size:13.5px} .ix-me select{margin-left:0}
+  .ix-faces{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:22px}
+  .ix-fc{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#f1e6e8;color:var(--maroon);font-size:9.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .ix-fc.up{box-shadow:0 0 0 1.5px var(--ok)} .ix-fc.dn{box-shadow:0 0 0 1.5px var(--err)}
+  .ix-who{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0}
+  .ix-who span{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
+  .ix-vb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .ix-vb button{display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+  .ix-vb button[aria-pressed="true"]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .ix-vb button:disabled{opacity:.5;cursor:default}
+  .ix-form{display:grid;gap:8px;margin-top:12px} .ix-form textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;min-height:84px}
+  .ix-form .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap} .ix-form select{font:inherit;font-size:13.5px;padding:4px 6px;border:1px solid #ccc;border-radius:6px}
+  .ix-form button{font:inherit;font-weight:600;font-size:14px;background:var(--maroon);color:#fff;border:0;border-radius:999px;padding:6px 16px;cursor:pointer}
+  .ix-msg{font-size:13.5px;color:var(--maroon);margin-top:8px}
+  .ix-rv .h .ix-fc{width:24px;height:24px}
   .ix-full table{border-collapse:collapse} .ix-full td,.ix-full th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
   `;
 
   let items = [], meta = null, dlg = null, sec = null, root = null, sortBy = get("mnlp-intern-sort") || "votes";
+  let roster = [], me = get("mnlp-intern-me"), busy = false;
+  const RECS = ["", "Strong yes", "Yes", "Maybe", "No"];
+  const api = () => meta && /^https:\/\//.test(meta.labUrl || "") ? meta.labUrl.replace(/\/$/, "") + "/api/portal/" : "";
+
+  // ---------- writing: sealed with the portal key, answered with the round as it stands ----------
+  async function portalKey() {
+    const k = (() => { try { return localStorage.getItem(KEY_STORE) || sessionStorage.getItem(KEY_STORE); } catch (e) { return null; } })();
+    if (!k) throw new Error("Sign in again.");
+    return crypto.subtle.importKey("raw", b64d(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+  }
+  const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+  async function send(op, extra = {}) {
+    if (!api()) throw new Error("Voting is not connected yet.");
+    if (!me) throw new Error("Pick your name first.");
+    const key = await portalKey(), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify({ op, member: me, ts: Date.now(), ...extra })));
+    const r = await fetch(api() + "interns", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ iv: b64e(iv), ct: b64e(ct) }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "The lab dashboard did not answer (HTTP " + r.status + ").");
+    const snap = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(j.iv) }, key, b64d(j.ct))));
+    take(snap);
+  }
+  function take(snap) {
+    meta = snap;
+    items = snap.items.map(a => ({ ...a, photo: a.photo || ghPhoto(a.github), html: a.application_html || "" }));
+  }
+  async function loadRoster() {
+    if (!api()) return;
+    try { const r = await fetch(api() + "roster", { cache: "no-store" }); if (r.ok) roster = (await r.json()).members || []; } catch (e) {}
+    if (me && !roster.some(p => p.key === me)) me = "";
+  }
+  const fc = (p, cls = "") => p.photo ? `<img class="ix-fc ${cls}" src="${esc(p.photo)}" alt="" title="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-ini="${esc(initials(p.name))}">`
+    : `<span class="ix-fc ${cls}" title="${esc(p.name)}">${esc(initials(p.name))}</span>`;
 
   // ---------- the database copy ----------
   async function loadSnapshot() {
@@ -109,8 +159,8 @@
 
   const face = (c, cls = "ix-ph") => c.photo ? `<img class="${cls}" src="${esc(c.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ini="${esc(initials(c.name))}">` : `<span class="${cls}">${esc(initials(c.name))}</span>`;
   function fixFaces(el) {
-    el.querySelectorAll("img.ix-ph").forEach(img => img.addEventListener("error", () => {
-      const s = document.createElement("span"); s.className = "ix-ph"; s.textContent = img.dataset.ini || "?"; img.replaceWith(s);
+    el.querySelectorAll("img.ix-ph, img.ix-fc").forEach(img => img.addEventListener("error", () => {
+      const s = document.createElement("span"); s.className = img.className; s.title = img.title; s.textContent = img.dataset.ini || "?"; img.replaceWith(s);
     }, { once: true }));
   }
 
@@ -122,18 +172,21 @@
   }
   function draw(note) {
     const live = !!meta;
-    const lab = live && meta.labUrl ? meta.labUrl.replace(/\/$/, "") + "/interns" : "";
-    root.innerHTML = `<div class="ix-bar"><span class="ix-note">${items.length} applicant${items.length === 1 ? "" : "s"}${live ? ` · ${esc(meta.round)} · updated ${esc(ago(meta.at))}` : ""} · open one for interest, reviews and the application</span>
-        ${lab ? `<a href="${esc(lab)}" target="_blank" rel="noopener">Vote and review in the lab dashboard →</a>` : ""}
+    const pick = live && roster.length ? `<label class="ix-me">You are <select data-me aria-label="You are"><option value="">Pick your name…</option>${roster.map(p => `<option value="${esc(p.key)}"${p.key === me ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label>` : "";
+    root.innerHTML = `<div class="ix-bar"><span class="ix-note">${items.length} applicant${items.length === 1 ? "" : "s"}${live ? ` · ${esc(meta.round)} · updated ${esc(ago(meta.at))}` : ""} · open one to vote, review and read the application</span>
+        ${pick}
         <select data-sort aria-label="Sort">${live ? '<option value="votes">Most interest</option>' : '<option value="form">Form order</option>'}<option value="name">Name</option></select></div>
       ${note ? `<p class="ix-warn">${esc(note)}</p>` : ""}
       <div class="ix-grid">${sorted().map(c => `<button type="button" class="ix-tile" data-id="${esc(c.id)}" title="Open ${esc(c.name)}">${face(c)}
         <span class="ix-nm">${esc(c.name)}</span><span class="ix-sub">${esc(c.headline)}</span>
-        ${live ? `<span class="ix-chips">${STATUS[c.status] ? `<span class="ix-chip st">${esc(STATUS[c.status])}</span>` : ""}<span class="ix-chip up">${THUMB(false)} ${c.votes.up}</span><span class="ix-chip dn">${THUMB(true)} ${c.votes.down}</span><span class="ix-chip">✎ ${c.reviews.length}</span></span>` : ""}</button>`).join("")}</div>`;
+        ${live ? `<span class="ix-chips">${STATUS[c.status] ? `<span class="ix-chip st">${esc(STATUS[c.status])}</span>` : ""}<span class="ix-chip up">${THUMB(false)} ${c.votes.up}</span><span class="ix-chip dn">${THUMB(true)} ${c.votes.down}</span><span class="ix-chip">✎ ${c.reviews.length}</span></span>
+        <span class="ix-faces">${c.votes.voters.map(v => fc(v, v.vote === "up" ? "up" : "dn")).join("")}</span>` : ""}</button>`).join("")}</div>`;
     const sel = root.querySelector("[data-sort]");
     if (![...sel.options].some(o => o.value === sortBy)) sortBy = sel.options[0].value;
     sel.value = sortBy;
     sel.addEventListener("change", e => { sortBy = e.target.value; put("mnlp-intern-sort", sortBy); draw(note); });
+    const who = root.querySelector("[data-me]");
+    if (who) who.addEventListener("change", async e => { me = e.target.value; put("mnlp-intern-me", me); if (me) { try { await send("read"); } catch (err) { return draw(err.message); } } draw(); });
     root.querySelectorAll(".ix-tile").forEach(b => b.addEventListener("click", () => open(items.find(c => c.id === b.dataset.id))));
     fixFaces(root);
   }
@@ -148,20 +201,33 @@
     }
     if (shown && shown.card && shown.home) shown.home.appendChild(shown.card);
     shown = c;
-    const live = !!meta, lab = live && meta.labUrl ? meta.labUrl.replace(/\/$/, "") + "/interns#" + encodeURIComponent(c.id) : "";
-    const names = v => (c.votes ? c.votes.voters : []).filter(x => x.vote === v).map(x => esc(x.name)).join(", ");
+    const live = !!meta, can = live && !!api(), mine = (c.votes && c.votes.mine) || "";
+    const who = v => (c.votes ? c.votes.voters : []).filter(x => x.vote === v).map(x => `<span>${fc(x, v === "up" ? "up" : "dn")}${esc(x.name)}</span>`).join("");
     dlg.innerHTML = `<div class="ix-dh">${face(c)}<div><h2>${esc(c.name)}</h2><div class="ix-muted">${esc(c.headline)}</div></div><button type="button" class="ix-x" aria-label="Close">×</button></div>
       <div class="ix-act">${live ? `<div class="ix-cnt">${STATUS[c.status] ? `<span class="ix-chip st">${esc(STATUS[c.status])}</span>` : ""}
-          <span>${THUMB(false)} <b>${c.votes.up}</b> interested${names("up") ? ": " + names("up") : ""}</span>
-          <span>${THUMB(true)} <b>${c.votes.down}</b> not for them${names("down") ? ": " + names("down") : ""}</span></div>
-          ${lab ? `<a class="ix-go" href="${esc(lab)}" target="_blank" rel="noopener">Vote or write a review in the lab dashboard →</a>` : '<div class="ix-muted">Vote and review on the Interns page of the lab dashboard.</div>'}`
+          <span>${THUMB(false)} <b>${c.votes.up}</b> interested</span><span>${THUMB(true)} <b>${c.votes.down}</b> not for them</span></div>
+          ${c.votes.voters.length ? `<div class="ix-who">${who("up")}${who("down")}</div>` : ""}
+          ${can ? (me ? `<div class="ix-vb"><button type="button" data-v="up" aria-pressed="${mine === "up"}">${THUMB(false)} Interested in interviewing</button><button type="button" data-v="down" aria-pressed="${mine === "down"}">${THUMB(true)} Not for me</button></div>`
+                      : '<div class="ix-msg">Pick your name at the top of the Intern tab to vote and review.</div>')
+                : '<div class="ix-muted">Voting is not connected yet.</div>'}
+          <div class="ix-msg" data-msg></div>`
         : '<div class="ix-muted">Interest and reviews appear here once the lab dashboard publishes them. Vote and review on its Interns page.</div>'}</div>
-      ${live ? `<div class="ix-sec"><h3>Reviews (${c.reviews.length})</h3>${c.reviews.length ? c.reviews.map(r => `<div class="ix-rv"><div class="h"><b>${esc(r.name)}</b>${r.rec ? `<span class="ix-chip">${esc(r.rec)}</span>` : ""}<span class="d">${esc(when(r.at))}</span></div><p>${esc(r.text)}</p></div>`).join("") : '<p class="ix-muted">No reviews yet.</p>'}</div>` : ""}
+      ${live ? `<div class="ix-sec"><h3>Reviews (${c.reviews.length})</h3>${c.reviews.length ? c.reviews.map(r => `<div class="ix-rv"><div class="h">${fc(r)}<b>${esc(r.name)}</b>${r.rec ? `<span class="ix-chip">${esc(r.rec)}</span>` : ""}<span class="d">${esc(when(r.at))}</span></div><p>${esc(r.text)}</p></div>`).join("") : '<p class="ix-muted">No reviews yet.</p>'}
+        ${can && me ? `<form class="ix-form" data-form><textarea required placeholder="After the interview: what stood out, concerns, fit with a project…"></textarea><div class="r"><select aria-label="Recommendation">${RECS.map(r => `<option value="${esc(r)}">${r ? esc(r) : "Recommendation (optional)"}</option>`).join("")}</select><button type="submit">Add review</button></div></form>` : ""}</div>` : ""}
       <div class="ix-sec"><h3>Application</h3></div><div class="ix-full"></div>`;
     const full = dlg.querySelector(".ix-full");
     if (c.html != null) full.innerHTML = c.html || '<p class="ix-muted">No application text.</p>';   // allowlisted by the dashboard (lib/interns sanitize)
     else if (c.card) full.appendChild(c.card);
     dlg.querySelector(".ix-x").addEventListener("click", () => dlg.close());
+    const act = async (fn, done) => {
+      if (busy) return; busy = true; dlg.querySelectorAll(".ix-vb button, .ix-form button").forEach(b => b.disabled = true);
+      try { await fn(); draw(); open(items.find(x => x.id === c.id)); const m = dlg.querySelector("[data-msg]"); if (m && done) m.textContent = done; }
+      catch (e) { const m = dlg.querySelector("[data-msg]"); if (m) m.textContent = e.message; dlg.querySelectorAll(".ix-vb button, .ix-form button").forEach(b => b.disabled = false); }
+      finally { busy = false; }
+    };
+    dlg.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => act(() => send("vote", { applicant: c.id, vote: mine === b.dataset.v ? "none" : b.dataset.v }), "Saved.")));
+    const form = dlg.querySelector("[data-form]");
+    if (form) form.addEventListener("submit", e => { e.preventDefault(); act(() => send("review", { applicant: c.id, text: form.querySelector("textarea").value, rec: form.querySelector("select").value }), "Review saved."); });
     fixFaces(dlg);
     if (!dlg.open) dlg.showModal();
   }
@@ -188,8 +254,9 @@
     try {
       const snap = await loadSnapshot();
       if (!snap) return;
-      meta = snap;
-      items = snap.items.map(a => ({ ...a, photo: a.photo || ghPhoto(a.github), html: a.application_html || "" }));
+      take(snap);
+      await loadRoster();
+      if (me) { try { await send("read"); } catch (e) {} }   // the live round, with this member's own votes
       // the database is the source now: the content's intern section below the tiles is not needed
       sec.prepend(root);
       [...sec.children].forEach(el => { if (el !== root) el.classList.add("ix-hidden"); });
