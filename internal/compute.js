@@ -128,6 +128,9 @@
   details.cp-more{margin-top:8px} details.cp-more summary{cursor:pointer;font-size:15.5px;color:var(--maroon);font-weight:600}
   details.cp-x summary{list-style:none;cursor:pointer} details.cp-x summary::-webkit-details-marker{display:none}
   details.cp-x[open] .cp-one{border-bottom:0} details.cp-x .cp-q{margin:4px 0 6px}
+  .cp-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;font-size:14.5px;color:var(--mute)}
+  .cp-legend span{display:inline-flex;align-items:center;gap:6px} .cp-legend b{color:var(--text);font-weight:600}
+  .cp-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
   .cp-spark{display:block;width:100%;height:64px;margin:6px 0 2px}
   `;
 
@@ -298,7 +301,16 @@
     const sum = k => rows.reduce((n, d) => n + (d[k] || 0), 0);
     const W = 900, H = 180, P = { l: 44, r: 8, t: 10, b: 22 }, max = Math.max(0.01, ...rows.map(d => d.spend));
     const bw = rows.length ? (W - P.l - P.r) / rows.length : 0;
-    const bars = rows.map((d, i) => { const h = d.spend / max * (H - P.t - P.b); return `<rect x="${(P.l + i * bw + bw * 0.1).toFixed(1)}" y="${(H - P.b - h).toFixed(1)}" width="${Math.max(1, bw * 0.8).toFixed(1)}" height="${h.toFixed(1)}" fill="#7a0019"><title>${esc(d.name)}: ${esc(money(d.spend))} · ${d.requests} requests</title></rect>`; }).join("");
+    // stacked by project: the top six in this range get their own color, the rest are "Other"
+    const tot = {}; for (const d of rows) for (const [k, v] of Object.entries(d.byProject || {})) tot[k] = (tot[k] || 0) + v;
+    const top = Object.keys(tot).sort((a, b) => tot[b] - tot[a]).slice(0, 6);
+    const COL = ["#7a0019", "#2563eb", "#0f766e", "#d97706", "#7c3aed", "#db2777"], OTHER = "#9ca3af";
+    const colOf = k => top.includes(k) ? COL[top.indexOf(k)] : OTHER;
+    const parts = d => { const bp = d.byProject; if (!bp) return [["", d.spend]]; const o = {}; for (const [k, v] of Object.entries(bp)) { const g = top.includes(k) ? k : "Other"; o[g] = (o[g] || 0) + v; } return [...top, "Other"].filter(k => o[k]).map(k => [k, o[k]]); };
+    const bars = rows.map((d, i) => { let y = H - P.b; const x = (P.l + i * bw + bw * 0.1).toFixed(1), w = Math.max(1, bw * 0.8).toFixed(1);
+      const tip = `${d.name}: ${money(d.spend)} · ${d.requests} requests` + parts(d).filter(p => p[0]).map(([k, v]) => `\n${k}: ${money(v)}`).join("");
+      return `<g><title>${esc(tip)}</title>${parts(d).map(([k, v]) => { const h = v / max * (H - P.t - P.b); y -= h; return `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" fill="${k ? colOf(k) : "#7a0019"}"/>`; }).join("")}</g>`; }).join("");
+    const legend = top.length ? `<div class="cp-legend">${[...top, ...(Object.keys(tot).length > top.length ? ["Other"] : [])].map(k => `<span><i style="background:${colOf(k)}"></i>${esc(k)} <b>${esc(money(k === "Other" ? Object.keys(tot).filter(x => !top.includes(x)).reduce((n, x) => n + tot[x], 0) : tot[k]))}</b></span>`).join("")}</div>` : "";
     const ticks = rows.length ? [0, Math.floor(rows.length / 2), rows.length - 1].map(i => `<text x="${(P.l + i * bw + bw / 2).toFixed(1)}" y="${H - 6}" font-size="11" fill="#666" text-anchor="middle">${esc(rows[i].name.slice(5))}</text>`).join("") : "";
     const chart = `<svg class="cp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spend per day"><line x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}" stroke="#ddd"/><text x="4" y="${P.t + 9}" font-size="11" fill="#666">${esc(money(max))}</text>${bars}${ticks}</svg>`;
     const tbl = (title, list, note) => `<div class="cp-box"><h4>${title} <span>${note}</span></h4>${list && list.length ? `<div style="overflow:auto"><table class="cp-t"><thead><tr><th></th><th class="num">Spend</th><th class="num">Requests</th><th class="num">Failed</th><th class="num">Tokens</th></tr></thead><tbody>${list.slice(0, 15).map(x => `<tr><td>${esc(x.name)}</td><td class="num">${esc(money(x.spend))}</td><td class="num">${compact(x.requests)}</td><td class="num">${x.failed ? compact(x.failed) : ""}</td><td class="num">${compact(x.tokens)}</td></tr>`).join("")}</tbody></table></div>${list.length > 15 ? `<p class="cp-muted" style="font-size:14.5px;margin:6px 0 0">15 of ${list.length}</p>` : ""}` : '<p class="cp-muted">Nothing yet.</p>'}</div>`;
@@ -309,7 +321,7 @@
         ${stat(`Last ${range} days`, esc(money(sum("spend"))), `${compact(sum("requests"))} requests · ${compact(sum("tokens"))} tokens`)}
         ${stat("Failed", compact(sum("failed")), sum("requests") ? `${Math.round(sum("failed") / sum("requests") * 100)}% of requests` : "—")}
       </div>
-      <div class="cp-box"><h4>Spend per day <span>UTC days</span><span class="cp-chips">${[[30, "1M"], [90, "90D"], [365, "1Y"]].map(([d, l]) => `<button type="button" data-range="${d}" class="${d === range ? "on" : ""}">${l}</button>`).join("")}</span></h4>${rows.length ? chart : '<p class="cp-muted">No usage in this range.</p>'}</div>
+      <div class="cp-box"><h4>Spend per day <span>UTC days</span><span class="cp-chips">${[[30, "1M"], [90, "90D"], [365, "1Y"]].map(([d, l]) => `<button type="button" data-range="${d}" class="${d === range ? "on" : ""}">${l}</button>`).join("")}</span></h4>${rows.length ? chart + legend : '<p class="cp-muted">No usage in this range.</p>'}</div>
       <div class="cp-two"><div class="cp-box"><h4>By project <span>a key's project, else its alias · whole window</span></h4>${hbars(C.projects, 15)}</div>
         ${C.users ? `<div class="cp-box"><h4>By person <span>the key's owner · whole window</span></h4>${hbars(C.users, 15, null, "p")}</div>` : ""}</div>
       ${tbl("By model", C.models, "whole window")}
