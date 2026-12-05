@@ -19,7 +19,8 @@
   .lt-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
   .lt-box p{margin:0 0 6px;font-size:16.5px} .lt-muted{color:var(--mute);font-size:15.5px}
   .lt-md{font-size:17px;line-height:1.6;overflow-wrap:anywhere} .lt-md h1,.lt-md h2,.lt-md h3,.lt-md h4{font-size:18.5px;margin:14px 0 6px;text-transform:none;letter-spacing:0;color:var(--text)}
-  .lt-md ul{padding-left:20px;margin:4px 0 8px} .lt-md p{margin:0 0 8px}
+  .lt-md ul,.lt-md ol{padding-left:22px;margin:4px 0 8px} .lt-md p{margin:0 0 8px}
+  .lt-md table{width:100%;border-collapse:collapse;font-size:16px;margin:4px 0 12px} .lt-md td,.lt-md th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top} .lt-md th{font-weight:600;border-top:0} .lt-md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   details.lt-doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 12px}
   details.lt-doc summary{cursor:pointer;font-weight:600;font-size:18.5px}
   `;
@@ -38,17 +39,38 @@
     } catch (e) { err = "It was encrypted with an older portal password; it updates once the publisher has the new one."; }
   }
 
-  // a small markdown reader for the handbook docs: headings, lists, links, bold, paragraphs
+  // a small markdown reader for the handbook docs (Google Drive's markdown export): headings, lists, tables,
+  // links, bold, italics, backslash escapes, paragraphs. Drive quotes some blocks with "> "; they read as plain text.
   function md(src) {
-    const inline = t => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-    let html = "", list = false;
-    for (const line of String(src || "").split("\n")) {
-      const h = /^(#{1,4})\s+(.*)$/.exec(line), li = /^\s*[-*]\s+(?:\[[ x]\]\s+)?(.*)$/.exec(line);
-      if (li) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(li[1])}</li>`; continue; }
-      if (list) { html += "</ul>"; list = false; }
-      if (h) html += `<h4>${inline(h[2])}</h4>`; else if (line.trim()) html += `<p>${inline(line)}</p>`;
+    const keep = [];   // backslash-escaped characters (\< \& \_ ...) are shown as they are
+    const inline = t => esc(String(t).replace(/\\([\\`*_{}\[\]()#+\-.!<>&|~])/g, (m, c) => `\u0000${keep.push(c) - 1}\u0001`))
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*\s][^*]*)\*/g, "<i>$1</i>")
+      .replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\u0000(\d+)\u0001/g, (m, i) => esc(keep[i]));
+    let html = "", open = "", rows = [];
+    const to = kind => {   // close the open block unless the next line continues it
+      if (open === kind) return;
+      if (open === "table") { html += `<table>${rows.join("")}</table>`; rows = []; } else if (open) html += `</${open}>`;
+      if (kind && kind !== "table") html += `<${kind}>`;
+      open = kind;
+    };
+    for (const raw of String(src || "").split("\n")) {
+      const line = raw.replace(/^\s*>\s?/, "");
+      const h = /^(#{1,4})\s+(.*)$/.exec(line), ul = /^\s*[-*]\s+(?:\[[ x]\]\s+)?(.*)$/.exec(line),
+        ol = /^\s*\d+[.)]\s+(.*)$/.exec(line), tr = /^\s*\|(.*)\|\s*$/.exec(line);
+      if (tr) {
+        to("table");
+        if (!/^[\s|:-]+$/.test(tr[1])) { const c = rows.length ? "td" : "th"; rows.push(`<tr>${tr[1].split(/(?<!\\)\|/).map(x => `<${c}>${inline(x.trim())}</${c}>`).join("")}</tr>`); }
+        continue;
+      }
+      if (ul) { to("ul"); html += `<li>${inline(ul[1])}</li>`; continue; }
+      if (ol) { to("ol"); html += `<li>${inline(ol[1])}</li>`; continue; }
+      to("");
+      if (/^\s*-{3,}\s*$/.test(line)) html += "<hr>";
+      else if (h) html += `<h4>${inline(h[2])}</h4>`; else if (line.trim()) html += `<p>${inline(line)}</p>`;
     }
-    return html + (list ? "</ul>" : "");
+    to("");
+    return html;
   }
 
   function handbook(H) {
