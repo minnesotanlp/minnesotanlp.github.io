@@ -1,19 +1,16 @@
 /*
- * Schedule and Handbook tabs. Data: lab.enc.json on the `lab-status` branch, written every couple of
- * minutes by self-workflow's lab/scripts/publish-compute.js (lib/portal_lab) and encrypted with the portal key.
- *   Schedule:  the group meeting, paper clinic and 1:1 slots, the next meeting and the coming presenters, teams,
- *              deadlines and who is away.
+ * Handbook tab. Data: lab.enc.json on the `lab-status` branch, written every couple of minutes by
+ * self-workflow's lab/scripts/publish-compute.js (lib/portal_lab) and encrypted with the portal key.
  *   Handbook:  Start here, First reads and Starting a new project (from the lab Drive), and the key links.
  */
 (function () {
   const KEY_STORE = "mnlp-internal-key";
   const REPO = "minnesotanlp/minnesotanlp.github.io", BRANCH = "lab-status", FILE = "lab.enc.json";
   const SOURCES = [`https://api.github.com/repos/${REPO}/contents/${FILE}?ref=${BRANCH}`, `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${FILE}`];
-  const TABS = [["schedule", "Schedule"], ["handbook", "Handbook"]];
+  const TABS = [["handbook", "Handbook"]];
   const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safe = u => /^https:\/\//.test(u || "") ? u : "";
-  const day = d => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
   let data = null, err = "", loading = null;
 
   const CSS = `
@@ -21,8 +18,6 @@
   .lt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:0 0 16px}
   .lt-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
   .lt-box p{margin:0 0 6px;font-size:16.5px} .lt-muted{color:var(--mute);font-size:15.5px}
-  .lt-t{width:100%;border-collapse:collapse;font-size:16px} .lt-t td,.lt-t th{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top} .lt-t th{font-size:14px;color:var(--mute);font-weight:600;border-top:0}
-  .lt-off{color:var(--mute);font-style:italic}
   .lt-md{font-size:17px;line-height:1.6;overflow-wrap:anywhere} .lt-md h1,.lt-md h2,.lt-md h3,.lt-md h4{font-size:18.5px;margin:14px 0 6px;text-transform:none;letter-spacing:0;color:var(--text)}
   .lt-md ul{padding-left:20px;margin:4px 0 8px} .lt-md p{margin:0 0 8px}
   details.lt-doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 12px}
@@ -56,20 +51,6 @@
     return html + (list ? "</ul>" : "");
   }
 
-  function schedule(S) {
-    if (!S) return '<p class="lt-muted">No schedule read yet.</p>';
-    const slot = (t, x) => x ? `<div class="lt-box"><h3>${t}</h3><p><b>${esc(x.label || "")}</b> ${esc(x.when || "")}</p>${x.room ? `<p class="lt-muted">${esc(x.room)}${safe(x.zoom) ? ` · <a href="${esc(x.zoom)}" target="_blank" rel="noopener">Zoom</a>` : ""}</p>` : ""}${x.note || x.format ? `<p class="lt-muted">${esc(x.note || x.format)}</p>` : ""}</div>` : "";
-    const row = r => `<tr><td style="white-space:nowrap">${esc(day(r.date))}</td><td>${r.off ? '<span class="lt-off">no meeting</span>' : esc(r.presenter)}${r.team ? ` <span class="lt-muted">· ${esc(r.team)}</span>` : ""}</td><td>${esc(r.type)}${r.topic ? ` · ${esc(r.topic)}` : ""}${safe(r.slides) ? ` · <a href="${esc(r.slides)}" target="_blank" rel="noopener">slides</a>` : ""}</td><td class="lt-muted">${esc(r.coordinator)}</td></tr>`;
-    const coming = (S.coming || []);
-    return `<div class="lt-grid">${slot("Group meeting", S.meeting)}${slot("Paper clinic", S.paperClinic)}${slot("1:1s", S.oneOnOne)}</div>
-      <div class="lt-box" style="margin-bottom:16px"><h3>Coming meetings${S.semester ? ` · ${esc(S.semester)}` : ""}</h3>${coming.length ? `<table class="lt-t"><thead><tr><th>Date</th><th>Presenter</th><th>What</th><th>Coordinator</th></tr></thead><tbody>${coming.map(row).join("")}</tbody></table>` : '<p class="lt-muted">No meetings scheduled ahead.</p>'}
-        ${safe(S.sheet) ? `<p class="lt-muted" style="margin-top:8px"><a href="${esc(S.sheet)}" target="_blank" rel="noopener">The schedule sheet →</a></p>` : ""}</div>
-      <div class="lt-grid">
-        <div class="lt-box"><h3>Teams</h3>${(S.teams || []).map(t => `<p><b>${esc(t.name)}</b>${t.lead ? ` · lead ${esc(t.lead)}` : ""}<br><span class="lt-muted">${esc((t.members || []).join(", "))}</span></p>`).join("") || '<p class="lt-muted">No teams listed.</p>'}</div>
-        <div class="lt-box"><h3>Deadlines</h3>${(S.deadlines || []).map(d => `<p><b>${esc(d.name || d.title || "")}</b> <span class="lt-muted">${esc(day(d.date))}</span></p>`).join("") || '<p class="lt-muted">No deadlines listed.</p>'}</div>
-        <div class="lt-box"><h3>Away</h3>${(S.away || []).map(a => `<p>${esc(a.name || a.who || "")} <span class="lt-muted">${esc(day(a.from || a.start))}${a.to || a.end ? " – " + esc(day(a.to || a.end)) : ""}</span></p>`).join("") || '<p class="lt-muted">Nobody away.</p>'}</div>
-      </div>`;
-  }
   function handbook(H) {
     if (!H) return '<p class="lt-muted">No handbook read yet.</p>';
     const doc = (d, open) => d ? `<details class="lt-doc"${open ? " open" : ""}><summary>${esc(d.title)}</summary><div class="lt-md">${md(d.markdown)}</div>${safe(d.url) ? `<p class="lt-muted"><a href="${esc(d.url)}" target="_blank" rel="noopener">Open in Drive →</a></p>` : ""}</details>` : "";
@@ -82,7 +63,7 @@
     const sec = document.getElementById("tab-" + id); if (!sec) return;
     const title = (TABS.find(t => t[0] === id) || [])[1];
     let body = err && !data ? `<p class="lt-muted">${esc(err)}</p>` : !data ? '<p class="lt-muted">Loading…</p>'
-      : id === "schedule" ? schedule(data.schedule) : handbook(data.handbook);
+      : handbook(data.handbook);
     sec.innerHTML = `<div class="lt"><h2>${esc(title)}</h2>${body}</div>`;
   }
   function add(bar, panels) {
